@@ -1,0 +1,95 @@
+{
+  "origin": "https://studyhub.bynh.id.vn",
+  "errors": [],
+  "routes": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "set",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "statistics",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "set",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "statistics",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    }
+  ],
+  "neutralRatings": true,
+  "rapidNavigation": true,
+  "cleanup": true,
+  "health": 200,
+  "workerCacheControl": "no-cache, no-store, must-revalidate"
+}

@@ -1,6 +1,6 @@
 # Cyanotype Atlas · owner preview
 
-The [Vercel preview](https://studyhub-8npdaq3w3-binhs-projects-438b34e8.vercel.app) is ready for visual review. The owner link in the handoff grants temporary preview access. StudyHub sign-in still applies to personal material. The production site continues to serve the previous release.
+The owner-approved design is live at [StudyHub](https://studyhub.bynh.id.vn). Source commit `a7cdbb2` contains the design and flashcard refinements. Production deployment `dpl_DvPCa7kksF2JYokaZDAK4BCkHgf2` reached READY and was verified through the custom domain. The earlier [Vercel preview](https://studyhub-8npdaq3w3-binhs-projects-438b34e8.vercel.app) remains available for comparison.
 
 ## Direction
 
@@ -29,7 +29,7 @@ On the hosted preview, a signed-in reviewer opened the dashboard and filtered th
 
 Local captures used the same disposable study sets as the production captures. [Production landing](evidence/production-landing.webm) · [Preview landing](evidence/preview-landing.webm) · [Production dashboard and navigation](evidence/production-dashboard.webm) · [Preview dashboard and navigation](evidence/preview-dashboard.webm) · [Production mobile study](evidence/production-study-mobile.webm) · [Preview mobile study](evidence/preview-study-mobile.webm)
 
-The final visual pass moved the featured count away from a bright mountain, gave the mobile sign-in link a contrast surface and rebuilt the Personal sheet with a navy title area and ruled links. The public hero serves a 36,808-byte image on smaller screens. No physical-device testing or owner approval has been claimed.
+The final visual pass moved the featured count away from a bright mountain, gave the mobile sign-in link a contrast surface and rebuilt the Personal sheet with a navy title area and ruled links. The public hero serves a 36,808-byte image on smaller screens. Responsive testing used emulated viewports. The owner approved production deployment on November 30.
 
 ## Performance
 
@@ -77,3 +77,9 @@ The turn now eases from a tilted page to rest in one movement. Repeated turns re
 The new regression case failed against the earlier build, observing two rating background colors after revealing an answer. The corrected build passed five browser cases, including intermediate painted hover colors, rapid turns, keyboard focus, mobile English/dark, Vietnamese/light and both reduced-motion preferences. Fresh typecheck, lint and build exited 0. Vitest passed 639 cases in 80 files, with the optional live HTTP case skipped in this run. The earlier approval run enabled and passed that case.
 
 Deployment `dpl_GByfDzEEKzUZg4DTZdbV6r5XAR5x` reached READY as a preview. A signed-in remote browser verified neutral ratings and rapid navigation without page errors. Its disposable account was removed. [Motion recording](evidence/motion-refinement/hover-and-flip.mp4) · [Desktop](evidence/motion-refinement/desktop.png) · [English dark mobile](evidence/motion-refinement/mobile-dark-en.png) · [Remote checks](evidence/motion-refinement/remote.json)
+
+## Production release · November 30
+
+After explicit approval, source commit `a7cdbb2` was deployed with the existing Vercel production workflow. The custom domain resolved to READY production deployment `dpl_DvPCa7kksF2JYokaZDAK4BCkHgf2`. Fresh pre-release typecheck, lint and build exited 0. Vitest passed 639 cases in 80 files in 230.85 seconds, with one optional live HTTP case skipped.
+
+Production Chromium verified twelve route, viewport, language and theme combinations across dashboard, library, set, flashcards, settings and statistics. All fit their viewports and retained the expected language and theme. Revealing a flashcard left all four recall choices neutral. Four rapid next-card commands reached the expected question. Page errors were empty, health returned 200, and the worker retained `no-cache, no-store, must-revalidate`. The disposable account was removed after verification. [Production checks](production/smoke.json) · [Live landing capture](production/landing.png) · [Live flashcard capture](production/flashcards.png)
