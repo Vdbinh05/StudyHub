@@ -100,6 +100,8 @@ import { lText } from "./learning-copy";
 import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
 import { SafeRichText } from "./SafeRichText";
+import { AnimatedScore } from "@/components/vfx/AnimatedScore";
+import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -165,6 +167,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
   const queryClient = useQueryClient();
   const { locale, t } = useI18n();
   const { preferences, playFeedbackSound } = useUserPreferences();
+  const vfx = useVfx();
+  const { recordOutcome, resetStreak } = useSessionStreak();
   const authUserId = useAuthenticatedUserId();
   const isDesktopLg = React.useSyncExternalStore(
     subscribePracticeDesktopLg,
@@ -273,6 +277,13 @@ export function PracticeClient({ setId }: PracticeClientProps) {
   const [editingQuestionId, setEditingQuestionId] = React.useState<string | null>(
     null,
   );
+  const [lastAnswerAnim, setLastAnswerAnim] = React.useState<{
+    questionId: string;
+    isCorrect: boolean;
+  } | null>(null);
+  const activeCardRef = React.useRef<HTMLDivElement | null>(null);
+  const optionRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+  const celebratedSessionNonceRef = React.useRef<number | null>(null);
   const [resumedBanner, setResumedBanner] = React.useState<{
     currentIndex: number;
     totalItems: number;
@@ -619,6 +630,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
 
       setItems(built);
       setAnswers(cp.answeredResults);
+      setLastAnswerAnim(null);
+      resetStreak();
       setCurrentIndex(safeIndex);
       setPhase("active");
       setDismissedRemoteResume(true);
@@ -652,7 +665,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
         })
         .catch(() => {});
     },
-    [buildPracticeItem, filterMode, selectedChapter, setId],
+    [buildPracticeItem, filterMode, resetStreak, selectedChapter, setId],
   );
 
   const startPracticeSession = React.useCallback(
@@ -695,6 +708,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       setItems(built);
       setCurrentIndex(0);
       setAnswers({});
+      setLastAnswerAnim(null);
+      resetStreak();
       setPhase("active");
       startedAtRef.current = Date.now();
       questionStartRef.current = Date.now();
@@ -732,6 +747,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       customCount,
       filterMode,
       initialQuestionIdsParam,
+      resetStreak,
       selectedChapter,
       selectedTag,
       setId,
@@ -943,6 +959,10 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       );
       setCompletedDurationSeconds(durationSeconds);
       setPhase("complete");
+      if (celebratedSessionNonceRef.current !== sessionNonceRef.current) {
+        celebratedSessionNonceRef.current = sessionNonceRef.current;
+        vfx.triggerComplete();
+      }
       clearPracticeCheckpoints();
       const submittedList = Object.values(latestAnswers).filter(
         (a) => a.isSubmitted,
@@ -962,7 +982,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
         void invalidateLearningCaches(queryClient, setId);
       }
     },
-    [clearPracticeCheckpoints, queryClient, setId],
+    [clearPracticeCheckpoints, queryClient, setId, vfx],
   );
 
   const persistAnswer = React.useCallback(
@@ -1064,6 +1084,14 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       };
       setAnswers(nextAnswers);
       setDismissedRemoteResume(true);
+      setLastAnswerAnim({ questionId: currentItem.question.id, isCorrect });
+      const anchorEl =
+        (selectedIds[0] ? optionRefs.current[selectedIds[0]] : null) ??
+        activeCardRef.current;
+      if (isCorrect) {
+        vfx.triggerCorrect(anchorEl);
+      }
+      recordOutcome(currentItem.question.id, isCorrect);
       playFeedbackSound(isCorrect ? "correct" : "wrong");
       persistAnswer(
         currentItem.question,
@@ -1103,6 +1131,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       persistAnswer,
       persistPracticeCheckpoint,
       playFeedbackSound,
+      recordOutcome,
+      vfx,
     ],
   );
 
@@ -1157,6 +1187,14 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       };
       setAnswers(nextAnswers);
       setDismissedRemoteResume(true);
+      setLastAnswerAnim({
+        questionId: currentItem.question.id,
+        isCorrect: graded.isCorrect,
+      });
+      if (graded.isCorrect) {
+        vfx.triggerCorrect(activeCardRef.current);
+      }
+      recordOutcome(currentItem.question.id, graded.isCorrect);
       playFeedbackSound(graded.isCorrect ? "correct" : "wrong");
       persistAnswer(
         currentItem.question,
@@ -1178,6 +1216,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       persistAnswer,
       persistPracticeCheckpoint,
       playFeedbackSound,
+      recordOutcome,
+      vfx,
     ],
   );
 
@@ -1206,6 +1246,11 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       };
       setAnswers(nextAnswers);
       setDismissedRemoteResume(true);
+      setLastAnswerAnim({ questionId: currentItem.question.id, isCorrect });
+      if (isCorrect) {
+        vfx.triggerCorrect(activeCardRef.current);
+      }
+      recordOutcome(currentItem.question.id, isCorrect);
       playFeedbackSound(isCorrect ? "correct" : "wrong");
       persistAnswer(
         currentItem.question,
@@ -1228,6 +1273,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
       persistAnswer,
       persistPracticeCheckpoint,
       playFeedbackSound,
+      recordOutcome,
+      vfx,
     ],
   );
 
@@ -1797,10 +1844,14 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                 <div className="rounded-lg border border-border bg-card p-4 text-center">
                   <p className="text-xs text-muted-foreground">{t("study.accuracy")}</p>
                   <p className="mt-1 text-2xl font-bold text-primary tabular-nums">
-                    {answeredCount > 0
-                      ? Math.round((correctCount / answeredCount) * 100)
-                      : 0}
-                    %
+                    <AnimatedScore
+                      value={
+                        answeredCount > 0
+                          ? Math.round((correctCount / answeredCount) * 100)
+                          : 0
+                      }
+                      suffix="%"
+                    />
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-success-subtle/60 p-4 text-center">
@@ -2018,7 +2069,11 @@ export function PracticeClient({ setId }: PracticeClientProps) {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           {/* Active Question Card (instant 0ms switch — no AnimatePresence mode="wait" delay!) */}
           <div className="mx-auto w-full max-w-3xl space-y-4">
-            <div key={currentItem.question.id}>
+            <div
+              key={currentItem.question.id}
+              ref={activeCardRef}
+              className="vfx-question-enter"
+            >
               <Card>
                   <CardContent className="space-y-5 py-6">
                     <div className="flex items-start justify-between gap-3">
@@ -2190,6 +2245,9 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                             return (
                               <div
                                 key={option.id}
+                                ref={(el) => {
+                                  optionRefs.current[option.id] = el;
+                                }}
                                 role={isCurrentMultiChoice ? "checkbox" : "radio"}
                                 aria-checked={isSelected}
                                 aria-disabled={submitted}
@@ -2208,6 +2266,18 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                                 className={cn(
                                   "flex min-h-12 w-full flex-col items-stretch gap-2 rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                                   submitted ? "cursor-default" : "cursor-pointer",
+                                  submitted &&
+                                    lastAnswerAnim?.questionId ===
+                                      currentItem.question.id &&
+                                    isCorrectOpt &&
+                                    currentAnswer.isCorrect &&
+                                    "vfx-answer-correct",
+                                  submitted &&
+                                    lastAnswerAnim?.questionId ===
+                                      currentItem.question.id &&
+                                    isSelected &&
+                                    !isCorrectOpt &&
+                                    "vfx-answer-wrong",
                                   stateStyle,
                                 )}
                               >

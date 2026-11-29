@@ -132,6 +132,11 @@ export const DEFAULT_MODE_PREFERENCES: ModePreferences = {
     large_reading_text: false,
     reduce_motion_override: false,
   },
+  vfx: {
+    mode: "balanced",
+    combo_effects: true,
+    manga_effects: true,
+  },
 };
 
 export const DEFAULT_USER_PREFERENCES: StudyHubPreferences = {
@@ -166,6 +171,11 @@ function mergeModePrefs(
       ...DEFAULT_MODE_PREFERENCES.accessibility,
       ...b.accessibility,
       ...inc.accessibility,
+    },
+    vfx: {
+      ...DEFAULT_MODE_PREFERENCES.vfx,
+      ...b.vfx,
+      ...inc.vfx,
     },
   };
 }

@@ -113,6 +113,8 @@ import { lText } from "./learning-copy";
 import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { SafeRichText } from "./SafeRichText";
 import { useEditableSetIds } from "./useStudySetBundle";
+import { AnimatedScore } from "@/components/vfx/AnimatedScore";
+import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   QuestionContextMedia,
   V3StructuredPracticeControls,
@@ -276,6 +278,8 @@ export function CustomPracticeClient() {
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
   const { preferences, playFeedbackSound } = useUserPreferences();
+  const vfx = useVfx();
+  const { recordOutcome, resetStreak } = useSessionStreak();
   const isDesktopLg = React.useSyncExternalStore(
     subscribeCustomPracticeDesktopLg,
     getCustomPracticeDesktopLgSnapshot,
@@ -395,6 +399,13 @@ export function CustomPracticeClient() {
   const [navSheetOpen, setNavSheetOpen] = React.useState(false);
   const [sessionStartedAt, setSessionStartedAt] = React.useState<number>(0);
   const [elapsedSeconds, setElapsedSeconds] = React.useState<number>(0);
+  const [lastAnswerAnim, setLastAnswerAnim] = React.useState<{
+    questionId: string;
+    isCorrect: boolean;
+  } | null>(null);
+  const activeCardRef = React.useRef<HTMLDivElement | null>(null);
+  const optionRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+  const celebratedCompleteRef = React.useRef<boolean>(false);
 
   const autoNextTimerRef = React.useRef<number | null>(null);
   const clearAutoNextTimer = React.useCallback(() => {
@@ -716,6 +727,9 @@ export function CustomPracticeClient() {
         setSessionId(res.session?.id ?? null);
         setSessionStartedAt(Date.now());
         setElapsedSeconds(0);
+        setLastAnswerAnim(null);
+        celebratedCompleteRef.current = false;
+        resetStreak();
         setPhase("active");
       } catch (err) {
         toast.error(
@@ -734,6 +748,7 @@ export function CustomPracticeClient() {
       countValidation.valid,
       countValidation.value,
       locale,
+      resetStreak,
       selectionPolicy,
       shuffleA,
       shuffleQ,
@@ -768,6 +783,10 @@ export function CustomPracticeClient() {
       );
       setElapsedSeconds(secs);
       setPhase("complete");
+      if (!celebratedCompleteRef.current) {
+        celebratedCompleteRef.current = true;
+        vfx.triggerComplete();
+      }
       playFeedbackSound("complete");
 
       if (sessionId) {
@@ -794,6 +813,7 @@ export function CustomPracticeClient() {
       queryClient,
       sessionId,
       sessionStartedAt,
+      vfx,
     ],
   );
 
@@ -891,6 +911,14 @@ export function CustomPracticeClient() {
       };
       const nextAnswers = { ...answers, [q.id]: nextState };
       setAnswers(nextAnswers);
+      setLastAnswerAnim({ questionId: q.id, isCorrect });
+      const anchorEl =
+        (selectedIds[0] ? optionRefs.current[selectedIds[0]] : null) ??
+        activeCardRef.current;
+      if (isCorrect) {
+        vfx.triggerCorrect(anchorEl);
+      }
+      recordOutcome(q.id, isCorrect);
       playFeedbackSound(isCorrect ? "correct" : "wrong");
 
       void persistAnswer(
@@ -924,6 +952,8 @@ export function CustomPracticeClient() {
       persistAnswer,
       playFeedbackSound,
       preferences.confidence_enabled,
+      recordOutcome,
+      vfx,
     ],
   );
 
@@ -1018,8 +1048,11 @@ export function CustomPracticeClient() {
     setSessionId(null);
     setSessionStartedAt(Date.now());
     setElapsedSeconds(0);
+    setLastAnswerAnim(null);
+    celebratedCompleteRef.current = false;
+    resetStreak();
     setPhase("active");
-  }, [answers, clearAutoNextTimer, items, shuffleA]);
+  }, [answers, clearAutoNextTimer, items, resetStreak, shuffleA]);
 
   const shortcutsEnabled =
     preferences.mode_preferences?.shortcuts?.enabled !== false;
@@ -1894,10 +1927,16 @@ export function CustomPracticeClient() {
               {lText(locale, "Hoàn thành phiên luyện tập!", "Practice Complete!")}
             </CardTitle>
             <p className="text-sm text-muted-foreground">
-              {lText(
-                locale,
-                `Bạn đạt độ chính xác ${accuracy}% trong ${formatDuration(elapsedSeconds)}.`,
-                `You achieved ${accuracy}% accuracy in ${formatDuration(elapsedSeconds)}.`,
+              {locale === "vi" ? (
+                <>
+                  Bạn đạt độ chính xác <AnimatedScore value={accuracy} suffix="%" className="font-semibold text-foreground" /> trong{" "}
+                  {formatDuration(elapsedSeconds)}.
+                </>
+              ) : (
+                <>
+                  You achieved <AnimatedScore value={accuracy} suffix="%" className="font-semibold text-foreground" /> accuracy in{" "}
+                  {formatDuration(elapsedSeconds)}.
+                </>
               )}
             </p>
           </CardHeader>
@@ -2160,7 +2199,7 @@ export function CustomPracticeClient() {
       {/* Main Content + Desktop Virtualized Navigator */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-4">
-          <div key={q.id}>
+          <div key={q.id} ref={activeCardRef} className="vfx-question-enter">
             <Card>
                 <CardContent className="space-y-5 p-5 sm:p-6">
                   {/* Context metadata badges */}
@@ -2353,6 +2392,9 @@ export function CustomPracticeClient() {
                           return (
                             <div
                               key={opt.id}
+                              ref={(el) => {
+                                optionRefs.current[opt.id] = el;
+                              }}
                               role={isMultiCurrent ? "checkbox" : "radio"}
                               aria-checked={isSelected}
                               aria-disabled={revealed}
@@ -2371,6 +2413,16 @@ export function CustomPracticeClient() {
                               className={cn(
                                 "flex min-h-12 w-full flex-col items-stretch gap-2 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                                 revealed ? "cursor-default" : "cursor-pointer",
+                                revealed &&
+                                  lastAnswerAnim?.questionId === q.id &&
+                                  isCorrectOpt &&
+                                  currentAnswer.isCorrect &&
+                                  "vfx-answer-correct",
+                                revealed &&
+                                  lastAnswerAnim?.questionId === q.id &&
+                                  isSelected &&
+                                  !isCorrectOpt &&
+                                  "vfx-answer-wrong",
                                 toneClass,
                               )}
                             >

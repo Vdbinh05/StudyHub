@@ -140,6 +140,8 @@ import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResetProgressDialog } from "./ResetProgressDialog";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
 import { SafeRichText } from "./SafeRichText";
+import { AnimatedScore } from "@/components/vfx/AnimatedScore";
+import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -182,6 +184,8 @@ export function LearnClient({ setId }: LearnClientProps) {
   const searchParams = useSearchParams();
   const isFreshLaunch = searchParams.get("fresh") === "1";
   const { preferences, playFeedbackSound } = useUserPreferences();
+  const vfx = useVfx();
+  const { recordOutcome, resetStreak } = useSessionStreak();
   const authenticatedUserId = useAuthenticatedUserId();
   const learnPrefs = preferences.mode_preferences?.learn;
 
@@ -309,6 +313,8 @@ export function LearnClient({ setId }: LearnClientProps) {
   const sessionStartRef = React.useRef<number>(0);
   const cardStartRef = React.useRef<number>(0);
   const initializedKeyRef = React.useRef<string | null>(null);
+  const activeCardRef = React.useRef<HTMLDivElement | null>(null);
+  const celebratedSessionRef = React.useRef<boolean>(false);
 
   const bundleQuestions = bundle?.questions;
 
@@ -443,6 +449,8 @@ export function LearnClient({ setId }: LearnClientProps) {
     });
     setLearnState(nextState);
     setPendingNextState(null);
+    celebratedSessionRef.current = false;
+    resetStreak();
     const firstCard = getCurrentAdaptiveCard(nextState);
     clearCardInputs(
       firstCard ? activeBundle.questions.find((q) => q.id === firstCard.questionId) : null,
@@ -543,6 +551,7 @@ export function LearnClient({ setId }: LearnClientProps) {
     learnPrefs?.enable_written_recall,
     learnPrefs?.require_independent_recall,
     objective,
+    resetStreak,
     roundSize,
     selectedChapter,
     sessionKey,
@@ -791,6 +800,10 @@ export function LearnClient({ setId }: LearnClientProps) {
       }
 
       playFeedbackSound(isCorrect ? "correct" : "wrong");
+      if (isCorrect) {
+        vfx.triggerCorrect(activeCardRef.current);
+      }
+      recordOutcome(`${question.id}:${learnState.totalAttempts}`, isCorrect);
 
       // If bounded forced correction engaged, keep current card active until corrected or skipped
       if (stepRes.enteredForcedCorrection) {
@@ -858,10 +871,12 @@ export function LearnClient({ setId }: LearnClientProps) {
       locale,
       playFeedbackSound,
       questionMap,
+      recordOutcome,
       saveLearnCheckpoint,
       selectedConfidence,
       setId,
       updateLocalProgress,
+      vfx,
     ],
   );
 
@@ -879,6 +894,10 @@ export function LearnClient({ setId }: LearnClientProps) {
       );
       setCompletedDurationSeconds(dur);
       playFeedbackSound("complete");
+      if (!celebratedSessionRef.current) {
+        celebratedSessionRef.current = true;
+        vfx.triggerComplete();
+      }
       if (sessionIdRef.current) {
         void updateStudySession(sessionIdRef.current, {
           status: "completed",
@@ -908,6 +927,7 @@ export function LearnClient({ setId }: LearnClientProps) {
     questionMap,
     saveLearnCheckpoint,
     setId,
+    vfx,
   ]);
 
   const handleSubmitCurrentActivity = React.useCallback(
@@ -1618,7 +1638,7 @@ export function LearnClient({ setId }: LearnClientProps) {
                     {lText(locale, "Độ chính xác", "Accuracy")}
                   </p>
                   <p className="mt-1 text-xl font-bold tabular-nums">
-                    {summary?.accuracyPercent ?? 0}%
+                    <AnimatedScore value={summary?.accuracyPercent ?? 0} suffix="%" />
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-secondary/50 p-3">
@@ -1694,6 +1714,8 @@ export function LearnClient({ setId }: LearnClientProps) {
         ) : currentCard && currentQuestion ? (
           <div
             key={`${currentQuestion.id}-st${currentCard.stage}-${learnState?.totalAttempts ?? 0}`}
+            ref={activeCardRef}
+            className="vfx-question-enter"
           >
             <Card>
                 <CardContent className="space-y-5 p-5 sm:p-6">
@@ -2539,8 +2561,8 @@ export function LearnClient({ setId }: LearnClientProps) {
                       className={cn(
                         "space-y-3 rounded-xl border p-4 text-sm",
                         feedback.isCorrect
-                          ? "border-success/50 bg-success-subtle/60"
-                          : "border-destructive/50 bg-destructive-subtle/60",
+                          ? "vfx-answer-correct border-success/50 bg-success-subtle/60"
+                          : "vfx-answer-wrong border-destructive/50 bg-destructive-subtle/60",
                       )}
                     >
                       <div className="flex items-center gap-2 font-semibold">

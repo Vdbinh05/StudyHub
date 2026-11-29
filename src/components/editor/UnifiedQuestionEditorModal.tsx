@@ -26,6 +26,7 @@ import {
 } from "@/components/media/MediaAttachmentEditor";
 import { MediaGallery } from "@/components/media/MediaGallery";
 import { RichContentRenderer } from "@/components/richtext/RichContentRenderer";
+import { useVfx } from "@/components/vfx/VFXProvider";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -432,6 +433,7 @@ function UnifiedQuestionEditorModalInner({
   const locale: Locale = localeProp ?? i18n?.locale ?? "vi";
   const vi = locale === "vi";
   const queryClient = useQueryClient();
+  const vfx = useVfx();
   const chapterDatalistId = React.useId();
 
   const promptMediaRef = React.useRef<MediaAttachmentEditorHandle | null>(null);
@@ -835,6 +837,7 @@ function UnifiedQuestionEditorModalInner({
         await invalidateStudySetCaches(queryClient, studySetId);
       }
 
+      vfx.triggerActionSuccess();
       toast.success(
         action === "save_and_next"
           ? vi

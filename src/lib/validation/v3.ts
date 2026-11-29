@@ -487,6 +487,14 @@ export const modePreferencesSchema = z
       })
       .strict()
       .optional(),
+    vfx: z
+      .object({
+        mode: z.enum(["performance", "balanced", "anime"]).optional(),
+        combo_effects: z.boolean().optional(),
+        manga_effects: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

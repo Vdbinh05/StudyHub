@@ -12,6 +12,7 @@ import {
 } from "@/components/layout/api-client";
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion";
+import { useVfx } from "@/components/vfx/VFXProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ function CreateSetFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const vfx = useVfx();
   const configured = isSupabaseConfiguredClient();
 
   const initialFolderId = searchParams.get("folderId") ?? "none";
@@ -90,6 +92,7 @@ function CreateSetFormInner() {
     onSuccess: ({ set, nextAction }) => {
       queryClient.invalidateQueries({ queryKey: ["study-sets"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      vfx.triggerActionSuccess();
       toast.success(vi ? "Đã tạo học phần mới." : "Study set created.");
       router.push(`/sets/${set.id}/${nextAction}`);
     },

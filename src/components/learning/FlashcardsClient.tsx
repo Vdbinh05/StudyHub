@@ -80,6 +80,7 @@ import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResetProgressDialog } from "./ResetProgressDialog";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
 import { SafeRichText } from "./SafeRichText";
+import { useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -114,6 +115,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   const searchParams = useSearchParams();
   const isFreshLaunch = searchParams.get("fresh") === "1";
   const { preferences, playFeedbackSound } = useUserPreferences();
+  const vfx = useVfx();
   const authenticatedUserId = useAuthenticatedUserId();
   const flashcardsPrefs = preferences.mode_preferences?.flashcards;
   const showHints = flashcardsPrefs?.show_hints !== false;
@@ -204,6 +206,8 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   );
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const cardSurfaceRef = React.useRef<HTMLDivElement | null>(null);
+  const celebratedCompleteRef = React.useRef<boolean>(false);
   const sessionIdRef = React.useRef<string | null>(null);
   const sessionStartRef = React.useRef<number>(0);
   const cardShownAtRef = React.useRef<number>(0);
@@ -394,6 +398,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
     setUnknownIds(new Set());
     setIsCompleted(false);
     setPendingResume(null);
+    celebratedCompleteRef.current = false;
     sessionStartRef.current = Date.now();
     cardShownAtRef.current = Date.now();
     sessionIdRef.current = null;
@@ -648,6 +653,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       }
       setKnownIds(nextKnown);
       setUnknownIds(nextUnknown);
+      vfx.triggerFlashcardRate(isKnown, cardSurfaceRef.current);
       playFeedbackSound(isKnown ? "correct" : "wrong");
 
       // Deterministic SM-2 progress calculation
@@ -702,6 +708,10 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       stopSpeech();
       if (safeIndex + 1 >= cards.length) {
         playFeedbackSound("complete");
+        if (!celebratedCompleteRef.current) {
+          celebratedCompleteRef.current = true;
+          vfx.triggerComplete();
+        }
         const durationSeconds = Math.max(
           1,
           Math.round((Date.now() - sessionStartRef.current) / 1000),
@@ -741,6 +751,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       stopSpeech,
       unknownIds,
       updateLocalProgress,
+      vfx,
     ],
   );
 
@@ -1242,7 +1253,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
         ) : activeCard ? (
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5">
             {/* 3D Flip Card Container (GPU-composited CSS 3D flip, 0ms card-switch exit delay) */}
-            <div style={{ perspective: 1200 }} className="w-full">
+            <div ref={cardSurfaceRef} style={{ perspective: 1200 }} className="w-full">
               <div key={activeCard.questionId}>
                 <div className="relative">
                     {/* Top overlay controls (outside flip button to keep valid semantic HTML) */}
@@ -1487,7 +1498,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                               ? "rotateY(180deg)"
                               : "rotateY(0deg)",
                           }}
-                          className="grid w-full grid-cols-1 grid-rows-1 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                          className="vfx-flashcard-flip grid w-full grid-cols-1 grid-rows-1 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
                         >
                           {/* Front face */}
                           <div

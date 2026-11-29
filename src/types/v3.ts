@@ -588,6 +588,14 @@ export interface LearningConfidenceEvent {
   created_at: string;
 }
 
+export type VfxMode = "performance" | "balanced" | "anime";
+
+export interface VfxPreferences {
+  mode?: VfxMode;
+  combo_effects?: boolean;
+  manga_effects?: boolean;
+}
+
 export interface ModePreferences {
   flashcards?: {
     start_side?: "front" | "back";
@@ -635,6 +643,7 @@ export interface ModePreferences {
     large_reading_text?: boolean;
     reduce_motion_override?: boolean;
   };
+  vfx?: VfxPreferences;
 }
 
 // Offline Sync Protocol

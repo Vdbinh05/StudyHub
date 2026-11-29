@@ -43,6 +43,7 @@ import { resolveSafeMediaUrl } from "@/lib/media/urls";
 import { cn } from "@/lib/utils";
 import { FocusModeShell } from "./FocusModeShell";
 import { lText } from "./learning-copy";
+import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -93,6 +94,8 @@ export function MatchClient({ setId }: MatchClientProps) {
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
   const { preferences, playFeedbackSound } = useUserPreferences();
+  const vfx = useVfx();
+  const { recordOutcome, resetStreak } = useSessionStreak();
   const prefersReducedMotion = useReducedMotion() || preferences.reduced_motion;
   const {
     data: bundle,
@@ -123,6 +126,7 @@ export function MatchClient({ setId }: MatchClientProps) {
     null,
   );
   const tileButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const celebratedRoundRef = React.useRef<boolean>(false);
 
   React.useEffect(() => {
     return () => {
@@ -163,6 +167,8 @@ export function MatchClient({ setId }: MatchClientProps) {
     setLiveElapsedMs(0);
     setMismatchTileIds(null);
     setStatusMessage("");
+    celebratedRoundRef.current = false;
+    resetStreak();
     setPhase(newBoard.pairs.length > 0 ? "playing" : "config");
     sessionIdRef.current = null;
 
@@ -179,12 +185,16 @@ export function MatchClient({ setId }: MatchClientProps) {
         // Non-blocking
       }
     }
-  }, [candidates, pairCount, selectedChapter, setId]);
+  }, [candidates, pairCount, resetStreak, selectedChapter, setId]);
 
   const handleTileClick = React.useCallback(
     (tileId: string) => {
       if (!board || board.isCompleted) return;
       const nowMs = Date.now();
+      const clickedIdx = board.tiles.findIndex((tile) => tile.tileId === tileId);
+      const tileAnchor =
+        (clickedIdx >= 0 ? tileButtonRefs.current[clickedIdx] : null) ??
+        gridRef.current;
       const next = selectMatchTile(board, tileId, nowMs);
       setBoard(next);
 
@@ -193,6 +203,10 @@ export function MatchClient({ setId }: MatchClientProps) {
         setStatusMessage(lText(locale, "Ghép đúng cặp!", "Matched pair!"));
         playFeedbackSound(next.isCompleted ? "complete" : "correct");
         if (next.isCompleted) {
+          if (!celebratedRoundRef.current) {
+            celebratedRoundRef.current = true;
+            vfx.triggerComplete();
+          }
           setLiveElapsedMs(next.elapsedMs);
           setPhase("complete");
           if (sessionIdRef.current) {
@@ -207,9 +221,13 @@ export function MatchClient({ setId }: MatchClientProps) {
           } else {
             invalidateLearningCaches(queryClient, setId);
           }
+        } else {
+          vfx.triggerCorrect(tileAnchor);
         }
+        recordOutcome(`match:${next.matchedPairIds.length}`, true);
       } else if (next.lastOutcome === "mismatch" && next.lastPairTileIds) {
         playFeedbackSound("wrong");
+        recordOutcome(`mismatch:${next.attempts}`, false);
         setMismatchTileIds(next.lastPairTileIds);
         setStatusMessage(
           lText(locale, "Chưa khớp — hãy thử lại.", "Not a match — try again."),
@@ -220,7 +238,7 @@ export function MatchClient({ setId }: MatchClientProps) {
         }, 450);
       }
     },
-    [board, locale, playFeedbackSound, queryClient, setId],
+    [board, locale, playFeedbackSound, queryClient, recordOutcome, setId, vfx],
   );
 
   // Keyboard grid arrow navigation dynamically reading rendered CSS grid column count (LM-07!)

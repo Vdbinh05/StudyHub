@@ -34,6 +34,7 @@ import {
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion";
+import { useVfx } from "@/components/vfx/VFXProvider";
 import { computeQuestionDuplicateFingerprint } from "@/lib/import/validator";
 import {
   getOptionMedia,
@@ -158,6 +159,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
   const vi = locale === "vi";
   const router = useRouter();
   const queryClient = useQueryClient();
+  const vfx = useVfx();
   const configured = isSupabaseConfiguredClient();
 
   const [search, setSearch] = React.useState("");
@@ -472,6 +474,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
     },
     onSuccess: async () => {
       await invalidateStudySetCaches(queryClient, setId);
+      vfx.triggerActionSuccess();
       toast.success(t("settings.savedSuccess"));
     },
     onError: (err) => {

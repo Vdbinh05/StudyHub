@@ -8,9 +8,11 @@ import { useTheme } from "next-themes";
 import {
   AlertTriangle,
   CheckCircle2,
+  Cpu,
   Download,
   Eye,
   EyeOff,
+  Flame,
   Gauge,
   KeyRound,
   Keyboard,
@@ -23,6 +25,7 @@ import {
   Upload,
   User,
   WifiOff,
+  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -72,6 +75,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useVfx } from "@/components/vfx/VFXProvider";
 import { useI18n } from "@/lib/i18n";
 import { purgeAllUserClientState } from "@/lib/auth/client-session-cleanup";
 import {
@@ -84,11 +88,14 @@ import {
 } from "@/lib/preferences";
 import { invalidateLearningCaches } from "@/lib/query-keys";
 import { tryCreateClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 import type {
   DiagramStudyMode,
   Locale,
   ModePreferences,
   ThemePreference,
+  VfxMode,
+  VfxPreferences,
 } from "@/types/domain";
 
 type SettingsTabKey = "preferences" | "modes" | "offline" | "reset" | "account";
@@ -169,6 +176,7 @@ function SettingsViewInner() {
     updatePreferences,
     playFeedbackSound,
   } = useUserPreferences();
+  const vfx = useVfx();
 
   const [dailyGoalOverride, setDailyGoalOverride] = React.useState<string | null>(
     null,
@@ -184,6 +192,11 @@ function SettingsViewInner() {
   const reducedMotion = preferences.reduced_motion;
   const confidenceEnabled = preferences.confidence_enabled;
   const modePrefs: ModePreferences = preferences.mode_preferences ?? DEFAULT_MODE_PREFERENCES;
+  const vfxPrefs: VfxPreferences = {
+    mode: modePrefs.vfx?.mode ?? "balanced",
+    combo_effects: modePrefs.vfx?.combo_effects ?? true,
+    manga_effects: modePrefs.vfx?.manga_effects ?? true,
+  };
 
   // Progress Reset Dialog
   const [resetDialogOpen, setResetDialogOpen] = React.useState(false);
@@ -226,6 +239,17 @@ function SettingsViewInner() {
     );
   };
 
+  const patchVfxPreferences = (patch: Partial<VfxPreferences>) => {
+    const nextVfx: VfxPreferences = {
+      ...vfxPrefs,
+      ...patch,
+    };
+    void updatePreferences(
+      { mode_preferences: { vfx: nextVfx } },
+      { persistRemote: configured },
+    );
+  };
+
   const handleSavePreferences = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const goal = clampGoal(dailyGoalDraft);
@@ -243,6 +267,7 @@ function SettingsViewInner() {
           sound_effects: soundEffects,
           reduced_motion: reducedMotion,
           confidence_enabled: confidenceEnabled,
+          mode_preferences: { vfx: vfxPrefs },
         },
         { persistRemote: configured, throwOnError: true },
       );
@@ -792,6 +817,166 @@ function SettingsViewInner() {
                           );
                         }}
                       />
+                    </div>
+
+                    <Separator />
+
+                    {/* Visual Effects / Sakuga VFX Settings */}
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                            <Zap className="text-primary size-4" aria-hidden="true" />
+                            <span>{t("settings.visualEffectsTitle")}</span>
+                          </h3>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            {t("settings.visualEffectsDesc")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={!vfx.shouldAnimate}
+                          onClick={(e) => {
+                            vfx.triggerCorrect(e.currentTarget);
+                          }}
+                        >
+                          {t("settings.vfxPreview")}
+                        </Button>
+                      </div>
+
+                      {vfx.settings.reducedMotion ? (
+                        <div className="rounded-lg border border-border bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
+                          {t("settings.vfxReducedMotionNotice")}
+                        </div>
+                      ) : null}
+
+                      <div
+                        role="radiogroup"
+                        aria-label={t("settings.visualEffectsTitle")}
+                        className="grid gap-3 sm:grid-cols-3"
+                      >
+                        {(
+                          [
+                            {
+                              value: "performance",
+                              label: t("settings.vfxModePerformance"),
+                              desc: t("settings.vfxModePerformanceDesc"),
+                              icon: Cpu,
+                            },
+                            {
+                              value: "balanced",
+                              label: t("settings.vfxModeBalanced"),
+                              desc: t("settings.vfxModeBalancedDesc"),
+                              icon: Gauge,
+                            },
+                            {
+                              value: "anime",
+                              label: t("settings.vfxModeAnime"),
+                              desc: t("settings.vfxModeAnimeDesc"),
+                              icon: Flame,
+                            },
+                          ] as const
+                        ).map((opt, idx, arr) => {
+                          const Icon = opt.icon;
+                          const selected = vfxPrefs.mode === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              tabIndex={selected ? 0 : -1}
+                              data-vfx-option={opt.value}
+                              onClick={() => patchVfxPreferences({ mode: opt.value as VfxMode })}
+                              onKeyDown={(e) => {
+                                let nextIdx = -1;
+                                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                                  nextIdx = (idx + 1) % arr.length;
+                                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                                  nextIdx = (idx - 1 + arr.length) % arr.length;
+                                }
+                                if (nextIdx >= 0) {
+                                  e.preventDefault();
+                                  const nextOpt = arr[nextIdx];
+                                  patchVfxPreferences({ mode: nextOpt.value as VfxMode });
+                                  const sibling = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                                    `[data-vfx-option="${nextOpt.value}"]`,
+                                  );
+                                  sibling?.focus();
+                                }
+                              }}
+                              className={cn(
+                                "flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                                selected
+                                  ? "border-primary bg-accent/65 text-accent-foreground ring-1 ring-primary/30"
+                                  : "border-border bg-card text-foreground hover:bg-secondary/50",
+                              )}
+                            >
+                              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                                <Icon
+                                  className={cn(
+                                    "size-4 shrink-0",
+                                    selected ? "text-primary" : "text-muted-foreground",
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <span>{opt.label}</span>
+                              </span>
+                              <span className="text-xs leading-relaxed text-muted-foreground">
+                                {opt.desc}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-3 rounded-lg border border-border bg-secondary/25 p-3.5">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="space-y-0.5">
+                            <Label
+                              htmlFor="vfx-combo-effects"
+                              className="cursor-pointer font-normal"
+                            >
+                              {t("settings.vfxComboEffects")}
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                              {t("settings.vfxComboEffectsDesc")}
+                            </p>
+                          </div>
+                          <Switch
+                            id="vfx-combo-effects"
+                            checked={Boolean(vfxPrefs.combo_effects)}
+                            disabled={vfxPrefs.mode === "performance"}
+                            onCheckedChange={(val) =>
+                              patchVfxPreferences({ combo_effects: val })
+                            }
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="space-y-0.5">
+                            <Label
+                              htmlFor="vfx-manga-effects"
+                              className="cursor-pointer font-normal"
+                            >
+                              {t("settings.vfxMangaEffects")}
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                              {t("settings.vfxMangaEffectsDesc")}
+                            </p>
+                          </div>
+                          <Switch
+                            id="vfx-manga-effects"
+                            checked={Boolean(vfxPrefs.manga_effects)}
+                            disabled={vfxPrefs.mode === "performance"}
+                            onCheckedChange={(val) =>
+                              patchVfxPreferences({ manga_effects: val })
+                            }
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
