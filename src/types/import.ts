@@ -24,6 +24,104 @@ export type ImportFormat =
   | "txt_generic"
   | "pdf_text";
 
+export type ImportFormatGroup =
+  | "word"
+  | "excel"
+  | "pdf"
+  | "csv"
+  | "tsv"
+  | "txt"
+  | "json";
+
+export type DuplicateMatchKind =
+  | "none"
+  | "exact_duplicate"
+  | "same_text_different_image"
+  | "near_duplicate";
+
+export type DuplicateScope = "same_file" | "cross_file" | "existing_bank";
+
+export interface QuestionSourceTracking {
+  batchId?: string;
+  fileId?: string;
+  fileName: string;
+  fileIndex?: number;
+  sourceFormat?: ImportFormat;
+  questionIndexInFile: number;
+  rowNumber?: number | null;
+  sheetName?: string | null;
+  pageNumber?: number | null;
+  importedAt?: string;
+}
+
+export interface QuestionDuplicateMeta {
+  kind: DuplicateMatchKind;
+  scope?: DuplicateScope;
+  groupId?: string;
+  similarity?: number;
+  matchedTempId?: string;
+  matchedExistingQuestionId?: string;
+  matchedFileName?: string;
+  matchedQuestionNumber?: number;
+  reason?: string;
+}
+
+export type SmartReviewFilterKey =
+  | "all"
+  | "has_images"
+  | "has_option_images"
+  | "has_explanation_images"
+  | "media_issues"
+  | "duplicates"
+  | "missing_answer"
+  | "format_errors"
+  | "ready";
+
+export interface SmartReviewCounts {
+  total: number;
+  selectedCount: number;
+  hasImages: number;
+  hasOptionImages: number;
+  hasExplanationImages: number;
+  mediaIssues: number;
+  duplicates: number;
+  missingAnswer: number;
+  formatErrors: number;
+  ready: number;
+  bySourceFile: Record<string, number>;
+}
+
+export type BatchFileStatus =
+  | "queued"
+  | "validating"
+  | "uploading"
+  | "parsing"
+  | "done"
+  | "error"
+  | "duplicate_file"
+  | "cancelled";
+
+export interface BatchFileItem {
+  id: string;
+  file: File;
+  name: string;
+  sizeBytes: number;
+  formatGroup: ImportFormatGroup | null;
+  contentHash?: string;
+  status: BatchFileStatus;
+  progress: number;
+  stageLabel?: string;
+  errorCode?: string;
+  errorMessage?: string;
+  questionCount: number;
+  imageCount: number;
+  warningCount: number;
+  errorCount: number;
+  sheetNames?: string[];
+  selectedSheet?: string;
+  detectedFormat?: ImportFormat;
+}
+
 export type AnswerDetectionSource =
   | "asterisk_prefix"
   | "inline_answer_key"
@@ -72,7 +170,12 @@ export type ImportValidationIssueCode =
   | "INVALID_CORRECT_ANSWER"
   | "EMBEDDED_IMAGE_SKIPPED"
   | "UNPARSED_BLOCK"
-  | "INVALID_FORMAT";
+  | "INVALID_FORMAT"
+  | "BROKEN_OR_MISSING_IMAGE"
+  | "SUSPECTED_MISSING_IMAGE"
+  | "NEAR_DUPLICATE_QUESTION"
+  | "SAME_TEXT_DIFFERENT_IMAGE"
+  | "LEGACY_DOC_UNSUPPORTED";
 
 export interface ParsedMediaAttachment {
   /** Deterministic temporary attachment ID for preview UI editing & reassignment */
@@ -101,6 +204,20 @@ export interface ParsedMediaAttachment {
   ambiguous?: boolean;
   /** Optional accessibility alt text extracted from Word docPr / caption */
   alt?: string;
+  contentHash?: string;
+  previewUrl?: string;
+  thumbUrl?: string;
+  width?: number | null;
+  height?: number | null;
+  status?: "valid" | "broken";
+  errorReason?: string;
+  sourceAnchor?: {
+    sheetName?: string;
+    row?: number;
+    col?: number;
+    cellRef?: string;
+    pageNumber?: number;
+  };
 }
 
 export interface ImportValidationIssue {
@@ -167,6 +284,12 @@ export interface ParsedQuestion {
   isDuplicate?: boolean;
   excluded?: boolean;
   issues: ImportValidationIssue[];
+  source?: QuestionSourceTracking;
+  duplicateMeta?: QuestionDuplicateMeta;
+  brokenMedia?: ParsedMediaAttachment[];
+  suspectedMissingImage?: boolean;
+  suspectedMissingImageReason?: string;
+  mediaReviewDismissed?: boolean;
 }
 
 export interface ColumnMapping {
@@ -196,6 +319,13 @@ export interface ImportPreviewSummary {
   duplicateCount: number;
   missingAnswerCount: number;
   conflictCount: number;
+  hasImagesCount?: number;
+  optionImagesCount?: number;
+  explanationImagesCount?: number;
+  mediaIssueCount?: number;
+  nearDuplicateCount?: number;
+  sameTextDiffImageCount?: number;
+  formatErrorCount?: number;
 }
 
 export interface ImportPreviewResult {
@@ -239,6 +369,8 @@ export interface ImportOptions {
   defaultTags?: string[];
   mode?: "append" | "replace";
   skipInvalidRows?: boolean;
+  skipExistingDuplicateCheck?: boolean;
+  batchId?: string;
 }
 
 export interface ImportJob {

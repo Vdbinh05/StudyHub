@@ -281,13 +281,21 @@ describe("V3.2 ImportWizard Regressions (FUNC-12, FUNC-13, RU-13)", () => {
     const cancelBtn = await screen.findByRole("button", {
       name: /Hủy & chọn tệp khác/i,
     });
-    fireEvent.click(cancelBtn);
+    await act(async () => {
+      fireEvent.click(cancelBtn);
+    });
     expect(firstSignal?.aborted).toBe(true);
 
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     expect(fileInput).not.toBeNull();
     const fileB = new File(["Question B"], "file-b.txt", { type: "text/plain" });
     fireEvent.change(fileInput, { target: { files: [fileB] } });
+
+    // V3.3 manual Step 1 queues File B cleanly before user triggers Analyze
+    const analyzeBtn = await screen.findByRole("button", {
+      name: /Phân tích 1 tệp/i,
+    });
+    fireEvent.click(analyzeBtn);
 
     // File B preview appears
     await waitFor(() => {

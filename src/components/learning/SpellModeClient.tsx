@@ -102,7 +102,6 @@ import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResetProgressDialog } from "./ResetProgressDialog";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
 import { SafeRichText } from "./SafeRichText";
-import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -166,8 +165,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
   const searchParams = useSearchParams();
   const isFreshLaunch = searchParams.get("fresh") === "1";
   const { preferences, playFeedbackSound } = useUserPreferences();
-  const vfx = useVfx();
-  const { recordOutcome, resetStreak } = useSessionStreak();
   const authenticatedUserId = useAuthenticatedUserId();
   const spellPrefs = preferences.mode_preferences?.spell;
   const prefersReducedMotion = useReducedMotion() || preferences.reduced_motion;
@@ -266,8 +263,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
   const startedAtRef = React.useRef<number>(0);
   const initializedKeyRef = React.useRef<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const cardRef = React.useRef<HTMLDivElement | null>(null);
-  const celebratedCompleteRef = React.useRef<boolean>(false);
 
   // Load TTS voices asynchronously + subscribe to state
   React.useEffect(() => {
@@ -680,10 +675,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
 
       setFeedback(result);
       playFeedbackSound(effectiveCorrect ? "correct" : "wrong");
-      if (effectiveCorrect) {
-        vfx.triggerCorrect(cardRef.current);
-      }
-      recordOutcome(`${currentEntry.question.id}:${queueState.totalAttempts}`, effectiveCorrect);
 
       // Deterministic SM-2 + Confidence integration
       const prevProgress =
@@ -745,13 +736,11 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
       hintLevel,
       playFeedbackSound,
       queueState,
-      recordOutcome,
       saveCheckpointSnapshot,
       selectedConfidence,
       setId,
       typedInput,
       updateLocalProgress,
-      vfx,
     ],
   );
 
@@ -779,10 +768,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
       );
       setCompletedDurationSeconds(dur);
       playFeedbackSound("complete");
-      if (!celebratedCompleteRef.current) {
-        celebratedCompleteRef.current = true;
-        vfx.triggerComplete();
-      }
       if (sessionIdRef.current) {
         void updateStudySession(sessionIdRef.current, {
           status: "completed",
@@ -810,7 +795,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
     saveCheckpointSnapshot,
     setId,
     stopAllAudio,
-    vfx,
   ]);
 
   const handleRestartFresh = React.useCallback(() => {
@@ -822,14 +806,12 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
     setSelectedConfidence(null);
     setFeedback(null);
     setPendingResume(null);
-    celebratedCompleteRef.current = false;
-    resetStreak();
     startedAtRef.current = Date.now();
     if (authenticatedUserId) {
       clearLocalCheckpoint(authenticatedUserId, sessionKey);
     }
     void deleteCheckpoint({ sessionKey }).catch(() => {});
-  }, [authenticatedUserId, resetStreak, sessionKey, spellTargets, stopAllAudio]);
+  }, [authenticatedUserId, sessionKey, spellTargets, stopAllAudio]);
 
   if (isLoading) {
     return (
@@ -1152,7 +1134,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${currentEntry.question.id}-${queueState?.totalAttempts ?? 0}`}
-              ref={cardRef}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
@@ -1536,8 +1517,8 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                       className={cn(
                         "space-y-3 rounded-xl border p-4",
                         feedback.isCorrect && hintLevel < 4
-                          ? "vfx-answer-correct border-success/50 bg-success-subtle/60"
-                          : "vfx-answer-wrong border-destructive/50 bg-destructive-subtle/50",
+                          ? "border-success/50 bg-success-subtle/60"
+                          : "border-destructive/50 bg-destructive-subtle/50",
                       )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">

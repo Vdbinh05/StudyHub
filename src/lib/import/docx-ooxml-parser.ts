@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
+import { extractImageDimensionsFromBytes } from "@/lib/media/validation";
 import type {
   AnswerDetectionSource,
   AnswerRule,
   AnswerRuleMode,
+  ImportFormat,
   ImportValidationIssue,
   OptionFormattingMeta,
   ParsedMediaAttachment,
@@ -13,9 +16,15 @@ import {
   matchOptionLine,
   matchQuestionHeader,
 } from "./eduquiz-parser";
-import { mapTabularRowsToQuestions, suggestColumnMapping } from "./tabular-mapper";
+import { detectSuspectedMissingImage } from "./media-diagnostics";
+import {
+  mapTabularRowsToQuestions,
+  resolveTabularCorrectIndices,
+  suggestColumnMapping,
+} from "./tabular-mapper";
 import {
   generateStableId,
+  getFileExtension,
   indexToOptionLabel,
   matchChapterHeader,
   matchExplanationLine,
@@ -53,9 +62,13 @@ export interface ExtractedDocxMedia {
   bytes: Uint8Array;
   previewPath: string;
   dataUrl?: string;
+  contentHash?: string;
+  width?: number | null;
+  height?: number | null;
 }
 
 export interface DocxParserConfig {
+  fileName?: string;
   answerRule?: AnswerRule;
   defaultChapter?: string;
   defaultTags?: string[];
@@ -96,12 +109,17 @@ interface DocxImageRef {
   rId: string;
   anchorType: "inline" | "floating";
   alt?: string;
+  lineOffset: number;
+  isExternalLink?: boolean;
 }
 
 interface DocxParagraph {
   text: string;
   runs: DocxRun[];
   mediaRefs: ParsedMediaAttachment[];
+  mediaLineOffsets: number[];
+  brokenRefs: ParsedMediaAttachment[];
+  brokenLineOffsets: number[];
   paragraphShading: string | null;
   numId: string | null;
   ilvl: number;
@@ -419,8 +437,14 @@ function formatNumberingValue(value: number, numFmt: string): string {
   }
 }
 
-function parseRelationshipsXml(xml: string | null): Map<string, string> {
-  const rels = new Map<string, string>();
+interface RelationshipEntry {
+  target: string;
+  type: string;
+  targetMode: string;
+}
+
+function parseRelationshipsXml(xml: string | null): Map<string, RelationshipEntry> {
+  const rels = new Map<string, RelationshipEntry>();
   if (!xml) return rels;
 
   assertNoXxeDeclarations(xml);
@@ -434,7 +458,11 @@ function parseRelationshipsXml(xml: string | null): Map<string, string> {
     const id = attrs["@_Id"];
     const target = attrs["@_Target"];
     if (id && target) {
-      rels.set(id, target);
+      rels.set(id, {
+        target,
+        type: attrs["@_Type"] ?? "",
+        targetMode: attrs["@_TargetMode"] ?? "",
+      });
     }
   }
   return rels;
@@ -455,13 +483,16 @@ function bytesToBase64(bytes: Uint8Array): string {
 /**
  * Recursively find embedded image relationship IDs (`<a:blip r:embed="rIdX"/>`
  * or `<v:imagedata r:id="rIdX"/>`) while distinguishing inline (`wp:inline`)
- * vs floating (`wp:anchor` / absolute-positioned VML) placements and capturing alt text.
+ * vs floating (`wp:anchor` / absolute-positioned VML) placements, capturing alt text,
+ * honoring `mc:AlternateContent` (`mc:Choice` first, `mc:Fallback` only if 0 refs),
+ * and descending into textboxes/shapes (`w:txbxContent`, `wps:txbx`, `v:textbox`).
  */
 function extractImageRefs(
   nodes: XmlNode[],
   acc: DocxImageRef[],
   anchorType: "inline" | "floating" = "inline",
   altHolder: { alt?: string } = {},
+  lineOffset = 0,
 ): void {
   for (const node of nodes) {
     const tag = getTagName(node);
@@ -470,6 +501,34 @@ function extractImageRefs(
 
     let nextAnchor = anchorType;
     let nextAltHolder = altHolder;
+
+    if (tag === "mc:AlternateContent") {
+      const altChildren = getChildren(node, tag);
+      const choiceNodes = findAllChildren(altChildren, "mc:Choice");
+      const fallbackNodes = findAllChildren(altChildren, "mc:Fallback");
+      const countBefore = acc.length;
+      for (const choice of choiceNodes) {
+        extractImageRefs(
+          getChildren(choice, "mc:Choice"),
+          acc,
+          nextAnchor,
+          nextAltHolder,
+          lineOffset,
+        );
+      }
+      if (acc.length === countBefore) {
+        for (const fb of fallbackNodes) {
+          extractImageRefs(
+            getChildren(fb, "mc:Fallback"),
+            acc,
+            nextAnchor,
+            nextAltHolder,
+            lineOffset,
+          );
+        }
+      }
+      continue;
+    }
 
     if (tag === "wp:anchor") {
       nextAnchor = "floating";
@@ -494,28 +553,33 @@ function extractImageRefs(
         altHolder.alt = candidate.slice(0, 300);
       }
     } else if (tag === "a:blip") {
-      const embed = attrs["@_r:embed"] ?? attrs["@_r:link"];
-      if (embed) {
+      const embed = attrs["@_r:embed"];
+      const link = attrs["@_r:link"];
+      const rId = embed ?? link;
+      if (rId) {
         acc.push({
-          rId: embed,
+          rId,
           anchorType: nextAnchor,
           alt: nextAltHolder.alt,
+          lineOffset,
+          isExternalLink: !embed && Boolean(link),
         });
       }
     } else if (tag === "v:imagedata") {
-      const rid = attrs["@_r:id"];
+      const rid = attrs["@_r:id"] ?? attrs["@_r:pict"] ?? attrs["@_o:relid"];
       if (rid) {
         acc.push({
           rId: rid,
           anchorType: nextAnchor,
           alt: nextAltHolder.alt ?? (attrs["@_o:title"]?.trim() || undefined),
+          lineOffset,
         });
       }
     }
 
     const children = getChildren(node, tag);
     if (children.length > 0) {
-      extractImageRefs(children, acc, nextAnchor, nextAltHolder);
+      extractImageRefs(children, acc, nextAnchor, nextAltHolder, lineOffset);
     }
   }
 }
@@ -536,6 +600,7 @@ function extractParagraphRuns(
   styles: Map<string, StyleDef>,
   runs: DocxRun[],
   imageRefs: DocxImageRef[],
+  lineState: { lineOffset: number } = { lineOffset: 0 },
 ): void {
   for (const node of nodes) {
     const tag = getTagName(node);
@@ -562,15 +627,35 @@ function extractParagraphRuns(
         if (rcTag === "w:t") {
           for (const tChild of getChildren(rc, "w:t")) {
             if (typeof tChild["#text"] === "string") {
-              runText += tChild["#text"];
+              const part = tChild["#text"];
+              runText += part;
+              const nlMatches = part.match(/\r\n|\r|\n/g);
+              if (nlMatches) {
+                lineState.lineOffset += nlMatches.length;
+              }
             }
           }
         } else if (rcTag === "w:tab") {
           runText += "\t";
         } else if (rcTag === "w:br" || rcTag === "w:cr") {
           runText += "\n";
+          lineState.lineOffset += 1;
         } else if (rcTag === "w:drawing" || rcTag === "w:pict") {
-          extractImageRefs(getChildren(rc, rcTag), imageRefs);
+          extractImageRefs(
+            getChildren(rc, rcTag),
+            imageRefs,
+            "inline",
+            {},
+            lineState.lineOffset,
+          );
+        } else if (rcTag === "mc:AlternateContent") {
+          extractImageRefs(
+            [rc],
+            imageRefs,
+            "inline",
+            {},
+            lineState.lineOffset,
+          );
         }
       }
 
@@ -580,6 +665,52 @@ function extractParagraphRuns(
           format: runFmt,
         });
       }
+    } else if (tag === "mc:AlternateContent") {
+      const altChildren = getChildren(node, tag);
+      const choiceNodes = findAllChildren(altChildren, "mc:Choice");
+      const fallbackNodes = findAllChildren(altChildren, "mc:Fallback");
+      const runsBefore = runs.length;
+      const imgsBefore = imageRefs.length;
+      for (const choice of choiceNodes) {
+        extractParagraphRuns(
+          getChildren(choice, "mc:Choice"),
+          paragraphBaseFmt,
+          styles,
+          runs,
+          imageRefs,
+          lineState,
+        );
+      }
+      if (runs.length === runsBefore && imageRefs.length === imgsBefore) {
+        for (const fb of fallbackNodes) {
+          extractParagraphRuns(
+            getChildren(fb, "mc:Fallback"),
+            paragraphBaseFmt,
+            styles,
+            runs,
+            imageRefs,
+            lineState,
+          );
+        }
+      } else if (imageRefs.length === imgsBefore) {
+        for (const fb of fallbackNodes) {
+          extractImageRefs(
+            getChildren(fb, "mc:Fallback"),
+            imageRefs,
+            "inline",
+            {},
+            lineState.lineOffset,
+          );
+        }
+      }
+    } else if (tag === "w:drawing" || tag === "w:pict") {
+      extractImageRefs(
+        getChildren(node, tag),
+        imageRefs,
+        "inline",
+        {},
+        lineState.lineOffset,
+      );
     } else if (
       tag === "w:hyperlink" ||
       tag === "w:ins" ||
@@ -593,6 +724,7 @@ function extractParagraphRuns(
         styles,
         runs,
         imageRefs,
+        lineState,
       );
     }
   }
@@ -605,6 +737,7 @@ function parseParagraphNode(
   numbering: NumberingCatalog,
   numCounters: Map<string, number>,
   rIdToMedia: Map<string, ExtractedDocxMedia>,
+  brokenMediaByRId: Map<string, { fileName: string; reason: string }>,
 ): DocxParagraph {
   const pChildren = getChildren(pNode, "w:p");
   const pPrNode = findFirstChild(pChildren, "w:pPr");
@@ -679,28 +812,67 @@ function parseParagraphNode(
   }
 
   const mediaRefs: ParsedMediaAttachment[] = [];
+  const mediaLineOffsets: number[] = [];
+  const brokenRefs: ParsedMediaAttachment[] = [];
+  const brokenLineOffsets: number[] = [];
+
   for (const ref of imageRefs) {
-    const extracted = rIdToMedia.get(ref.rId);
-    if (!extracted) continue;
-    mediaRefs.push({
-      id: generateStableId(),
-      rId: extracted.rId,
-      fileName: extracted.fileName,
-      mimeType: extracted.mimeType,
-      ext: extracted.ext,
-      byteLength: extracted.byteLength,
-      previewPath: extracted.previewPath,
-      dataUrl: extracted.dataUrl,
-      anchorType: ref.anchorType,
-      ambiguous: ref.anchorType === "floating" ? true : undefined,
-      alt: ref.alt,
-    });
+    const extracted = !ref.isExternalLink ? rIdToMedia.get(ref.rId) : undefined;
+    if (extracted) {
+      mediaRefs.push({
+        id: generateStableId(),
+        rId: extracted.rId,
+        fileName: extracted.fileName,
+        mimeType: extracted.mimeType,
+        ext: extracted.ext,
+        byteLength: extracted.byteLength,
+        previewPath: extracted.previewPath,
+        dataUrl: extracted.dataUrl,
+        contentHash: extracted.contentHash,
+        width: extracted.width ?? null,
+        height: extracted.height ?? null,
+        status: "valid",
+        anchorType: ref.anchorType,
+        ambiguous: ref.anchorType === "floating" ? true : undefined,
+        alt: ref.alt,
+      });
+      mediaLineOffsets.push(ref.lineOffset);
+    } else {
+      const brokenInfo = brokenMediaByRId.get(ref.rId);
+      const fileName =
+        brokenInfo?.fileName ??
+        sanitizeFileName(ref.alt ? `${ref.alt}.bin` : `${ref.rId}.bin`);
+      const extFromName = getFileExtension(fileName).replace(/^\./, "") || "bin";
+      const errorReason =
+        brokenInfo?.reason ??
+        (ref.isExternalLink
+          ? `External linked image (${ref.rId}) is not embedded inside the Word archive.`
+          : `Missing or unresolved embedded image reference (${ref.rId}).`);
+      brokenRefs.push({
+        id: generateStableId(),
+        rId: ref.rId,
+        fileName,
+        mimeType: "application/octet-stream",
+        ext: extFromName,
+        byteLength: 0,
+        previewPath: "",
+        anchorType: ref.anchorType,
+        ambiguous: ref.anchorType === "floating" ? true : undefined,
+        alt: ref.alt,
+        status: "broken",
+        errorReason,
+      });
+      brokenLineOffsets.push(ref.lineOffset);
+    }
   }
 
   return {
     text: normalizeText(rawText),
     runs,
     mediaRefs,
+    mediaLineOffsets,
+    brokenRefs,
+    brokenLineOffsets,
     paragraphShading: finalPShading,
     numId,
     ilvl,
@@ -827,15 +999,21 @@ interface DraftDocxQuestion {
   options: DraftDocxOption[];
   inlineAnswerLetters: string[];
   explanationLines: string[];
+  explanationMedia: ParsedMediaAttachment[];
+  brokenMedia: ParsedMediaAttachment[];
   hintLines: string[];
   rawLines: string[];
 }
+
+const EMPTY_EXPLANATION_HEADER_REGEX =
+  /^(?:Giải\s*thích|Giai\s*thich|Hướng\s*dẫn|Huong\s*dan|Explanation|Note|Ghi\s*chú|Ghi\s*chu|Lời\s*giải|Loi\s*giai)\s*[:\-–—]\s*$/i;
 
 function finalizeDocxQuestion(
   draft: DraftDocxQuestion,
   globalIndex: number,
   rule: AnswerRule,
   config: DocxParserConfig,
+  hasExtractedMedia: boolean,
 ): ParsedQuestion {
   const issues: ImportValidationIssue[] = [];
   const prompt = draft.promptLines.join("\n").trim();
@@ -1034,6 +1212,10 @@ function finalizeDocxQuestion(
   };
 
   const promptMedia: ParsedMediaAttachment[] = stripLegacy ? [] : draft.promptMedia;
+  const explanationMedia: ParsedMediaAttachment[] = stripLegacy
+    ? []
+    : draft.explanationMedia;
+  const brokenMedia: ParsedMediaAttachment[] = draft.brokenMedia;
   const promptImageUrl = resolveOutputMediaUrl(draft.promptImageUrl);
 
   const options: ParsedOption[] = draft.options.map((opt, idx) => {
@@ -1071,10 +1253,25 @@ function finalizeDocxQuestion(
     });
   }
 
+  if (brokenMedia.length > 0) {
+    const brokenNames = Array.from(new Set(brokenMedia.map((m) => m.fileName)));
+    issues.push({
+      id: generateStableId(),
+      code: "BROKEN_OR_MISSING_IMAGE",
+      severity: "warning",
+      questionIndex: globalIndex,
+      message: `Broken or missing embedded Word image (${brokenNames.join(", ")}). Replace or remove it before importing.`,
+      details: brokenMedia
+        .map((m) => `${m.fileName}: ${m.errorReason ?? "unavailable"}`)
+        .join("; "),
+    });
+  }
+
   // Flag floating (`wp:anchor`) images transparently so the user verifies placement before commit
   const floatingAttachments = [
     ...promptMedia.filter((m) => m.anchorType === "floating"),
     ...options.flatMap((o) => (o.media ?? []).filter((m) => m.anchorType === "floating")),
+    ...explanationMedia.filter((m) => m.anchorType === "floating"),
   ];
   const ambiguousMedia = floatingAttachments.length > 0;
   if (ambiguousMedia) {
@@ -1108,6 +1305,39 @@ function finalizeDocxQuestion(
     questionType = "image_choice";
   }
 
+  const explanation =
+    draft.explanationLines.length > 0
+      ? draft.explanationLines.join("\n").trim()
+      : null;
+
+  const missingDiag = detectSuspectedMissingImage({
+    prompt,
+    explanation,
+    options,
+    promptImageUrl,
+    promptMedia,
+    explanationMedia,
+    backImageUrl: null,
+    mediaReviewDismissed: false,
+  });
+
+  if (missingDiag.suspected) {
+    issues.push({
+      id: generateStableId(),
+      code: "SUSPECTED_MISSING_IMAGE",
+      severity: "warning",
+      questionIndex: globalIndex,
+      message:
+        missingDiag.reason ??
+        `Question #${globalIndex + 1} mentions visual content ("${missingDiag.matchedPhrase ?? "figure"}") but has no attached image.`,
+    });
+  }
+
+  const sourceFormat: ImportFormat =
+    config.preservePreviewDataUrls && hasExtractedMedia
+      ? "docx_multimedia"
+      : "docx_ooxml";
+
   return {
     tempId: generateStableId(),
     index: globalIndex,
@@ -1119,10 +1349,13 @@ function finalizeDocxQuestion(
     promptImageUrl,
     promptMedia: promptMedia.length > 0 ? promptMedia : undefined,
     ambiguousMedia: ambiguousMedia ? true : undefined,
-    explanation:
-      draft.explanationLines.length > 0
-        ? draft.explanationLines.join("\n").trim()
-        : null,
+    explanation,
+    explanationMedia: explanationMedia.length > 0 ? explanationMedia : undefined,
+    brokenMedia: brokenMedia.length > 0 ? brokenMedia : undefined,
+    suspectedMissingImage: missingDiag.suspected ? true : undefined,
+    suspectedMissingImageReason: missingDiag.suspected
+      ? missingDiag.reason
+      : undefined,
     hint:
       draft.hintLines.length > 0 ? draft.hintLines.join("\n").trim() : null,
     difficulty: "medium",
@@ -1131,6 +1364,11 @@ function finalizeDocxQuestion(
     detectedBy: detectedBy.length > 0 ? detectedBy : ["none"],
     rawSource: draft.rawLines.join("\n"),
     issues,
+    source: {
+      fileName: config.fileName ? sanitizeFileName(config.fileName) : "document.docx",
+      questionIndexInFile: globalIndex + 1,
+      sourceFormat,
+    },
   };
 }
 
@@ -1224,19 +1462,51 @@ export async function parseDocxBuffer(
   // Extract and validate safe raster embedded images from word/media/*
   const extractedMedia: ExtractedDocxMedia[] = [];
   const rIdToMedia = new Map<string, ExtractedDocxMedia>();
+  const brokenMediaByRId = new Map<string, { fileName: string; reason: string }>();
   const globalIssues: ImportValidationIssue[] = [];
   let previewDataUrlBytesUsed = 0;
   let previewBudgetWarned = false;
 
-  for (const [rId, target] of rels.entries()) {
-    const normalizedTarget = target.replace(/\\/g, "/").replace(/^\/+/, "");
-    const zipPath = normalizedTarget.startsWith("word/")
-      ? normalizedTarget
-      : `word/${normalizedTarget}`;
-    if (!zipPath.toLowerCase().startsWith("word/media/")) continue;
+  for (const [rId, rel] of rels.entries()) {
+    const isImageRel =
+      rel.type.toLowerCase().includes("/image") ||
+      rel.target.toLowerCase().includes("media/");
+    if (rel.targetMode.toLowerCase() === "external") {
+      if (isImageRel) {
+        const externalName = sanitizeFileName(
+          rel.target.split(/[\\/]/).pop() ?? `${rId}.bin`,
+        );
+        brokenMediaByRId.set(rId, {
+          fileName: externalName,
+          reason: `External linked image "${rel.target.slice(0, 80)}" cannot be extracted from the Word archive.`,
+        });
+      }
+      continue;
+    }
+
+    const normalizedTarget = rel.target.replace(/\\/g, "/").replace(/^\/+/, "");
+    const cleanedTarget = normalizedTarget.replace(/^(?:\.\.\/)+/, "");
+    const zipPath = cleanedTarget.startsWith("word/")
+      ? cleanedTarget
+      : `word/${cleanedTarget}`;
+    if (!zipPath.toLowerCase().startsWith("word/media/")) {
+      if (isImageRel) {
+        brokenMediaByRId.set(rId, {
+          fileName: sanitizeFileName(zipPath.split("/").pop() ?? `${rId}.bin`),
+          reason: `Image relationship "${rel.target}" points outside word/media/.`,
+        });
+      }
+      continue;
+    }
 
     const mediaEntry = zip.file(zipPath);
-    if (!mediaEntry) continue;
+    if (!mediaEntry) {
+      brokenMediaByRId.set(rId, {
+        fileName: sanitizeFileName(zipPath.split("/").pop() ?? `${rId}.bin`),
+        reason: `Missing embedded image entry "${zipPath}" inside the Word archive.`,
+      });
+      continue;
+    }
 
     let mediaBytes: Uint8Array;
     try {
@@ -1245,6 +1515,10 @@ export async function parseDocxBuffer(
         entryName: zipPath,
       });
     } catch {
+      brokenMediaByRId.set(rId, {
+        fileName: sanitizeFileName(zipPath.split("/").pop() ?? `${rId}.bin`),
+        reason: "Embedded media exceeded 50 MB or archive safety budget.",
+      });
       globalIssues.push({
         id: generateStableId(),
         code: "INVALID_FORMAT",
@@ -1256,17 +1530,25 @@ export async function parseDocxBuffer(
 
     const check = inspectRasterImageBytes(mediaBytes);
     if (!check.valid || !check.mime || !check.ext) {
+      const badName = sanitizeFileName(zipPath.split("/").pop() ?? `${rId}.bin`);
+      const reason = check.reason ?? "unsupported format";
+      brokenMediaByRId.set(rId, {
+        fileName: badName,
+        reason,
+      });
       globalIssues.push({
         id: generateStableId(),
         code: "INVALID_FORMAT",
         severity: "warning",
-        message: `Skipped unsafe or unsupported embedded image "${zipPath}": ${check.reason ?? "unsupported format"}.`,
+        message: `Skipped unsafe or unsupported embedded image "${zipPath}": ${reason}.`,
       });
       continue;
     }
 
     const safeFileName = sanitizeFileName(zipPath.split("/").pop() ?? `${rId}.${check.ext}`);
     const previewPath = `/docx-media/${safeFileName}`;
+    const contentHash = createHash("sha256").update(mediaBytes).digest("hex");
+    const dims = extractImageDimensionsFromBytes(mediaBytes);
     let dataUrl: string | undefined;
     if (config.preservePreviewDataUrls) {
       if (previewDataUrlBytesUsed + mediaBytes.byteLength <= MAX_PREVIEW_DATA_URL_TOTAL_BYTES) {
@@ -1293,6 +1575,9 @@ export async function parseDocxBuffer(
       bytes: mediaBytes,
       previewPath,
       dataUrl,
+      contentHash,
+      width: dims?.width ?? null,
+      height: dims?.height ?? null,
     };
     extractedMedia.push(extractedItem);
     rIdToMedia.set(rId, extractedItem);
@@ -1334,14 +1619,31 @@ export async function parseDocxBuffer(
   let state: "idle" | "prompt" | "options" | "explanation" | "hint" = "idle";
   let sawBlankParagraph = false;
 
+  const hasExtractedMedia = extractedMedia.length > 0;
+  const sourceFormat: ImportFormat =
+    config.preservePreviewDataUrls && hasExtractedMedia
+      ? "docx_multimedia"
+      : "docx_ooxml";
+  const resolvedSourceFileName = config.fileName
+    ? sanitizeFileName(config.fileName)
+    : "document.docx";
+
   const flushCurrent = (): void => {
     if (!current) return;
     const hasPrompt =
-      current.promptLines.join("").trim().length > 0 || current.promptMedia.length > 0;
+      current.promptLines.join("").trim().length > 0 ||
+      current.promptMedia.length > 0 ||
+      current.brokenMedia.length > 0;
     const hasOptions = current.options.length > 0;
     if (hasPrompt || hasOptions) {
       questions.push(
-        finalizeDocxQuestion(current, questions.length, ruleUsed, config),
+        finalizeDocxQuestion(
+          current,
+          questions.length,
+          ruleUsed,
+          config,
+          hasExtractedMedia,
+        ),
       );
     }
     current = null;
@@ -1370,42 +1672,112 @@ export async function parseDocxBuffer(
       }
     }
 
-    const firstNonEmptyIdx = linesRuns.findIndex((runs) =>
-      runs.some((r) => r.text.trim().length > 0),
-    );
-    const mediaTargetIdx = firstNonEmptyIdx >= 0 ? firstNonEmptyIdx : 0;
+    const lineMedia: ParsedMediaAttachment[][] = linesRuns.map(() => []);
+    const lineBroken: ParsedMediaAttachment[][] = linesRuns.map(() => []);
+    const maxLineIdx = Math.max(0, linesRuns.length - 1);
+
+    para.mediaRefs.forEach((att, idx) => {
+      const rawOffset = para.mediaLineOffsets[idx] ?? 0;
+      const targetIdx = Math.max(0, Math.min(rawOffset, maxLineIdx));
+      lineMedia[targetIdx].push(att);
+    });
+    para.brokenRefs.forEach((att, idx) => {
+      const rawOffset = para.brokenLineOffsets[idx] ?? 0;
+      const targetIdx = Math.max(0, Math.min(rawOffset, maxLineIdx));
+      lineBroken[targetIdx].push(att);
+    });
 
     return linesRuns.map((runs, idx) => ({
       text: normalizeText(runs.map((r) => r.text).join("")),
       runs,
-      mediaRefs: idx === mediaTargetIdx ? para.mediaRefs : [],
+      mediaRefs: lineMedia[idx],
+      mediaLineOffsets: lineMedia[idx].map(() => 0),
+      brokenRefs: lineBroken[idx],
+      brokenLineOffsets: lineBroken[idx].map(() => 0),
       paragraphShading: para.paragraphShading,
       numId: idx === 0 ? para.numId : null,
       ilvl: idx === 0 ? para.ilvl : 0,
     }));
   };
 
+  const createDraftQuestion = (
+    overrides: Partial<DraftDocxQuestion> = {},
+  ): DraftDocxQuestion => ({
+    chapter: currentChapter,
+    chapterIndex,
+    localQuestionNumber: null,
+    promptLines: [],
+    promptImageUrl: null,
+    promptMedia: [],
+    options: [],
+    inlineAnswerLetters: [],
+    explanationLines: [],
+    explanationMedia: [],
+    brokenMedia: [],
+    hintLines: [],
+    rawLines: [],
+    ...overrides,
+  });
+
   const processSingleParagraph = (para: DocxParagraph): void => {
     const trimmed = para.text.trim();
-    if (!trimmed && para.mediaRefs.length === 0) {
+    const hasAnyMedia = para.mediaRefs.length > 0 || para.brokenRefs.length > 0;
+    if (!trimmed && !hasAnyMedia) {
       sawBlankParagraph = true;
       return;
     }
 
-    // Image-only paragraph attaches ALL embedded images to active question prompt or last option
-    if (!trimmed && para.mediaRefs.length > 0) {
-      if (current) {
-        if (state === "options" && current.options.length > 0) {
-          const lastOpt = current.options[current.options.length - 1];
-          lastOpt.media.push(...para.mediaRefs);
-          if (!lastOpt.imageUrl) lastOpt.imageUrl = para.mediaRefs[0].previewPath;
+    // Image-only paragraph attaches embedded/broken images cleanly without dropping
+    if (!trimmed && hasAnyMedia) {
+      if (!current) {
+        current = createDraftQuestion({
+          promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
+          promptMedia: [...para.mediaRefs],
+          brokenMedia: [...para.brokenRefs],
+        });
+        state = "prompt";
+        sawBlankParagraph = false;
+        return;
+      }
+
+      if (state === "explanation") {
+        current.explanationMedia.push(...para.mediaRefs);
+        current.brokenMedia.push(...para.brokenRefs);
+        sawBlankParagraph = false;
+        return;
+      }
+
+      if (state === "options" && current.options.length > 0) {
+        const lastOpt = current.options[current.options.length - 1];
+        const lastOptHasBody =
+          lastOpt.contentLines.length > 0 || lastOpt.media.length > 0;
+        if (sawBlankParagraph && current.options.length >= 2 && lastOptHasBody) {
+          flushCurrent();
+          current = createDraftQuestion({
+            promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
+            promptMedia: [...para.mediaRefs],
+            brokenMedia: [...para.brokenRefs],
+          });
+          state = "prompt";
         } else {
-          current.promptMedia.push(...para.mediaRefs);
-          if (!current.promptImageUrl) {
-            current.promptImageUrl = para.mediaRefs[0].previewPath;
+          if (para.mediaRefs.length > 0) {
+            lastOpt.media.push(...para.mediaRefs);
+            if (!lastOpt.imageUrl) lastOpt.imageUrl = para.mediaRefs[0].previewPath;
           }
+          current.brokenMedia.push(...para.brokenRefs);
+        }
+        sawBlankParagraph = false;
+        return;
+      }
+
+      if (para.mediaRefs.length > 0) {
+        current.promptMedia.push(...para.mediaRefs);
+        if (!current.promptImageUrl) {
+          current.promptImageUrl = para.mediaRefs[0].previewPath;
         }
       }
+      current.brokenMedia.push(...para.brokenRefs);
+      sawBlankParagraph = false;
       return;
     }
 
@@ -1453,11 +1825,25 @@ export async function parseDocxBuffer(
       }
     }
 
-    // Explanation / Hint lines
-    if (current && current.options.length > 0) {
+    // Explanation / Hint lines (including "Giải thích:" + image-only lines)
+    if (current && (current.options.length > 0 || state === "explanation")) {
       const exp = matchExplanationLine(trimmed);
       if (exp !== null) {
         current.explanationLines.push(exp);
+        if (para.mediaRefs.length > 0) {
+          current.explanationMedia.push(...para.mediaRefs);
+        }
+        current.brokenMedia.push(...para.brokenRefs);
+        current.rawLines.push(para.text);
+        state = "explanation";
+        sawBlankParagraph = false;
+        return;
+      }
+      if (EMPTY_EXPLANATION_HEADER_REGEX.test(trimmed)) {
+        if (para.mediaRefs.length > 0) {
+          current.explanationMedia.push(...para.mediaRefs);
+        }
+        current.brokenMedia.push(...para.brokenRefs);
         current.rawLines.push(para.text);
         state = "explanation";
         sawBlankParagraph = false;
@@ -1466,6 +1852,7 @@ export async function parseDocxBuffer(
       const hint = matchHintLine(trimmed);
       if (hint !== null) {
         current.hintLines.push(hint);
+        current.brokenMedia.push(...para.brokenRefs);
         current.rawLines.push(para.text);
         state = "hint";
         sawBlankParagraph = false;
@@ -1485,6 +1872,7 @@ export async function parseDocxBuffer(
         imageUrl: para.mediaRefs[0]?.previewPath ?? null,
         media: [...para.mediaRefs],
       });
+      current.brokenMedia.push(...para.brokenRefs);
       current.rawLines.push(para.text);
       state = "options";
       sawBlankParagraph = false;
@@ -1502,19 +1890,14 @@ export async function parseDocxBuffer(
 
       if (shouldStartNew) {
         flushCurrent();
-        current = {
-          chapter: currentChapter,
-          chapterIndex,
+        current = createDraftQuestion({
           localQuestionNumber: qHeader.localQuestionNumber,
           promptLines: qHeader.promptStart ? [qHeader.promptStart] : [],
           promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
           promptMedia: [...para.mediaRefs],
-          options: [],
-          inlineAnswerLetters: [],
-          explanationLines: [],
-          hintLines: [],
+          brokenMedia: [...para.brokenRefs],
           rawLines: [para.text],
-        };
+        });
         state = "prompt";
         sawBlankParagraph = false;
         return;
@@ -1523,19 +1906,13 @@ export async function parseDocxBuffer(
 
     // Unnumbered start or continuation
     if (!current) {
-      current = {
-        chapter: currentChapter,
-        chapterIndex,
-        localQuestionNumber: null,
+      current = createDraftQuestion({
         promptLines: [trimmed],
         promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
         promptMedia: [...para.mediaRefs],
-        options: [],
-        inlineAnswerLetters: [],
-        explanationLines: [],
-        hintLines: [],
+        brokenMedia: [...para.brokenRefs],
         rawLines: [para.text],
-      };
+      });
       state = "prompt";
       sawBlankParagraph = false;
       return;
@@ -1549,6 +1926,7 @@ export async function parseDocxBuffer(
           current.promptImageUrl = para.mediaRefs[0].previewPath;
         }
       }
+      current.brokenMedia.push(...para.brokenRefs);
       current.rawLines.push(para.text);
       sawBlankParagraph = false;
       return;
@@ -1557,22 +1935,20 @@ export async function parseDocxBuffer(
     if (state === "explanation") {
       if (sawBlankParagraph) {
         flushCurrent();
-        current = {
-          chapter: currentChapter,
-          chapterIndex,
-          localQuestionNumber: null,
+        current = createDraftQuestion({
           promptLines: [trimmed],
           promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
           promptMedia: [...para.mediaRefs],
-          options: [],
-          inlineAnswerLetters: [],
-          explanationLines: [],
-          hintLines: [],
+          brokenMedia: [...para.brokenRefs],
           rawLines: [para.text],
-        };
+        });
         state = "prompt";
       } else {
         current.explanationLines.push(trimmed);
+        if (para.mediaRefs.length > 0) {
+          current.explanationMedia.push(...para.mediaRefs);
+        }
+        current.brokenMedia.push(...para.brokenRefs);
         current.rawLines.push(para.text);
       }
       sawBlankParagraph = false;
@@ -1582,22 +1958,17 @@ export async function parseDocxBuffer(
     if (state === "hint") {
       if (sawBlankParagraph) {
         flushCurrent();
-        current = {
-          chapter: currentChapter,
-          chapterIndex,
-          localQuestionNumber: null,
+        current = createDraftQuestion({
           promptLines: [trimmed],
           promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
           promptMedia: [...para.mediaRefs],
-          options: [],
-          inlineAnswerLetters: [],
-          explanationLines: [],
-          hintLines: [],
+          brokenMedia: [...para.brokenRefs],
           rawLines: [para.text],
-        };
+        });
         state = "prompt";
       } else {
         current.hintLines.push(trimmed);
+        current.brokenMedia.push(...para.brokenRefs);
         current.rawLines.push(para.text);
       }
       sawBlankParagraph = false;
@@ -1607,19 +1978,13 @@ export async function parseDocxBuffer(
     if (state === "options") {
       if (sawBlankParagraph && current.options.length >= 2) {
         flushCurrent();
-        current = {
-          chapter: currentChapter,
-          chapterIndex,
-          localQuestionNumber: null,
+        current = createDraftQuestion({
           promptLines: [trimmed],
           promptImageUrl: para.mediaRefs[0]?.previewPath ?? null,
           promptMedia: [...para.mediaRefs],
-          options: [],
-          inlineAnswerLetters: [],
-          explanationLines: [],
-          hintLines: [],
+          brokenMedia: [...para.brokenRefs],
           rawLines: [para.text],
-        };
+        });
         state = "prompt";
       } else if (current.options.length > 0) {
         const lastOpt = current.options[current.options.length - 1];
@@ -1631,6 +1996,7 @@ export async function parseDocxBuffer(
             lastOpt.imageUrl = para.mediaRefs[0].previewPath;
           }
         }
+        current.brokenMedia.push(...para.brokenRefs);
         current.rawLines.push(para.text);
       }
       sawBlankParagraph = false;
@@ -1657,6 +2023,7 @@ export async function parseDocxBuffer(
         numbering,
         numCounters,
         rIdToMedia,
+        brokenMediaByRId,
       );
       processParagraph(para);
     } else if (tag === "w:tbl") {
@@ -1676,6 +2043,7 @@ export async function parseDocxBuffer(
                 numbering,
                 numCounters,
                 rIdToMedia,
+                brokenMediaByRId,
               ),
           );
           rowParas.push(cellParas);
@@ -1687,7 +2055,7 @@ export async function parseDocxBuffer(
           );
         }
         const rowHasMedia = rowParas.some((cell) =>
-          cell.some((p) => p.mediaRefs.length > 0),
+          cell.some((p) => p.mediaRefs.length > 0 || p.brokenRefs.length > 0),
         );
         if (rowTexts.some((t) => t.length > 0) || rowHasMedia) {
           tableRowsParas.push(rowParas);
@@ -1724,9 +2092,17 @@ export async function parseDocxBuffer(
         flushCurrent();
         const tableHeaders = tableTextRows[0];
         const mapping = suggestColumnMapping(tableHeaders);
+        const nonEmptyDataPairs = tableRowsParas
+          .slice(1)
+          .map((cells, i) => ({
+            cells,
+            texts: tableTextRows[i + 1] ?? [],
+          }))
+          .filter((entry) => entry.texts.some((t) => t.trim().length > 0));
+
         const mapped = mapTabularRowsToQuestions({
           headers: tableHeaders,
-          rows: tableTextRows.slice(1),
+          rows: nonEmptyDataPairs.map((entry) => entry.texts),
           mapping,
           defaultChapter: currentChapter ?? config.defaultChapter,
           defaultTags: config.defaultTags,
@@ -1735,6 +2111,8 @@ export async function parseDocxBuffer(
         const colIdxOf = (headerName: string | null | undefined): number =>
           headerName ? tableHeaders.indexOf(headerName) : -1;
         const promptColIdx = colIdxOf(mapping.prompt);
+        const explanationColIdx = colIdxOf(mapping.explanation);
+        const correctColIdx = colIdxOf(mapping.correctAnswer);
         const optColIndices = [
           { label: "A", idx: colIdxOf(mapping.optionA) },
           { label: "B", idx: colIdxOf(mapping.optionB) },
@@ -1747,46 +2125,188 @@ export async function parseDocxBuffer(
           Boolean(config.stripUnuploadedMedia) && !Boolean(config.preservePreviewDataUrls);
 
         mapped.questions.forEach((q, rowOffset) => {
-          const rowCells = tableRowsParas[rowOffset + 1];
-          if (rowCells && !stripLegacyTbl) {
-            if (promptColIdx >= 0 && rowCells[promptColIdx]) {
-              const cellMedia = rowCells[promptColIdx].flatMap((p) => p.mediaRefs);
-              if (cellMedia.length > 0) {
-                q.promptMedia = [...(q.promptMedia ?? []), ...cellMedia];
-                if (!config.preservePreviewDataUrls && !q.promptImageUrl) {
-                  q.promptImageUrl = cellMedia[0].previewPath;
-                }
-                if (cellMedia.some((m) => m.anchorType === "floating")) {
-                  q.ambiguousMedia = true;
-                }
-              }
+          const rowCells = nonEmptyDataPairs[rowOffset]?.cells;
+          const rowTexts = nonEmptyDataPairs[rowOffset]?.texts ?? [];
+          if (rowCells) {
+            const rowBroken = rowCells.flatMap((cell) =>
+              cell.flatMap((p) => p.brokenRefs),
+            );
+            if (rowBroken.length > 0) {
+              q.brokenMedia = [...(q.brokenMedia ?? []), ...rowBroken];
+              q.issues.push({
+                id: generateStableId(),
+                code: "BROKEN_OR_MISSING_IMAGE",
+                severity: "warning",
+                questionIndex: questions.length,
+                message: `Broken or missing embedded Word image (${Array.from(new Set(rowBroken.map((m) => m.fileName))).join(", ")}). Replace or remove it before importing.`,
+              });
             }
-            for (const { label, idx: cIdx } of optColIndices) {
-              if (cIdx < 0 || !rowCells[cIdx]) continue;
-              const cellMedia = rowCells[cIdx].flatMap((p) => p.mediaRefs);
-              if (cellMedia.length === 0) continue;
-              let opt = q.options.find((o) => o.label === label);
-              if (!opt) {
-                opt = {
-                  id: generateStableId(),
-                  label,
-                  content: "",
-                  isCorrect: false,
-                  detectedBy: [],
-                };
-                q.options.push(opt);
+
+            if (!stripLegacyTbl) {
+              if (promptColIdx >= 0 && rowCells[promptColIdx]) {
+                const cellMedia = rowCells[promptColIdx].flatMap((p) => p.mediaRefs);
+                if (cellMedia.length > 0) {
+                  q.promptMedia = [...(q.promptMedia ?? []), ...cellMedia];
+                  if (!config.preservePreviewDataUrls && !q.promptImageUrl) {
+                    q.promptImageUrl = cellMedia[0].previewPath;
+                  }
+                  if (cellMedia.some((m) => m.anchorType === "floating")) {
+                    q.ambiguousMedia = true;
+                  }
+                }
               }
-              opt.media = [...(opt.media ?? []), ...cellMedia];
-              if (!config.preservePreviewDataUrls && !opt.imageUrl) {
-                opt.imageUrl = cellMedia[0].previewPath;
+              if (explanationColIdx >= 0 && rowCells[explanationColIdx]) {
+                const expCellMedia = rowCells[explanationColIdx].flatMap(
+                  (p) => p.mediaRefs,
+                );
+                if (expCellMedia.length > 0) {
+                  q.explanationMedia = [
+                    ...(q.explanationMedia ?? []),
+                    ...expCellMedia,
+                  ];
+                  if (expCellMedia.some((m) => m.anchorType === "floating")) {
+                    q.ambiguousMedia = true;
+                  }
+                }
               }
-              if (cellMedia.some((m) => m.anchorType === "floating")) {
-                q.ambiguousMedia = true;
+
+              const hasImageOnlyOptCol = optColIndices.some(
+                ({ idx: cIdx }) =>
+                  cIdx >= 0 &&
+                  !rowTexts[cIdx]?.trim() &&
+                  (rowCells[cIdx]?.some((p) => p.mediaRefs.length > 0) ?? false),
+              );
+
+              if (hasImageOnlyOptCol) {
+                const rebuiltOptions: ParsedOption[] = [];
+                for (const { idx: cIdx } of optColIndices) {
+                  if (cIdx < 0 || !rowCells[cIdx]) continue;
+                  const content = (rowTexts[cIdx] ?? "").trim();
+                  const cellMedia = rowCells[cIdx].flatMap((p) => p.mediaRefs);
+                  if (!content && cellMedia.length === 0) continue;
+                  const label = indexToOptionLabel(rebuiltOptions.length);
+                  rebuiltOptions.push({
+                    id: generateStableId(),
+                    label,
+                    content,
+                    isCorrect: false,
+                    imageUrl:
+                      !config.preservePreviewDataUrls && cellMedia[0]
+                        ? cellMedia[0].previewPath
+                        : null,
+                    media: cellMedia.length > 0 ? cellMedia : undefined,
+                    detectedBy: [],
+                  });
+                  if (cellMedia.some((m) => m.anchorType === "floating")) {
+                    q.ambiguousMedia = true;
+                  }
+                }
+                const rawCorrect =
+                  correctColIdx >= 0 ? (rowTexts[correctColIdx] ?? "").trim() : "";
+                const resolved = resolveTabularCorrectIndices(
+                  rawCorrect,
+                  rebuiltOptions,
+                );
+                const correctSet = new Set(resolved.indices);
+                q.options = rebuiltOptions.map((opt, idx) => ({
+                  ...opt,
+                  isCorrect: correctSet.has(idx),
+                  detectedBy: correctSet.has(idx) ? ["column_mapping"] : [],
+                }));
+                q.acceptedAnswers = undefined;
+                q.issues = q.issues.filter(
+                  (i) => i.code !== "INVALID_CORRECT_ANSWER",
+                );
+                if (resolved.invalidTokens.length > 0) {
+                  q.issues.push({
+                    id: generateStableId(),
+                    code: "INVALID_CORRECT_ANSWER",
+                    severity: "error",
+                    questionIndex: questions.length,
+                    message: `Correct answer "${rawCorrect}" does not resolve to a valid option (invalid: ${resolved.invalidTokens.join(", ")}).`,
+                  });
+                }
+                q.detectedBy =
+                  resolved.indices.length > 0 ? ["column_mapping"] : ["none"];
+                q.questionType =
+                  resolved.indices.length > 1 ? "multiple_choice" : "single_choice";
+              } else {
+                for (const { label, idx: cIdx } of optColIndices) {
+                  if (cIdx < 0 || !rowCells[cIdx]) continue;
+                  const cellMedia = rowCells[cIdx].flatMap((p) => p.mediaRefs);
+                  if (cellMedia.length === 0) continue;
+                  let opt = q.options.find((o) => o.label === label);
+                  if (!opt) {
+                    opt = {
+                      id: generateStableId(),
+                      label,
+                      content: "",
+                      isCorrect: false,
+                      detectedBy: [],
+                    };
+                    q.options.push(opt);
+                  }
+                  opt.media = [...(opt.media ?? []), ...cellMedia];
+                  if (!config.preservePreviewDataUrls && !opt.imageUrl) {
+                    opt.imageUrl = cellMedia[0].previewPath;
+                  }
+                  if (cellMedia.some((m) => m.anchorType === "floating")) {
+                    q.ambiguousMedia = true;
+                  }
+                }
               }
             }
           }
+
+          if (q.ambiguousMedia && !q.issues.some((i) => i.code === "AMBIGUOUS_MEDIA_MAPPING")) {
+            q.issues.push({
+              id: generateStableId(),
+              code: "AMBIGUOUS_MEDIA_MAPPING",
+              severity: "warning",
+              questionIndex: questions.length,
+              message:
+                "Floating Word image in table may not be strictly anchored to this question. Review and reassign if needed before importing.",
+            });
+          }
+
+          const optionsWithMediaCount = q.options.filter(
+            (o) => Boolean(o.imageUrl) || (o.media !== undefined && o.media.length > 0),
+          ).length;
+          const imageOnlyOptionsCount = q.options.filter(
+            (o) =>
+              o.content.trim().length === 0 &&
+              (Boolean(o.imageUrl) || (o.media !== undefined && o.media.length > 0)),
+          ).length;
+          if (
+            q.options.length >= 2 &&
+            optionsWithMediaCount >= 2 &&
+            (imageOnlyOptionsCount >= 2 || optionsWithMediaCount === q.options.length)
+          ) {
+            q.questionType = "image_choice";
+          }
+
+          const missingDiag = detectSuspectedMissingImage(q);
+          if (missingDiag.suspected) {
+            q.suspectedMissingImage = true;
+            q.suspectedMissingImageReason = missingDiag.reason;
+            q.issues.push({
+              id: generateStableId(),
+              code: "SUSPECTED_MISSING_IMAGE",
+              severity: "warning",
+              questionIndex: questions.length,
+              message:
+                missingDiag.reason ??
+                `Question #${questions.length + 1} mentions visual content ("${missingDiag.matchedPhrase ?? "figure"}") but has no attached image.`,
+            });
+          }
+
           q.index = questions.length;
           q.chapterIndex = chapterIndex;
+          q.source = {
+            fileName: resolvedSourceFileName,
+            questionIndexInFile: questions.length + 1,
+            sourceFormat,
+          };
           questions.push(q);
         });
         globalIssues.push(...mapped.issues);

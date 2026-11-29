@@ -37,7 +37,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import { useVfx } from "@/components/vfx/VFXProvider";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types/domain";
 import type { ImportPreviewSummary } from "@/types/import";
@@ -351,21 +350,6 @@ export function StepCommit({
   onImportAnother,
   headingRef,
 }: StepCommitProps) {
-  const vfx = useVfx();
-  const successBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const celebratedRef = React.useRef(false);
-
-  React.useEffect(() => {
-    if (progress.status === "completed") {
-      if (!celebratedRef.current) {
-        celebratedRef.current = true;
-        vfx.triggerActionSuccess(successBannerRef.current);
-      }
-    } else {
-      celebratedRef.current = false;
-    }
-  }, [progress.status, vfx]);
-
   const percent =
     progress.totalChunks > 0
       ? Math.round((progress.completedChunks / progress.totalChunks) * 100)
@@ -463,10 +447,7 @@ export function StepCommit({
 
         {progress.status === "completed" && (
           <div className="space-y-5 py-1" aria-live="polite">
-            <div
-              ref={successBannerRef}
-              className="flex items-start gap-3 rounded-xl border border-success/30 bg-success-subtle p-4 sm:p-5"
-            >
+            <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success-subtle p-4 sm:p-5">
               <CheckCircle2
                 className="mt-0.5 size-6 shrink-0 text-success-subtle-foreground"
                 aria-hidden="true"
@@ -554,11 +535,11 @@ export function StepCommit({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="min-h-[40px] text-muted-foreground hover:text-foreground"
+                className="min-h-[44px] text-muted-foreground hover:text-foreground sm:min-h-[40px]"
                 onClick={onImportAnother}
               >
                 <PlusCircle className="mr-1.5 size-4" aria-hidden="true" />
-                {locale === "en" ? "Import another file" : "Nhập thêm tệp khác"}
+                {locale === "en" ? "Import more files" : "Nhập thêm tệp khác"}
               </Button>
             </div>
           </div>

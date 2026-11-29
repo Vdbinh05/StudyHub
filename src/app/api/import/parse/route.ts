@@ -152,6 +152,8 @@ const ImportOptionsSchema = z
       .optional(),
     defaultChapter: z.string().max(200).optional(),
     defaultTags: z.array(z.string().max(50)).max(20).optional(),
+    skipExistingDuplicateCheck: z.boolean().optional(),
+    batchId: z.string().uuid().optional(),
   })
   .optional();
 
@@ -166,6 +168,8 @@ const JsonParseBodySchema = z
     fileName: z.string().max(200).optional(),
     fileSizeBytes: z.number().int().min(0).max(MAX_IMPORT_FILE_BYTES).optional(),
     studySetId: z.string().uuid().optional(),
+    batchId: z.string().uuid().optional(),
+    skipExistingDuplicateCheck: z.boolean().optional(),
     options: ImportOptionsSchema,
   })
   .refine((v) => Boolean(v.rawText || v.storagePath), {
@@ -193,19 +197,14 @@ export async function POST(request: Request) {
   try {
     const { supabase, user } = await requireAuth();
 
-    const rateLimited = await enforceDistributedRateLimit(
-      request,
-      RATE_LIMITS.IMPORT_PARSE,
-      user.id,
-    );
-    if (rateLimited) return rateLimited;
-
     const contentType = request.headers.get("content-type") ?? "";
     let fileBytes: Uint8Array | undefined;
     let fileName: string | undefined;
     let rawText: string | undefined;
     let storagePath: string | undefined;
     let studySetId: string | undefined;
+    let batchId: string | undefined;
+    let skipExistingDuplicateCheck: boolean | undefined;
     let options: ImportOptions | undefined;
 
     if (contentType.includes("multipart/form-data")) {
@@ -213,10 +212,21 @@ export async function POST(request: Request) {
       const fileField = formData.get("file");
       const rawTextField = formData.get("rawText");
       const studySetIdField = formData.get("studySetId");
+      const batchIdField = formData.get("batchId");
+      const skipDupField = formData.get("skipExistingDuplicateCheck");
       const optionsField = formData.get("options");
 
       if (typeof studySetIdField === "string" && studySetIdField.trim()) {
         studySetId = z.string().uuid().parse(studySetIdField.trim());
+      }
+
+      if (typeof batchIdField === "string" && batchIdField.trim()) {
+        batchId = z.string().uuid().parse(batchIdField.trim());
+      }
+
+      if (typeof skipDupField === "string" && skipDupField.trim()) {
+        const normSkip = skipDupField.trim().toLowerCase();
+        skipExistingDuplicateCheck = normSkip === "true" || normSkip === "1";
       }
 
       if (typeof optionsField === "string" && optionsField.trim()) {
@@ -253,8 +263,21 @@ export async function POST(request: Request) {
       storagePath = parsed.storagePath;
       fileName = parsed.fileName ?? "pasted-input.txt";
       studySetId = parsed.studySetId;
+      batchId = parsed.batchId;
+      skipExistingDuplicateCheck = parsed.skipExistingDuplicateCheck;
       options = parsed.options;
     }
+
+    const effectiveBatchId = batchId ?? options?.batchId;
+    const effectiveSkipDup =
+      skipExistingDuplicateCheck ?? options?.skipExistingDuplicateCheck ?? false;
+
+    const rateLimited = await enforceDistributedRateLimit(
+      request,
+      effectiveBatchId ? RATE_LIMITS.IMPORT_BATCH_FILE_PARSE : RATE_LIMITS.IMPORT_PARSE,
+      user.id,
+    );
+    if (rateLimited) return rateLimited;
 
     // Authorize study set access BEFORE downloading/parsing untrusted files
     if (studySetId) {
@@ -280,16 +303,15 @@ export async function POST(request: Request) {
       options: {
         preserveMediaPreviews: true,
         ...options,
+        ...(effectiveBatchId ? { batchId: effectiveBatchId } : {}),
       },
     });
 
     // Paginated, prompt-prefiltered full-fingerprint duplicate check beyond 1,000 existing rows
     let finalPreview: ExtendedImportPreviewResult = preview;
-    if (studySetId && preview.questions.length > 0) {
+    if (studySetId && !effectiveSkipDup && preview.questions.length > 0) {
       const candidateNormalizedPrompts = new Set(
-        preview.questions
-          .map((q) => normalizeForComparison(q.prompt))
-          .filter(Boolean),
+        preview.questions.map((q) => normalizeForComparison(q.prompt)),
       );
       const existing = await fetchExistingQuestionFingerprints(
         supabase,
@@ -314,12 +336,17 @@ export async function POST(request: Request) {
       }
     }
 
-    // Stage extracted DOCX media to `study-temp/{userId}/import-media/{sha256}.{ext}`
+    // Stage extracted DOCX/XLSX media to `study-temp/{userId}/import-media/{sha256}.{ext}`
     // when total preview media exceeds 1.5 MB so outbound preview JSON stays lean on Vercel Hobby.
     // Small previews (<= 1.5 MB) remain inline so existing tests & fast thumbnails stay untouched.
     const uniqueDataUrlByRId = new Map<string, string>();
     for (const q of finalPreview.questions) {
       for (const m of q.promptMedia ?? []) {
+        if (m.dataUrl && !uniqueDataUrlByRId.has(m.rId)) {
+          uniqueDataUrlByRId.set(m.rId, m.dataUrl);
+        }
+      }
+      for (const m of q.explanationMedia ?? []) {
         if (m.dataUrl && !uniqueDataUrlByRId.has(m.rId)) {
           uniqueDataUrlByRId.set(m.rId, m.dataUrl);
         }
@@ -381,7 +408,7 @@ export async function POST(request: Request) {
         }
       }
 
-      // Mint lightweight signed preview URLs in a single batched call so >1.5 MB DOCX previews
+      // Mint lightweight signed preview URLs in a single batched call so >1.5 MB DOCX/XLSX previews
       // render real thumbnails instead of blank gray icon boxes (FUNC-27(2)).
       const previewUrlByPath = new Map<string, string>();
       const uniqueStagedPaths = Array.from(new Set(stagedPathByRId.values()));
@@ -419,6 +446,7 @@ export async function POST(request: Request) {
           questions: finalPreview.questions.map((q) => ({
             ...q,
             promptMedia: q.promptMedia?.map(attachStagedMeta),
+            explanationMedia: q.explanationMedia?.map(attachStagedMeta),
             options: q.options.map((o) => ({
               ...o,
               media: o.media?.map(attachStagedMeta),

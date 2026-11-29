@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "vfx-btn-press bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover/95",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover/95",
         destructive:
           "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
         outline:
@@ -20,7 +20,7 @@ const buttonVariants = cva(
           "text-foreground hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         success:
-          "vfx-btn-press bg-success text-success-foreground shadow-xs hover:bg-success/90",
+          "bg-success text-success-foreground shadow-xs hover:bg-success/90",
       },
       size: {
         default: "min-h-11 sm:min-h-9 px-4 py-2 has-[>svg]:px-3",

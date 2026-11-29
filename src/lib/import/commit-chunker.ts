@@ -40,12 +40,23 @@ export function estimateQuestionPayloadBytes(q: ParsedQuestion): number {
     bytes += utf8ByteLength(tag) + 6;
   }
 
+  if (q.source) {
+    bytes +=
+      200 +
+      utf8ByteLength(q.source.fileName) +
+      utf8ByteLength(q.source.sheetName) +
+      utf8ByteLength(q.source.batchId) +
+      utf8ByteLength(q.source.fileId);
+  }
+
   for (const m of q.promptMedia ?? []) {
     bytes +=
       160 +
       utf8ByteLength(m.fileName) +
       utf8ByteLength(m.previewPath) +
+      utf8ByteLength(m.previewUrl) +
       utf8ByteLength(m.tempStoragePath) +
+      utf8ByteLength(m.contentHash) +
       utf8ByteLength(m.dataUrl) +
       utf8ByteLength(m.alt);
   }
@@ -55,7 +66,9 @@ export function estimateQuestionPayloadBytes(q: ParsedQuestion): number {
       160 +
       utf8ByteLength(m.fileName) +
       utf8ByteLength(m.previewPath) +
+      utf8ByteLength(m.previewUrl) +
       utf8ByteLength(m.tempStoragePath) +
+      utf8ByteLength(m.contentHash) +
       utf8ByteLength(m.dataUrl) +
       utf8ByteLength(m.alt);
   }
@@ -67,7 +80,9 @@ export function estimateQuestionPayloadBytes(q: ParsedQuestion): number {
         160 +
         utf8ByteLength(m.fileName) +
         utf8ByteLength(m.previewPath) +
+        utf8ByteLength(m.previewUrl) +
         utf8ByteLength(m.tempStoragePath) +
+        utf8ByteLength(m.contentHash) +
         utf8ByteLength(m.dataUrl) +
         utf8ByteLength(m.alt);
     }

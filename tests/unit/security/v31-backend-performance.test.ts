@@ -6,6 +6,7 @@ import { config as proxyConfig } from "@/proxy";
 import {
   hasSupabaseAuthCookie,
   updateSession,
+  VERIFIED_UID_HEADER,
 } from "@/lib/supabase/middleware";
 import { fetchInChunks } from "@/lib/supabase/query-helpers";
 import { isMissingRpcError } from "@/lib/supabase/rpc";
@@ -149,5 +150,28 @@ describe("StudyHub V3.1 Backend & Region Performance Hardening", () => {
     );
     expect(questionsSrc).toContain("QUESTION_SUMMARY_COLUMNS");
     expect(questionsSrc).toContain('"summary"');
+  });
+
+  it("strips spoofed incoming verified-uid headers on every Proxy pass-through path and validates UUID in (app)/layout.tsx", async () => {
+    const spoofedId = "11111111-1111-4111-8111-111111111111";
+
+    for (const targetUrl of [
+      "https://studyhub.example.com/",
+      "https://studyhub.example.com/offline",
+    ]) {
+      const req = new NextRequest(targetUrl, {
+        headers: { [VERIFIED_UID_HEADER]: spoofedId },
+      });
+      const res = await updateSession(req);
+      expect(res.headers.get(`x-middleware-request-${VERIFIED_UID_HEADER}`)).toBeNull();
+    }
+
+    const layoutSrc = readFileSync(
+      path.resolve(process.cwd(), "src/app/(app)/layout.tsx"),
+      "utf8",
+    );
+    expect(layoutSrc).toContain("VERIFIED_UID_HEADER");
+    expect(layoutSrc).toContain("UUID_REGEX.test");
+    expect(layoutSrc).toContain("supabase.auth.getUser()");
   });
 });

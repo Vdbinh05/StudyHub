@@ -80,7 +80,6 @@ import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResetProgressDialog } from "./ResetProgressDialog";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
 import { SafeRichText } from "./SafeRichText";
-import { useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -115,7 +114,6 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   const searchParams = useSearchParams();
   const isFreshLaunch = searchParams.get("fresh") === "1";
   const { preferences, playFeedbackSound } = useUserPreferences();
-  const vfx = useVfx();
   const authenticatedUserId = useAuthenticatedUserId();
   const flashcardsPrefs = preferences.mode_preferences?.flashcards;
   const showHints = flashcardsPrefs?.show_hints !== false;
@@ -206,11 +204,15 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   );
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const cardSurfaceRef = React.useRef<HTMLDivElement | null>(null);
-  const celebratedCompleteRef = React.useRef<boolean>(false);
   const sessionIdRef = React.useRef<string | null>(null);
   const sessionStartRef = React.useRef<number>(0);
   const cardShownAtRef = React.useRef<number>(0);
+  const localCheckpointTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const pendingLocalCheckpointRef = React.useRef<Parameters<
+    typeof saveLocalCheckpoint
+  >[0] | null>(null);
 
   React.useEffect(() => {
     sessionStartRef.current = Date.now();
@@ -219,6 +221,10 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
 
   React.useEffect(() => {
     return () => {
+      if (localCheckpointTimerRef.current) {
+        clearTimeout(localCheckpointTimerRef.current);
+        localCheckpointTimerRef.current = null;
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -398,10 +404,14 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
     setUnknownIds(new Set());
     setIsCompleted(false);
     setPendingResume(null);
-    celebratedCompleteRef.current = false;
     sessionStartRef.current = Date.now();
     cardShownAtRef.current = Date.now();
     sessionIdRef.current = null;
+    if (localCheckpointTimerRef.current) {
+      clearTimeout(localCheckpointTimerRef.current);
+      localCheckpointTimerRef.current = null;
+    }
+    pendingLocalCheckpointRef.current = null;
     if (authenticatedUserId) {
       clearLocalCheckpoint(authenticatedUserId, sessionKey);
     }
@@ -418,6 +428,11 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
     ) => {
       if (!bundle || cards.length === 0) return;
       if (completed) {
+        if (localCheckpointTimerRef.current) {
+          clearTimeout(localCheckpointTimerRef.current);
+          localCheckpointTimerRef.current = null;
+        }
+        pendingLocalCheckpointRef.current = null;
         if (authenticatedUserId) {
           clearLocalCheckpoint(authenticatedUserId, sessionKey);
         }
@@ -438,11 +453,11 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
         unknownIds: Array.from(nextUnknown),
       };
       if (authenticatedUserId) {
-        saveLocalCheckpoint({
-          version: 1,
+        const localEnvelope = {
+          version: 1 as const,
           userId: authenticatedUserId,
           studySetId: setId,
-          mode: "flashcards",
+          mode: "flashcards" as const,
           sessionKey,
           currentIndex: nextIndex,
           totalItems: cards.length,
@@ -450,7 +465,27 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
           stateJson,
           committedEventKeys: [],
           updatedAt: new Date().toISOString(),
-        });
+        };
+        if (keepalive) {
+          if (localCheckpointTimerRef.current) {
+            clearTimeout(localCheckpointTimerRef.current);
+            localCheckpointTimerRef.current = null;
+          }
+          pendingLocalCheckpointRef.current = null;
+          saveLocalCheckpoint(localEnvelope);
+        } else {
+          pendingLocalCheckpointRef.current = localEnvelope;
+          if (!localCheckpointTimerRef.current) {
+            localCheckpointTimerRef.current = setTimeout(() => {
+              localCheckpointTimerRef.current = null;
+              const pending = pendingLocalCheckpointRef.current;
+              pendingLocalCheckpointRef.current = null;
+              if (pending) {
+                saveLocalCheckpoint(pending);
+              }
+            }, 150);
+          }
+        }
       }
       const remotePayload = {
         study_set_id: setId,
@@ -653,7 +688,6 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       }
       setKnownIds(nextKnown);
       setUnknownIds(nextUnknown);
-      vfx.triggerFlashcardRate(isKnown, cardSurfaceRef.current);
       playFeedbackSound(isKnown ? "correct" : "wrong");
 
       // Deterministic SM-2 progress calculation
@@ -708,10 +742,6 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       stopSpeech();
       if (safeIndex + 1 >= cards.length) {
         playFeedbackSound("complete");
-        if (!celebratedCompleteRef.current) {
-          celebratedCompleteRef.current = true;
-          vfx.triggerComplete();
-        }
         const durationSeconds = Math.max(
           1,
           Math.round((Date.now() - sessionStartRef.current) / 1000),
@@ -751,7 +781,6 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
       stopSpeech,
       unknownIds,
       updateLocalProgress,
-      vfx,
     ],
   );
 
@@ -772,8 +801,9 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   }, [activeCard, toggleStar, t]);
 
   // Global keyboard shortcuts: strictly 1=Again, 2=Hard, 3=Good, 4=Easy (SH-021 + V32-023!)
+  const flashcardKeyDownRef = React.useRef<(event: KeyboardEvent) => void>(() => {});
   React.useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    flashcardKeyDownRef.current = (event: KeyboardEvent) => {
       if (isCompleted || !activeCard || editingQuestionId) return;
       if (shouldIgnoreShortcutEvent(event, { shortcutsEnabled })) return;
 
@@ -803,20 +833,15 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
         void handleStarToggle();
       }
     };
+  });
 
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      flashcardKeyDownRef.current(event);
+    };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    activeCard,
-    editingQuestionId,
-    goToIndex,
-    handleFlipToggle,
-    handleRateCard,
-    handleStarToggle,
-    isCompleted,
-    safeIndex,
-    shortcutsEnabled,
-  ]);
+  }, []);
 
   if (isLoading) {
     return (
@@ -1253,7 +1278,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
         ) : activeCard ? (
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5">
             {/* 3D Flip Card Container (GPU-composited CSS 3D flip, 0ms card-switch exit delay) */}
-            <div ref={cardSurfaceRef} style={{ perspective: 1200 }} className="w-full">
+            <div style={{ perspective: 1200 }} className="w-full">
               <div key={activeCard.questionId}>
                 <div className="relative">
                     {/* Top overlay controls (outside flip button to keep valid semantic HTML) */}
@@ -1498,7 +1523,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                               ? "rotateY(180deg)"
                               : "rotateY(0deg)",
                           }}
-                          className="vfx-flashcard-flip grid w-full grid-cols-1 grid-rows-1 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                          className="grid w-full grid-cols-1 grid-rows-1 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
                         >
                           {/* Front face */}
                           <div

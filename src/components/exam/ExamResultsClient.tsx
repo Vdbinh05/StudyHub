@@ -61,8 +61,6 @@ import { FocusModeShell } from "@/components/learning/FocusModeShell";
 import { lText } from "@/components/learning/learning-copy";
 import { QuestionNotesAndReportBar } from "@/components/learning/QuestionNotesAndReportBar";
 import { SafeRichText } from "@/components/learning/SafeRichText";
-import { AnimatedScore } from "@/components/vfx/AnimatedScore";
-import { useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyErrorState,
   StudyLoadingSkeleton,
@@ -191,8 +189,6 @@ export function ExamResultsClient({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { locale, t } = useI18n();
-  const vfx = useVfx();
-  const celebratedAttemptIdRef = React.useRef<string | null>(null);
 
   const [reviewFilter, setReviewFilter] = React.useState<ReviewFilter>("all");
   const [subjectFilter, setSubjectFilter] = React.useState<string>("all");
@@ -252,15 +248,6 @@ export function ExamResultsClient({
     }
     return map;
   }, [answers]);
-
-  React.useEffect(() => {
-    if (!attempt || attempt.status !== "submitted") return;
-    if (celebratedAttemptIdRef.current === attempt.id) return;
-    celebratedAttemptIdRef.current = attempt.id;
-    if (attempt.passed || Number(attempt.score_percent) >= 50) {
-      vfx.triggerComplete();
-    }
-  }, [attempt, vfx]);
 
   // Post-exam metacognitive confidence calibration (strictly informational — NEVER changes score!)
   const confidenceSummary = React.useMemo(() => {
@@ -734,11 +721,7 @@ export function ExamResultsClient({
                 </div>
 
                 <h2 className="text-3xl font-bold tracking-tight tabular-nums">
-                  <AnimatedScore
-                    value={Number(attempt.score_percent)}
-                    decimals={2}
-                    suffix="%"
-                  />{" "}
+                  {Number(attempt.score_percent).toFixed(2)}%{" "}
                   <span className="inline-block whitespace-nowrap text-base font-normal text-muted-foreground">
                     ({attempt.correct_count} / {attempt.total_questions}{" "}
                     {lText(locale, "câu đúng", "correct")})

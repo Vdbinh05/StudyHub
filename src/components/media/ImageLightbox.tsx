@@ -23,6 +23,7 @@ import {
 import { useOptionalI18n } from "@/lib/i18n";
 import { isSafeHttpOrStorageUrl } from "@/lib/security/sanitize";
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/types/domain";
 
 export interface LightboxImageItem {
   id?: string;
@@ -41,16 +42,22 @@ export interface ImageLightboxProps {
   caption?: string | null;
   images?: readonly LightboxImageItem[];
   initialIndex?: number;
+  locale?: Locale;
 }
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 const ZOOM_STEP = 0.5;
 
+const SAFE_RASTER_DATA_URL_REGEX =
+  /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i;
+
 function isRenderableImageUrl(url: string | null | undefined): boolean {
   if (!url) return false;
   const trimmed = url.trim();
+  if (!trimmed) return false;
   if (trimmed.startsWith("blob:")) return true;
+  if (SAFE_RASTER_DATA_URL_REGEX.test(trimmed)) return true;
   return isSafeHttpOrStorageUrl(trimmed);
 }
 
@@ -62,9 +69,10 @@ export function ImageLightbox({
   caption,
   images,
   initialIndex = 0,
+  locale,
 }: ImageLightboxProps) {
   const i18n = useOptionalI18n();
-  const vi = (i18n?.locale ?? "vi") === "vi";
+  const vi = (locale ?? i18n?.locale ?? "vi") === "vi";
 
   const items = React.useMemo<LightboxImageItem[]>(() => {
     if (images && images.length > 0) {

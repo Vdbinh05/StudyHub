@@ -383,6 +383,7 @@ export function parseWordAnswerKeyText(
 
   const bodyResult = parseEduQuizText(bodyText, {
     ...config,
+    sourceFormat: config.sourceFormat ?? "word_answer_key",
     allowInlineAnswerLine:
       mode === "auto" ||
       mode === "inline_answer_key" ||
@@ -413,5 +414,6 @@ export function parseWordAnswerKeyText(
   return {
     questions: bodyResult.questions,
     issues: allIssues,
+    questionStartLines: bodyResult.questionStartLines,
   };
 }

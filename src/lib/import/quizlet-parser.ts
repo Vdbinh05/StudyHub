@@ -1,7 +1,13 @@
-import type { ImportValidationIssue, ParsedQuestion } from "@/types/import";
+import type {
+  ImportFormat,
+  ImportValidationIssue,
+  ParsedQuestion,
+} from "@/types/import";
 import { generateStableId, normalizeText } from "./text-utils";
 
 export interface QuizletParserConfig {
+  fileName?: string;
+  sourceFormat?: ImportFormat;
   termDelimiter?: string;
   cardDelimiter?: string;
   defaultChapter?: string;
@@ -37,8 +43,12 @@ export function parseQuizletText(
   const rawCards = normalized.split(cardDelimiter);
   const questions: ParsedQuestion[] = [];
   const issues: ImportValidationIssue[] = [];
+  const delimiterNewlines = (cardDelimiter.match(/\n/g) ?? []).length;
+  let currentLineNumber = 1;
 
   for (const rawCard of rawCards) {
+    const cardStartLine = currentLineNumber;
+    currentLineNumber += (rawCard.match(/\n/g) ?? []).length + delimiterNewlines;
     const trimmedCard = rawCard.trim();
     if (!trimmedCard) continue;
 
@@ -99,6 +109,12 @@ export function parseQuizletText(
       detectedBy: definition ? ["column_mapping"] : ["none"],
       rawSource: rawCard,
       issues: qIssues,
+      source: {
+        fileName: config.fileName ?? "flashcards.tsv",
+        sourceFormat: config.sourceFormat ?? "quizlet_tsv",
+        questionIndexInFile: questions.length + 1,
+        rowNumber: cardStartLine,
+      },
     });
   }
 

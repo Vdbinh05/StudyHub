@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useI18n } from "@/lib/i18n";
+import { preloadEnDictionary, useI18n } from "@/lib/i18n";
 import type { Locale } from "@/types/domain";
 
 interface LanguageToggleProps {
@@ -25,6 +25,8 @@ export function LanguageToggle({ onPersist, className }: LanguageToggleProps) {
       variant="ghost"
       size="sm"
       onClick={handleToggle}
+      onMouseEnter={preloadEnDictionary}
+      onFocus={preloadEnDictionary}
       aria-label={
         locale === "vi"
           ? "Chuyển ngôn ngữ giao diện sang tiếng Anh"

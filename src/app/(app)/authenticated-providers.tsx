@@ -28,7 +28,6 @@ import {
   hasStoredLocalPreferences,
   PreferencesProvider,
 } from "@/lib/preferences";
-import { VFXProvider } from "@/components/vfx/VFXProvider";
 import type { Profile, UserPreferences } from "@/types/domain";
 
 const FOCUS_ROUTE_PATTERN =
@@ -220,16 +219,14 @@ function AuthenticatedBootstrap({
       initialPreferences={profileQuery.data?.preferences ?? null}
       deferRemoteFetch
     >
-      <VFXProvider>
-        <PwaProvider userId={resolvedUserId}>
-          <ShortcutProvider>
-            <TooltipProvider>
-              {children}
-              <ResponsiveToaster />
-            </TooltipProvider>
-          </ShortcutProvider>
-        </PwaProvider>
-      </VFXProvider>
+      <PwaProvider userId={resolvedUserId}>
+        <ShortcutProvider>
+          <TooltipProvider>
+            {children}
+            <ResponsiveToaster />
+          </TooltipProvider>
+        </ShortcutProvider>
+      </PwaProvider>
     </PreferencesProvider>
   );
 }

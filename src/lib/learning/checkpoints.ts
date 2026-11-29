@@ -222,18 +222,51 @@ export function pruneLocalCheckpointsForUser(
   return removed;
 }
 
+const PRUNE_COOLDOWN_MS = 60_000;
+const lastPruneAtByUser = new Map<string, number>();
+const pendingPruneUsers = new Set<string>();
+
+function scheduleBackgroundPrune(userId: string): void {
+  if (typeof window === "undefined") return;
+  const safeUser = userId.trim() || "anon";
+  const now = Date.now();
+  const lastAt = lastPruneAtByUser.get(safeUser) ?? 0;
+  if (now - lastAt < PRUNE_COOLDOWN_MS || pendingPruneUsers.has(safeUser)) {
+    return;
+  }
+  pendingPruneUsers.add(safeUser);
+  const runPrune = () => {
+    pendingPruneUsers.delete(safeUser);
+    lastPruneAtByUser.set(safeUser, Date.now());
+    pruneLocalCheckpointsForUser(userId);
+  };
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === "function") {
+    win.requestIdleCallback(runPrune, { timeout: 2000 });
+  } else {
+    window.setTimeout(runPrune, 50);
+  }
+}
+
 export function saveLocalCheckpoint(envelope: LocalCheckpointEnvelope): void {
   if (typeof window === "undefined") return;
+  const key = buildLocalStorageKey(envelope.userId, envelope.sessionKey);
+  const trimmedEvents = envelope.committedEventKeys.slice(-500);
+  const serialized = JSON.stringify({ ...envelope, committedEventKeys: trimmedEvents });
   try {
-    const key = buildLocalStorageKey(envelope.userId, envelope.sessionKey);
-    const trimmedEvents = envelope.committedEventKeys.slice(-500);
-    window.localStorage.setItem(
-      key,
-      JSON.stringify({ ...envelope, committedEventKeys: trimmedEvents }),
-    );
-    pruneLocalCheckpointsForUser(envelope.userId);
+    window.localStorage.setItem(key, serialized);
+    scheduleBackgroundPrune(envelope.userId);
   } catch {
-    // Ignore storage quota / private-browsing errors
+    // Retry synchronously once after pruning if localStorage hit quota; ignore private-browsing errors
+    try {
+      lastPruneAtByUser.set(envelope.userId.trim() || "anon", Date.now());
+      pruneLocalCheckpointsForUser(envelope.userId);
+      window.localStorage.setItem(key, serialized);
+    } catch {
+      // Ignore storage quota / private-browsing errors
+    }
   }
 }
 

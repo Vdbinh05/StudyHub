@@ -4,6 +4,12 @@ import type {
   ImportValidationIssueCode,
   ParsedQuestion,
 } from "@/types/import";
+import {
+  computeImageAwareFingerprint,
+  type FingerprintQuestionLike,
+} from "./duplicate-detector";
+import { detectSuspectedMissingImage } from "./media-diagnostics";
+import { classifyQuestionForReview } from "./review-classifier";
 import { generateStableId, normalizeForComparison } from "./text-utils";
 
 const VALIDATOR_MANAGED_CODES = new Set<ImportValidationIssueCode>([
@@ -13,25 +19,39 @@ const VALIDATOR_MANAGED_CODES = new Set<ImportValidationIssueCode>([
   "DUPLICATE_OPTIONS",
   "EMPTY_FLASHCARD_BACK",
   "DUPLICATE_QUESTION_IN_BATCH",
+  "SUSPECTED_MISSING_IMAGE",
 ]);
 
 /**
  * Deterministically validate a single ParsedQuestion.
  * Idempotent: clears previously generated validator-managed issues and re-evaluates
- * while preserving parser-emitted diagnostic issues (e.g. ANSWER_SIGNAL_CONFLICT).
+ * while preserving parser-emitted diagnostic issues (e.g. ANSWER_SIGNAL_CONFLICT,
+ * BROKEN_OR_MISSING_IMAGE, AMBIGUOUS_MEDIA_MAPPING, SAME_TEXT_DIFFERENT_IMAGE,
+ * NEAR_DUPLICATE_QUESTION), and re-evaluates `detectSuspectedMissingImage`.
  */
 export function validateParsedQuestion(
   question: ParsedQuestion,
   index: number,
   options?: { isDuplicate?: boolean; duplicateReason?: string },
 ): ParsedQuestion {
+  const existingSuspectedIssue = question.issues.find(
+    (issue) => issue.code === "SUSPECTED_MISSING_IMAGE",
+  );
+  const existingDuplicateIssue = question.issues.find(
+    (issue) => issue.code === "DUPLICATE_QUESTION_IN_BATCH",
+  );
+
   const preservedIssues = question.issues.filter(
     (issue) => !VALIDATOR_MANAGED_CODES.has(issue.code),
   );
   const newIssues: ImportValidationIssue[] = [];
 
   const trimmedPrompt = question.prompt.trim();
-  if (!trimmedPrompt) {
+  const hasValidPromptImage =
+    Boolean(question.promptMedia?.some((m) => m.status !== "broken")) ||
+    Boolean(question.promptImageUrl?.trim());
+
+  if (!trimmedPrompt && !hasValidPromptImage) {
     newIssues.push({
       id: generateStableId(),
       code: "EMPTY_PROMPT",
@@ -119,16 +139,42 @@ export function validateParsedQuestion(
     }
   }
 
-  const isDuplicate = Boolean(options?.isDuplicate);
+  const isDuplicate =
+    options?.isDuplicate !== undefined
+      ? Boolean(options.isDuplicate)
+      : Boolean(question.isDuplicate);
+
   if (isDuplicate) {
     newIssues.push({
-      id: generateStableId(),
+      id: existingDuplicateIssue?.id ?? generateStableId(),
       code: "DUPLICATE_QUESTION_IN_BATCH",
       severity: "warning",
       questionIndex: index,
       message:
         options?.duplicateReason ??
+        question.duplicateMeta?.reason ??
+        existingDuplicateIssue?.message ??
         `Question #${index + 1} duplicates an earlier question.`,
+    });
+  }
+
+  // Re-evaluate suspected missing image so attaching an image or dismissing clears the warning
+  const missingImgCheck = detectSuspectedMissingImage(question);
+  const suspectedMissingImage = missingImgCheck.suspected;
+  const suspectedMissingImageReason = missingImgCheck.suspected
+    ? (missingImgCheck.reason ?? question.suspectedMissingImageReason)
+    : undefined;
+
+  if (missingImgCheck.suspected) {
+    newIssues.push({
+      id: existingSuspectedIssue?.id ?? generateStableId(),
+      code: "SUSPECTED_MISSING_IMAGE",
+      severity: "warning",
+      questionIndex: index,
+      message:
+        existingSuspectedIssue?.message ??
+        missingImgCheck.reason ??
+        `Question #${index + 1} references visual content without an attached image.`,
     });
   }
 
@@ -142,6 +188,8 @@ export function validateParsedQuestion(
     ...question,
     index,
     isDuplicate,
+    suspectedMissingImage,
+    suspectedMissingImageReason,
     issues: [...alignedPreserved, ...newIssues],
   };
 }
@@ -162,86 +210,23 @@ export interface ValidateBatchResult {
 }
 
 /**
- * Compute a deterministic duplicate fingerprint for a question using:
- *   normalizedPrompt + normalizedSortedOptions + normalizedSortedCorrectAnswers
- * (or normalizedPrompt + normalizedAcceptedAnswers/backText for flashcards & short answer).
+ * Compute a deterministic image-aware duplicate fingerprint for a question using:
+ *   normalizedPrompt + mediaHashes + normalizedSortedOptions + normalizedSortedCorrectAnswers
+ * (or normalizedPrompt + mediaHashes + normalizedAcceptedAnswers/backText for flashcards & short answer).
  *
- * Two questions that share a short stem (e.g. "Which cloud type is shown?") but have
- * distinct options or different correct answers will NEVER falsely collide.
+ * Prefers `contentHash` (`m.contentHash ?? ... -> m.fileName ?? m.rId`) and returns
+ * a valid image-based fingerprint even when `normPrompt === ""` and media exists.
  */
-export function computeQuestionDuplicateFingerprint(input: {
-  prompt: string;
-  promptImageUrl?: string | null;
-  promptMedia?: readonly { fileName?: string; rId?: string }[];
-  backText?: string | null;
-  options?: readonly {
-    content: string;
-    isCorrect: boolean;
-    imageUrl?: string | null;
-    media?: readonly { fileName?: string; rId?: string }[];
-  }[];
-  acceptedAnswers?: readonly { answerText: string }[];
-}): string {
-  const normPrompt = normalizeForComparison(input.prompt);
-  if (!normPrompt) return "";
-
-  const promptMediaTokens: string[] = [];
-  if (input.promptImageUrl?.trim()) {
-    promptMediaTokens.push(input.promptImageUrl.trim().toLowerCase());
-  }
-  for (const m of input.promptMedia ?? []) {
-    const token = (m.fileName ?? m.rId ?? "").trim().toLowerCase();
-    if (token) promptMediaTokens.push(token);
-  }
-  const promptMediaSig =
-    promptMediaTokens.length > 0
-      ? `::pm[${Array.from(new Set(promptMediaTokens)).sort().join(",")}]`
-      : "";
-
-  const normalizedOptions = (input.options ?? [])
-    .map((opt) => {
-      const text = normalizeForComparison(opt.content);
-      const mediaSig = [
-        opt.imageUrl?.trim().toLowerCase() ?? "",
-        ...(opt.media ?? []).map((m) => (m.fileName ?? m.rId ?? "").trim().toLowerCase()),
-      ]
-        .filter(Boolean)
-        .sort()
-        .join(",");
-      const combined = mediaSig ? `${text}[img:${mediaSig}]` : text;
-      return {
-        text: combined,
-        isCorrect: Boolean(opt.isCorrect),
-      };
-    })
-    .filter((opt) => opt.text.length > 0);
-
-  if (normalizedOptions.length > 0) {
-    const sortedOptions = normalizedOptions
-      .map((o) => o.text)
-      .sort()
-      .join("\u001f");
-    const sortedCorrect = normalizedOptions
-      .filter((o) => o.isCorrect)
-      .map((o) => o.text)
-      .sort()
-      .join("\u001f");
-    return `choice::${normPrompt}${promptMediaSig}::${sortedOptions}::${sortedCorrect}`;
-  }
-
-  const sortedAccepted = (input.acceptedAnswers ?? [])
-    .map((a) => normalizeForComparison(a.answerText))
-    .filter(Boolean)
-    .sort()
-    .join("\u001f");
-  const normBack = normalizeForComparison(input.backText ?? "");
-  return `text::${normPrompt}${promptMediaSig}::${sortedAccepted || normBack}`;
+export function computeQuestionDuplicateFingerprint(
+  input: FingerprintQuestionLike,
+): string {
+  return computeImageAwareFingerprint(input);
 }
 
 /**
  * Validate an entire parsed question batch deterministically:
  * - Preserves original question order
- * - Detects genuine duplicates (prompt + options + correct answer) within batch
+ * - Detects genuine duplicates (prompt + options + correct answer + media) within batch
  *   AND against existing study set fingerprints/prompts
  * - Computes accurate summary counters
  */
@@ -280,6 +265,8 @@ export function validateImportBatch(
       promptImageUrl: q.promptImageUrl,
       promptMedia: q.promptMedia,
       backText: q.backText,
+      backImageUrl: q.backImageUrl,
+      explanationMedia: q.explanationMedia,
       options: q.options,
       acceptedAnswers: q.acceptedAnswers,
     });
@@ -333,21 +320,26 @@ export function computeImportSummary(
   let duplicateCount = 0;
   let missingAnswerCount = 0;
   let conflictCount = 0;
+  let hasImagesCount = 0;
+  let optionImagesCount = 0;
+  let explanationImagesCount = 0;
+  let mediaIssueCount = 0;
+  let nearDuplicateCount = 0;
+  let sameTextDiffImageCount = 0;
+  let formatErrorCount = 0;
 
   for (const q of questions) {
     if (q.excluded) continue;
 
     const hasError = q.issues.some((i) => i.severity === "error");
     const hasWarning = q.issues.some((i) => i.severity === "warning");
-    const hasMissingAnswer = q.issues.some(
-      (i) =>
-        i.code === "NO_CORRECT_ANSWER" || i.code === "EMPTY_FLASHCARD_BACK",
-    );
     const hasConflict = q.issues.some(
       (i) =>
         i.code === "ANSWER_SIGNAL_CONFLICT" ||
         i.code === "AMBIGUOUS_ANSWER_KEY_MAPPING",
     );
+
+    const reviewClass = classifyQuestionForReview(q);
 
     if (hasError) {
       errorCount += 1;
@@ -356,8 +348,27 @@ export function computeImportSummary(
     }
     if (hasWarning) warningCount += 1;
     if (q.isDuplicate) duplicateCount += 1;
-    if (hasMissingAnswer) missingAnswerCount += 1;
+    if (reviewClass.isMissingAnswer) missingAnswerCount += 1;
     if (hasConflict) conflictCount += 1;
+
+    if (reviewClass.hasImages) hasImagesCount += 1;
+    if (reviewClass.hasOptionImages) optionImagesCount += 1;
+    if (reviewClass.hasExplanationImages) explanationImagesCount += 1;
+    if (reviewClass.hasMediaIssues) mediaIssueCount += 1;
+    if (reviewClass.hasFormatError) formatErrorCount += 1;
+
+    if (
+      q.duplicateMeta?.kind === "near_duplicate" ||
+      q.issues.some((i) => i.code === "NEAR_DUPLICATE_QUESTION")
+    ) {
+      nearDuplicateCount += 1;
+    }
+    if (
+      q.duplicateMeta?.kind === "same_text_different_image" ||
+      q.issues.some((i) => i.code === "SAME_TEXT_DIFFERENT_IMAGE")
+    ) {
+      sameTextDiffImageCount += 1;
+    }
   }
 
   return {
@@ -368,5 +379,12 @@ export function computeImportSummary(
     duplicateCount,
     missingAnswerCount,
     conflictCount,
+    hasImagesCount,
+    optionImagesCount,
+    explanationImagesCount,
+    mediaIssueCount,
+    nearDuplicateCount,
+    sameTextDiffImageCount,
+    formatErrorCount,
   };
 }

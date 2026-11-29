@@ -80,6 +80,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
+import { useIntentPrefetch } from "@/lib/ui/use-intent-prefetch";
 import { cn } from "@/lib/utils";
 import type { Folder, StudySet, StudySetType } from "@/types/domain";
 import { FolderDialog, getFolderDotClass } from "./folder-dialog";
@@ -99,6 +100,7 @@ function LibraryViewInner() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const configured = isSupabaseConfiguredClient();
+  const prefetchRoute = useIntentPrefetch();
 
   const urlSearch = searchParams.get("search") ?? "";
   const rawUrlType = searchParams.get("type");
@@ -888,6 +890,8 @@ function LibraryViewInner() {
                         <Link
                           href={primaryHref}
                           prefetch={false}
+                          onMouseEnter={() => prefetchRoute(primaryHref)}
+                          onFocus={() => prefetchRoute(primaryHref)}
                           className="hover:text-primary line-clamp-2 transition-colors"
                         >
                           {set.title}
@@ -933,7 +937,12 @@ function LibraryViewInner() {
                             asChild
                             className="min-h-11 flex-1 sm:min-h-8"
                           >
-                            <Link href={`/sets/${set.id}`} prefetch={false}>
+                            <Link
+                              href={`/sets/${set.id}`}
+                              prefetch={false}
+                              onMouseEnter={() => prefetchRoute(`/sets/${set.id}`)}
+                              onFocus={() => prefetchRoute(`/sets/${set.id}`)}
+                            >
                               <Play className="size-3.5" aria-hidden="true" />
                               <span>{vi ? "Mở học phần" : "Open"}</span>
                             </Link>
@@ -947,6 +956,16 @@ function LibraryViewInner() {
                             <Link
                               href={`/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`}
                               prefetch={false}
+                              onMouseEnter={() =>
+                                prefetchRoute(
+                                  `/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`,
+                                )
+                              }
+                              onFocus={() =>
+                                prefetchRoute(
+                                  `/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`,
+                                )
+                              }
                               aria-label={`${t("study.startStudy")} ${set.title}`}
                             >
                               <Layers className="size-3.5" aria-hidden="true" />

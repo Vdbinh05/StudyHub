@@ -32,7 +32,8 @@ import {
   WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
-import { clearOfflineDataForLogout, useOptionalPwa } from "@/components/pwa/PwaProvider";
+import { useOptionalPwa, clearOfflineDataForLogout } from "@/components/pwa/PwaProvider";
+import { useIntentPrefetch } from "@/lib/ui/use-intent-prefetch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -111,7 +112,7 @@ const NAV_ITEMS: NavItem[] = [
     labelVi: "Thi thử",
     labelEn: "Mock Exam",
     group: "primary",
-    prefetch: false,
+    prefetch: true,
     match: (p) => p === "/exams/new" || p === "/exams",
   },
   {
@@ -121,7 +122,7 @@ const NAV_ITEMS: NavItem[] = [
     labelVi: "Ôn lỗi sai",
     labelEn: "Mistakes",
     group: "primary",
-    prefetch: false,
+    prefetch: true,
     match: (p) => p === "/review",
   },
   {
@@ -131,7 +132,7 @@ const NAV_ITEMS: NavItem[] = [
     labelVi: "Luyện tập",
     labelEn: "Practice",
     group: "primary",
-    prefetch: false,
+    prefetch: true,
     match: (p) => p === "/practice",
   },
   {
@@ -261,6 +262,7 @@ function AppShellInner({
   const { updatePreferences } = useUserPreferences();
   const { openSearch, openHelp, isExamRoute } = useShortcuts();
   const pwa = useOptionalPwa();
+  const prefetchRoute = useIntentPrefetch();
 
   const collapsed = React.useSyncExternalStore(
     subscribeSidebar,
@@ -373,6 +375,8 @@ function AppShellInner({
         href={item.href}
         prefetch={item.prefetch ?? false}
         onClick={onNavigate}
+        onMouseEnter={() => prefetchRoute(item.href)}
+        onFocus={() => prefetchRoute(item.href)}
         aria-current={active ? "page" : undefined}
         aria-label={collapsed ? label : undefined}
         className={cn(

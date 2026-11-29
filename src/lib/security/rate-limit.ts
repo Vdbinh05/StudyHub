@@ -35,6 +35,21 @@ export interface RateLimitResult {
 
 export const RATE_LIMITS = {
   IMPORT_PARSE: { id: "import_parse", limit: 15, windowMs: 5 * 60 * 1000 },
+  IMPORT_BATCH_FILE_PARSE: {
+    id: "import_batch_file_parse",
+    limit: 60,
+    windowMs: 5 * 60 * 1000,
+  },
+  IMPORT_DUP_CHECK: {
+    id: "import_dup_check",
+    limit: 40,
+    windowMs: 5 * 60 * 1000,
+  },
+  IMPORT_CLEANUP: {
+    id: "import_cleanup",
+    limit: 60,
+    windowMs: 5 * 60 * 1000,
+  },
   IMPORT_COMMIT: { id: "import_commit", limit: 120, windowMs: 5 * 60 * 1000 },
   SHARE_REDEEM: { id: "share_redeem", limit: 20, windowMs: 15 * 60 * 1000 },
   SHARE_CREATE: { id: "share_create", limit: 20, windowMs: 15 * 60 * 1000 },

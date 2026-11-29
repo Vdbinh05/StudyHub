@@ -59,7 +59,6 @@ import { FocusModeShell } from "./FocusModeShell";
 import { lText } from "./learning-copy";
 import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { SafeRichText } from "./SafeRichText";
-import { useSessionStreak, useVfx } from "@/components/vfx/VFXProvider";
 import {
   StudyEmptyState,
   StudyErrorState,
@@ -75,8 +74,6 @@ export function WriteClient({ setId }: WriteClientProps) {
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
   const { preferences, playFeedbackSound } = useUserPreferences();
-  const vfx = useVfx();
-  const { recordOutcome, resetStreak } = useSessionStreak();
   const writePrefs = preferences.mode_preferences?.write;
   const allowOverride = writePrefs?.allow_override !== false;
   const prefersReducedMotion = useReducedMotion() || preferences.reduced_motion;
@@ -125,8 +122,6 @@ export function WriteClient({ setId }: WriteClientProps) {
     React.useState(1);
 
   const inputRef = React.useRef<HTMLTextAreaElement | null>(null);
-  const cardRef = React.useRef<HTMLDivElement | null>(null);
-  const celebratedCompleteRef = React.useRef<boolean>(false);
   const lastCompositionEndRef = React.useRef<number | null>(null);
   const sessionIdRef = React.useRef<string | null>(null);
   const startedAtRef = React.useRef<number>(0);
@@ -291,10 +286,6 @@ export function WriteClient({ setId }: WriteClientProps) {
 
       if (currentIndex + 1 >= questions.length) {
         playFeedbackSound("complete");
-        if (!celebratedCompleteRef.current) {
-          celebratedCompleteRef.current = true;
-          vfx.triggerComplete();
-        }
         const durationSeconds = Math.max(
           1,
           Math.round((Date.now() - startedAtRef.current) / 1000),
@@ -329,7 +320,6 @@ export function WriteClient({ setId }: WriteClientProps) {
       queryClient,
       questions.length,
       setId,
-      vfx,
     ],
   );
 
@@ -368,7 +358,6 @@ export function WriteClient({ setId }: WriteClientProps) {
       // Eliminates double-recording wrong+right and SM-2 corruption (SH-022)!
       if (!graded.isCorrect) {
         playFeedbackSound("wrong");
-        recordOutcome(currentQuestion.id, false);
         setResult({
           checked: true,
           isCorrect: false,
@@ -381,8 +370,6 @@ export function WriteClient({ setId }: WriteClientProps) {
       }
 
       playFeedbackSound("correct");
-      vfx.triggerCorrect(cardRef.current);
-      recordOutcome(currentQuestion.id, true);
       setResult({
         checked: true,
         isCorrect: true,
@@ -404,10 +391,8 @@ export function WriteClient({ setId }: WriteClientProps) {
       isLongAnswer,
       persistWriteResult,
       playFeedbackSound,
-      recordOutcome,
       result?.checked,
       strictMode,
-      vfx,
     ],
   );
 
@@ -427,10 +412,6 @@ export function WriteClient({ setId }: WriteClientProps) {
     (isRight: boolean) => {
       if (!currentQuestion || !result) return;
       playFeedbackSound(isRight ? "correct" : "wrong");
-      if (isRight) {
-        vfx.triggerCorrect(cardRef.current);
-      }
-      recordOutcome(`${currentQuestion.id}:self`, isRight);
       const counts = persistWriteResult(
         currentQuestion,
         isRight,
@@ -449,9 +430,7 @@ export function WriteClient({ setId }: WriteClientProps) {
       finalizeOrMoveNext,
       persistWriteResult,
       playFeedbackSound,
-      recordOutcome,
       result,
-      vfx,
     ],
   );
 
@@ -463,13 +442,11 @@ export function WriteClient({ setId }: WriteClientProps) {
     setCorrectIds(new Set());
     setMissedIds(new Set());
     setIsCompleted(false);
-    celebratedCompleteRef.current = false;
-    resetStreak();
     startedAtRef.current = Date.now();
     cardStartRef.current = Date.now();
     sessionIdRef.current = null;
     setTimeout(() => inputRef.current?.focus(), 40);
-  }, [resetStreak]);
+  }, []);
 
   if (isLoading) {
     return (
@@ -693,7 +670,6 @@ export function WriteClient({ setId }: WriteClientProps) {
           <AnimatePresence mode="wait">
             <motion.div
               key={currentQuestion.id}
-              ref={cardRef}
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
@@ -832,7 +808,6 @@ export function WriteClient({ setId }: WriteClientProps) {
                               (a) => a.answer_text,
                             );
                             playFeedbackSound("wrong");
-                            recordOutcome(currentQuestion.id, false);
                             setResult({
                               checked: true,
                               isCorrect: false,
@@ -865,10 +840,10 @@ export function WriteClient({ setId }: WriteClientProps) {
                       className={cn(
                         "rounded-lg border p-4 space-y-3",
                         result.isCorrect
-                          ? "vfx-answer-correct border-success/40 bg-success-subtle text-success-subtle-foreground"
+                          ? "border-success/40 bg-success-subtle text-success-subtle-foreground"
                           : result.awaitingSelfAssess
                             ? "border-warning/40 bg-warning-subtle text-warning-subtle-foreground"
-                            : "vfx-answer-wrong border-destructive/40 bg-destructive-subtle text-destructive-subtle-foreground",
+                            : "border-destructive/40 bg-destructive-subtle text-destructive-subtle-foreground",
                       )}
                     >
                       <div className="flex items-center gap-2 text-sm font-semibold">

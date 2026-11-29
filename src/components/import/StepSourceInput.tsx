@@ -3,15 +3,11 @@
 import * as React from "react";
 import {
   AlertCircle,
-  Braces,
   ChevronDown,
   Download,
-  FileSpreadsheet,
   FileText,
-  FileType,
   FileUp,
   Loader2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,27 +22,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types/domain";
-
-const ACCEPTED_EXTENSIONS = [
-  ".docx",
-  ".xlsx",
-  ".pdf",
-  ".csv",
-  ".tsv",
-  ".txt",
-  ".json",
-];
-const MAX_CLIENT_FILE_BYTES = 15 * 1024 * 1024;
+import type { BatchFileItem, ImportFormatGroup } from "@/types/import";
+import { BatchFileQueue, type BatchParseStage } from "./BatchFileQueue";
 
 export interface StepSourceInputProps {
   locale: Locale;
   sourceMode: "file" | "paste";
   onSourceModeChange: (mode: "file" | "paste") => void;
-  selectedFile: File | null;
-  onSelectFile: (file: File | null) => void;
+  queuedFiles: BatchFileItem[];
+  activeGroup: ImportFormatGroup | null;
+  onQueueFiles: (files: File[]) => void | Promise<void>;
+  onRemoveFile: (fileId: string) => void;
+  onRetryFile: (fileId: string) => void;
+  onRetryAllFailed: () => void;
+  onCancelBatch: () => void;
+  onClearAllFiles?: () => void;
   rawText: string;
   onRawTextChange: (text: string) => void;
   isParsing: boolean;
+  parseStage?: BatchParseStage;
   errorMessage: string | null;
   onContinue: () => void;
   headingRef?: React.Ref<HTMLHeadingElement>;
@@ -70,66 +64,49 @@ export function StepSourceInput({
   locale,
   sourceMode,
   onSourceModeChange,
-  selectedFile,
-  onSelectFile,
+  queuedFiles,
+  activeGroup,
+  onQueueFiles,
+  onRemoveFile,
+  onRetryFile,
+  onRetryAllFailed,
+  onCancelBatch,
+  onClearAllFiles,
   rawText,
   onRawTextChange,
   isParsing,
+  parseStage = "idle",
   errorMessage,
   onContinue,
   headingRef,
 }: StepSourceInputProps) {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = React.useState(false);
-  const [localError, setLocalError] = React.useState<string | null>(null);
 
-  const validateAndPickFile = (file: File | undefined) => {
-    setLocalError(null);
-    if (!file) return;
-
-    const lowerName = file.name.toLowerCase();
-    if (lowerName.endsWith(".docm") || lowerName.endsWith(".xlsm")) {
-      setLocalError(
-        locale === "en"
-          ? "Macro-enabled files (.docm, .xlsm) are rejected for security. Save as .docx or .xlsx."
-          : "Không hỗ trợ tệp chứa macro (.docm, .xlsm) vì lý do bảo mật. Vui lòng lưu dưới dạng .docx hoặc .xlsx.",
-      );
-      return;
-    }
-
-    const hasValidExt = ACCEPTED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
-    if (!hasValidExt) {
-      setLocalError(
-        locale === "en"
-          ? "Unsupported file format. Supported: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json."
-          : "Định dạng tệp không được hỗ trợ. Chỉ chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.",
-      );
-      return;
-    }
-
-    if (file.size > MAX_CLIENT_FILE_BYTES) {
-      setLocalError(
-        locale === "en"
-          ? "File exceeds the 15 MB limit."
-          : "Tệp vượt quá giới hạn tối đa 15 MB.",
-      );
-      return;
-    }
-
-    onSelectFile(file);
-  };
+  const validQueueCount = queuedFiles.filter(
+    (item) => item.status === "queued" || item.status === "done",
+  ).length;
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
     if (isParsing) return;
-    validateAndPickFile(e.dataTransfer.files?.[0]);
+    if (e.dataTransfer.files?.length) {
+      void onQueueFiles(Array.from(e.dataTransfer.files));
+    }
   };
 
   const canProceed =
-    sourceMode === "file" ? Boolean(selectedFile) : rawText.trim().length > 0;
+    sourceMode === "file" ? validQueueCount > 0 : rawText.trim().length > 0;
 
-  const combinedError = localError ?? errorMessage;
+  const primaryCtaLabel =
+    sourceMode === "paste"
+      ? locale === "en"
+        ? "Analyze & Continue"
+        : "Phân tích & Tiếp tục"
+      : locale === "en"
+        ? `Analyze ${validQueueCount} ${validQueueCount === 1 ? "file" : "files"} & Continue`
+        : `Phân tích ${validQueueCount} tệp & Tiếp tục`;
 
   return (
     <div className="space-y-4">
@@ -143,14 +120,14 @@ export function StepSourceInput({
               className="rounded-sm text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-lg"
             >
               {locale === "en"
-                ? "Choose a File or Paste Questions"
+                ? "Choose Files or Paste Questions"
                 : "Chọn tệp tải lên hoặc dán nội dung"}
             </h2>
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed">
             {locale === "en"
-              ? "Automatically detects questions and answers from Word (.docx), Excel (.xlsx), PDF, Quizlet, CSV, or pasted text (up to 15 MB)."
-              : "Tự động nhận diện câu hỏi & đáp án từ Word (.docx), Excel (.xlsx), PDF, Quizlet, CSV hoặc văn bản dán vào (tối đa 15 MB)."}
+              ? "Select one or multiple files in the same format (Word .docx with images, Excel .xlsx, PDF, Quizlet, CSV, TXT, JSON — max 15 MB per file) or paste text."
+              : "Chọn một hoặc nhiều tệp cùng định dạng (Word .docx có ảnh, Excel .xlsx, PDF, Quizlet, CSV, TXT, JSON — tối đa 15 MB/tệp) hoặc dán văn bản."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 p-4 pt-0 sm:space-y-5 sm:p-6 sm:pt-0">
@@ -159,13 +136,13 @@ export function StepSourceInput({
             onValueChange={(v) => onSourceModeChange(v as "file" | "paste")}
           >
             <TabsList className="grid w-full grid-cols-2 sm:max-w-sm">
-              <TabsTrigger value="file" className="min-h-[40px] gap-1.5 text-xs sm:text-sm">
+              <TabsTrigger value="file" className="min-h-[44px] gap-1.5 text-xs sm:min-h-[40px] sm:text-sm">
                 <FileUp className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">
-                  {locale === "en" ? "Upload File" : "Tải tệp lên"}
+                  {locale === "en" ? "Upload Files" : "Tải tệp lên"}
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="paste" className="min-h-[40px] gap-1.5 text-xs sm:text-sm">
+              <TabsTrigger value="paste" className="min-h-[44px] gap-1.5 text-xs sm:min-h-[40px] sm:text-sm">
                 <FileText className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">
                   {locale === "en" ? "Paste Text" : "Dán văn bản"}
@@ -174,138 +151,85 @@ export function StepSourceInput({
             </TabsList>
 
             <TabsContent value="file" className="mt-4 space-y-3">
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  if (!isParsing) setIsDragging(true);
+              <input
+                ref={fileInputRef}
+                id="import-file-input"
+                type="file"
+                multiple
+                accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
+                className="sr-only"
+                disabled={isParsing}
+                onChange={(e) => {
+                  if (e.target.files?.length) {
+                    void onQueueFiles(Array.from(e.target.files));
+                  }
+                  e.currentTarget.value = "";
                 }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-                className={cn(
-                  "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:px-6 sm:py-8",
-                  isDragging
-                    ? "border-primary bg-primary/5"
-                    : "border-border bg-muted/30 hover:border-primary/50",
-                )}
-              >
-                {isParsing && selectedFile ? (
-                  <div className="flex flex-col items-center gap-2.5 py-2" aria-live="polite">
-                    <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-                    </div>
-                    <p className="max-w-full break-words text-sm font-medium text-foreground">
-                      {locale === "en"
-                        ? `Reading "${selectedFile.name}"…`
-                        : `Đang đọc tệp "${selectedFile.name}"…`}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {locale === "en"
-                        ? "Detecting questions, answers, and images…"
-                        : "Đang nhận diện câu hỏi, đáp án và hình ảnh…"}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="mt-1 min-h-9"
-                      onClick={() => {
-                        onSelectFile(null);
-                        if (fileInputRef.current) fileInputRef.current.value = "";
-                      }}
-                    >
-                      {locale === "en"
-                        ? "Cancel & choose another file"
-                        : "Hủy & chọn tệp khác"}
-                    </Button>
+              />
+
+              {!isParsing && (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (!isParsing) setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  className={cn(
+                    "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 text-center transition-colors sm:px-6",
+                    queuedFiles.length > 0 ? "py-4 sm:py-5" : "py-6 sm:py-8",
+                    isDragging
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-muted/30 hover:border-primary/50",
+                  )}
+                >
+                  <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <FileUp className="size-5" aria-hidden="true" />
                   </div>
-                ) : (
-                  <>
-                    <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <FileUp className="size-5" aria-hidden="true" />
-                    </div>
-                    <p className="text-sm font-medium text-foreground sm:text-base">
-                      {locale === "en"
-                        ? "Drag & drop your file here, or choose from device"
-                        : "Kéo thả tệp đề thi vào đây hoặc chọn từ máy"}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {locale === "en"
-                        ? "Word (.docx with images), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — max 15 MB"
-                        : "Word (.docx có ảnh), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — tối đa 15 MB"}
-                    </p>
+                  <p className="text-sm font-medium text-foreground sm:text-base">
+                    {locale === "en"
+                      ? "Drag & drop one or more files here, or choose from device"
+                      : "Kéo thả một hoặc nhiều tệp vào đây, hoặc chọn từ máy"}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    {locale === "en"
+                      ? "Word (.docx with images), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — up to 15 MB/file"
+                      : "Word (.docx có ảnh), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — tối đa 15 MB/tệp"}
+                  </p>
 
-                    <input
-                      ref={fileInputRef}
-                      id="import-file-input"
-                      type="file"
-                      accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json"
-                      className="sr-only"
-                      disabled={isParsing}
-                      onChange={(e) => {
-                        validateAndPickFile(e.target.files?.[0]);
-                        e.currentTarget.value = "";
-                      }}
-                    />
-
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="mt-4 min-h-[44px] w-full sm:w-auto"
-                      disabled={isParsing}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <FileUp className="mr-2 size-4" aria-hidden="true" />
-                      {locale === "en" ? "Choose File" : "Chọn tệp từ máy"}
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              {selectedFile && !isParsing && (
-                <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    {selectedFile.name.toLowerCase().endsWith(".xlsx") ||
-                    selectedFile.name.toLowerCase().endsWith(".csv") ? (
-                      <FileSpreadsheet
-                        className="size-5 shrink-0 text-success"
-                        aria-hidden="true"
-                      />
-                    ) : selectedFile.name.toLowerCase().endsWith(".json") ? (
-                      <Braces
-                        className="size-5 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <FileType
-                        className="size-5 shrink-0 text-accent-solid"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {selectedFile.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {selectedFile.size >= 1024 * 1024
-                          ? `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB`
-                          : `${(selectedFile.size / 1024).toFixed(1)} KB`}
-                      </p>
-                    </div>
-                  </div>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-9 shrink-0"
-                    aria-label={locale === "en" ? "Remove file" : "Xóa tệp đã chọn"}
-                    onClick={() => {
-                      onSelectFile(null);
-                      if (fileInputRef.current) fileInputRef.current.value = "";
-                    }}
+                    size="lg"
+                    className="mt-3.5 min-h-[44px] w-full sm:w-auto"
+                    disabled={isParsing}
+                    onClick={() => fileInputRef.current?.click()}
                   >
-                    <X className="size-4" aria-hidden="true" />
+                    <FileUp className="mr-2 size-4" aria-hidden="true" />
+                    {queuedFiles.length > 0
+                      ? locale === "en"
+                        ? "Choose More Files"
+                        : "Chọn thêm tệp từ máy"
+                      : locale === "en"
+                        ? "Choose Files"
+                        : "Chọn tệp từ máy"}
                   </Button>
                 </div>
+              )}
+
+              {queuedFiles.length > 0 && (
+                <BatchFileQueue
+                  locale={locale}
+                  files={queuedFiles}
+                  isParsing={isParsing}
+                  parseStage={parseStage}
+                  activeGroup={activeGroup}
+                  onRemoveFile={onRemoveFile}
+                  onRetryFile={onRetryFile}
+                  onRetryAllFailed={onRetryAllFailed}
+                  onAddMoreFiles={() => fileInputRef.current?.click()}
+                  onCancelBatch={onCancelBatch}
+                  onClearAll={onClearAllFiles}
+                />
               )}
             </TabsContent>
 
@@ -335,17 +259,17 @@ export function StepSourceInput({
             </TabsContent>
           </Tabs>
 
-          {combinedError && (
+          {errorMessage && (
             <div
               role="alert"
               className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
             >
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 break-words">{combinedError}</span>
+              <span className="min-w-0 break-words">{errorMessage}</span>
             </div>
           )}
 
-          {(sourceMode === "paste" || Boolean(selectedFile)) && (
+          {canProceed && (
             <div className="flex justify-end pt-1">
               <Button
                 type="button"
@@ -359,10 +283,8 @@ export function StepSourceInput({
                     <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                     {locale === "en" ? "Analyzing…" : "Đang phân tích…"}
                   </>
-                ) : locale === "en" ? (
-                  "Analyze & Continue"
                 ) : (
-                  "Phân tích & Tiếp tục"
+                  primaryCtaLabel
                 )}
               </Button>
             </div>

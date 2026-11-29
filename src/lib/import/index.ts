@@ -5,18 +5,20 @@ import type {
   ImportPreviewResult,
   ImportValidationIssue,
   ParsedQuestion,
+  QuestionSourceTracking,
 } from "@/types/import";
 import { parseCsvText } from "./csv-parser";
 import { detectImportFormat } from "./detector";
 import { parseDocxBuffer, type ExtractedDocxMedia } from "./docx-ooxml-parser";
 import { parseEduQuizText } from "./eduquiz-parser";
 import { parseStudyHubJson } from "./json-parser";
+import { detectSuspectedMissingImage } from "./media-diagnostics";
 import { parsePdfBuffer } from "./pdf-parser";
 import { parseQuizletText } from "./quizlet-parser";
-import { sanitizeFileName } from "./text-utils";
+import { generateStableId, sanitizeFileName } from "./text-utils";
 import { validateImportBatch } from "./validator";
 import { parseWordAnswerKeyText } from "./word-answer-key-parser";
-import { parseXlsxBuffer } from "./xlsx-parser";
+import { parseXlsxBuffer, type ExtractedXlsxMedia } from "./xlsx-parser";
 import {
   ImportSecurityError,
   MAX_PARSED_QUESTIONS,
@@ -42,7 +44,7 @@ export interface ParseImportInput {
 
 export interface ExtendedImportPreviewResult extends ImportPreviewResult {
   detectedChapters: string[];
-  extractedMedia?: Array<Omit<ExtractedDocxMedia, "bytes">>;
+  extractedMedia?: Array<Omit<ExtractedDocxMedia, "bytes"> | ExtractedXlsxMedia>;
 }
 
 /**
@@ -98,6 +100,10 @@ export async function parseImportInput(
       isBinary: isBinaryExt,
     });
 
+  const preserveMediaPreviews =
+    opts.preserveMediaPreviews === true ||
+    opts.formatOverride === "docx_multimedia";
+
   let rawQuestions: ParsedQuestion[] = [];
   let parserIssues: ImportValidationIssue[] = [];
   let finalFormat: ImportFormat = detectedFormat;
@@ -107,7 +113,9 @@ export async function parseImportInput(
   let detectedColumns: string[] | undefined;
   let sampleRows: string[][] | undefined;
   let suggestedMapping: ImportPreviewResult["suggestedMapping"];
-  let extractedMedia: Array<Omit<ExtractedDocxMedia, "bytes">> | undefined;
+  let extractedMedia:
+    | Array<Omit<ExtractedDocxMedia, "bytes"> | ExtractedXlsxMedia>
+    | undefined;
   let isScannedPdf: boolean | undefined;
   let pdfPageCount: number | undefined;
   let pdfExtractedPages: number | undefined;
@@ -124,10 +132,8 @@ export async function parseImportInput(
         400,
       );
     }
-    const preserveMediaPreviews =
-      opts.preserveMediaPreviews === true ||
-      opts.formatOverride === "docx_multimedia";
     const docxOut = await parseDocxBuffer(input.fileBytes, {
+      fileName: safeFileName,
       answerRule: ruleUsed,
       defaultChapter: opts.defaultChapter,
       defaultTags: opts.defaultTags,
@@ -148,6 +154,9 @@ export async function parseImportInput(
       byteLength: m.byteLength,
       previewPath: m.previewPath,
       dataUrl: m.dataUrl,
+      ...(m.contentHash ? { contentHash: m.contentHash } : {}),
+      ...(m.width !== undefined ? { width: m.width } : {}),
+      ...(m.height !== undefined ? { height: m.height } : {}),
     }));
   } else if (detectedFormat === "pdf_text" || ext === ".pdf") {
     if (!input.fileBytes) {
@@ -158,6 +167,7 @@ export async function parseImportInput(
       );
     }
     const pdfOut = await parsePdfBuffer(input.fileBytes, {
+      fileName: safeFileName,
       answerRule: ruleUsed,
       defaultChapter: opts.defaultChapter,
       defaultTags: opts.defaultTags,
@@ -183,6 +193,7 @@ export async function parseImportInput(
       );
     }
     const xlsxOut = await parseXlsxBuffer(input.fileBytes, {
+      fileName: safeFileName,
       sheetName: opts.sheetName,
       hasHeaderRow: opts.hasHeaderRow,
       headerRowCount: opts.headerRowCount,
@@ -190,6 +201,7 @@ export async function parseImportInput(
       defaultChapter: opts.defaultChapter,
       defaultTags: opts.defaultTags,
       defaultQuestionType: opts.defaultQuestionType,
+      preservePreviewDataUrls: preserveMediaPreviews,
     });
     finalFormat = opts.formatOverride ?? xlsxOut.detectedFormat;
     sheetNames = xlsxOut.sheetNames;
@@ -200,11 +212,16 @@ export async function parseImportInput(
     suggestedMapping = xlsxOut.suggestedMapping;
     rawQuestions = xlsxOut.questions;
     parserIssues = xlsxOut.issues;
+    if (xlsxOut.extractedMedia.length > 0) {
+      extractedMedia = xlsxOut.extractedMedia;
+    }
   } else {
     const text = decodedText ?? "";
     switch (detectedFormat) {
       case "eduquiz_txt": {
         const out = parseEduQuizText(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           answerRule: ruleUsed,
           defaultChapter: opts.defaultChapter,
           defaultTags: opts.defaultTags,
@@ -216,6 +233,8 @@ export async function parseImportInput(
       }
       case "word_answer_key": {
         const out = parseWordAnswerKeyText(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           answerRule: ruleUsed,
           defaultChapter: opts.defaultChapter,
           defaultTags: opts.defaultTags,
@@ -226,6 +245,8 @@ export async function parseImportInput(
       }
       case "quizlet_tsv": {
         const out = parseQuizletText(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           termDelimiter: opts.termDelimiter,
           cardDelimiter: opts.cardDelimiter,
           defaultChapter: opts.defaultChapter,
@@ -237,6 +258,8 @@ export async function parseImportInput(
       }
       case "csv": {
         const out = parseCsvText(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           delimiter: opts.csvDelimiter,
           hasHeaderRow: opts.hasHeaderRow,
           columnMapping: opts.columnMapping,
@@ -253,6 +276,8 @@ export async function parseImportInput(
       }
       case "json": {
         const out = parseStudyHubJson(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           defaultChapter: opts.defaultChapter,
           defaultTags: opts.defaultTags,
         });
@@ -264,6 +289,8 @@ export async function parseImportInput(
       default: {
         // txt_generic supports both inline/end answer keys AND asterisk markers
         const out = parseWordAnswerKeyText(text, {
+          fileName: safeFileName,
+          sourceFormat: detectedFormat,
           answerRule: ruleUsed,
           defaultChapter: opts.defaultChapter,
           defaultTags: opts.defaultTags,
@@ -283,7 +310,49 @@ export async function parseImportInput(
     );
   }
 
-  const validated = validateImportBatch(rawQuestions, {
+  const stampedQuestions: ParsedQuestion[] = rawQuestions.map((q, idx) => {
+    const source: QuestionSourceTracking = {
+      ...(q.source ?? {}),
+      fileName: q.source?.fileName || safeFileName || "pasted-input.txt",
+      sourceFormat: q.source?.sourceFormat ?? finalFormat,
+      questionIndexInFile: q.source?.questionIndexInFile ?? idx + 1,
+      ...(opts.batchId ? { batchId: opts.batchId } : {}),
+    };
+
+    const missingDiag = detectSuspectedMissingImage(q);
+    let nextIssues = q.issues;
+    if (missingDiag.suspected) {
+      const alreadyFlagged = nextIssues.some(
+        (iss) => iss.code === "SUSPECTED_MISSING_IMAGE",
+      );
+      if (!alreadyFlagged) {
+        nextIssues = [
+          ...nextIssues,
+          {
+            id: generateStableId(),
+            code: "SUSPECTED_MISSING_IMAGE",
+            severity: "warning",
+            questionIndex: idx,
+            message:
+              missingDiag.reason ??
+              `Question #${idx + 1} references visual content ("${missingDiag.matchedPhrase ?? "figure"}") but no image is attached.`,
+          },
+        ];
+      }
+    }
+
+    return {
+      ...q,
+      source,
+      suspectedMissingImage: missingDiag.suspected,
+      suspectedMissingImageReason: missingDiag.suspected
+        ? (missingDiag.reason ?? q.suspectedMissingImageReason)
+        : undefined,
+      issues: nextIssues,
+    };
+  });
+
+  const validated = validateImportBatch(stampedQuestions, {
     existingPrompts: input.existingPrompts,
     existingFingerprints: input.existingFingerprints,
     globalIssues: parserIssues,
@@ -314,8 +383,8 @@ export async function parseImportInput(
 /**
  * Strip unused heavy parser fields (`rawSource` and per-option `formatting`) and
  * omit duplicated base64 `dataUrl` from top-level `extractedMedia` when already
- * attached to questions/options (cuts ~38-50% payload bloat over HTTP while keeping
- * `extractedMedia` metadata objects intact).
+ * attached to questions/options/explanations (cuts ~38-50% payload bloat over HTTP
+ * while keeping `extractedMedia` metadata objects intact).
  */
 export function compactPreviewForTransport(
   preview: ExtendedImportPreviewResult,
@@ -323,6 +392,9 @@ export function compactPreviewForTransport(
   const attachedRIds = new Set<string>();
   for (const q of preview.questions) {
     for (const m of q.promptMedia ?? []) {
+      if (m.dataUrl || m.tempStoragePath) attachedRIds.add(m.rId);
+    }
+    for (const m of q.explanationMedia ?? []) {
       if (m.dataUrl || m.tempStoragePath) attachedRIds.add(m.rId);
     }
     for (const o of q.options) {
@@ -377,13 +449,19 @@ export {
   hasPdfMagicBytes,
   inspectAndLoadZip,
   inspectRasterImageBytes,
+  isVerifiedMediaEntry,
   readSafeZipEntryBytes,
   readSafeZipTextEntry,
   validateAndDecodeTextBytes,
   validateFileExtension,
   validateFileSize,
 } from "./zip-guard";
-export { detectImportFormat, isWaygroundHeaders } from "./detector";
+export {
+  detectImportFormat,
+  getImportFormatGroup,
+  isLegacyOfficeExtension,
+  isWaygroundHeaders,
+} from "./detector";
 export {
   parsePdfBuffer,
   parsePdfPageRange,
@@ -394,8 +472,8 @@ export {
 } from "./pdf-parser";
 export { parseEduQuizText } from "./eduquiz-parser";
 export { parseWordAnswerKeyText } from "./word-answer-key-parser";
-export { parseDocxBuffer } from "./docx-ooxml-parser";
-export { parseXlsxBuffer } from "./xlsx-parser";
+export { parseDocxBuffer, type ExtractedDocxMedia } from "./docx-ooxml-parser";
+export { parseXlsxBuffer, type ExtractedXlsxMedia } from "./xlsx-parser";
 export { parseCsvText } from "./csv-parser";
 export { parseQuizletText } from "./quizlet-parser";
 export { parseStudyHubJson } from "./json-parser";

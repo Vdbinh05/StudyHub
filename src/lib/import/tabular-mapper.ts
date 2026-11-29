@@ -1,6 +1,7 @@
 import type { DifficultyLevel, QuestionType } from "@/types/domain";
 import type {
   ColumnMapping,
+  ImportFormat,
   ImportValidationIssue,
   ParsedOption,
   ParsedQuestion,
@@ -580,6 +581,10 @@ export function resolveTabularCorrectIndices(
 }
 
 export interface TabularMappingInput {
+  fileName?: string;
+  sheetName?: string;
+  rowNumbers?: readonly number[];
+  sourceFormat?: ImportFormat;
   headers: string[];
   rows: string[][];
   mapping?: ColumnMapping;
@@ -716,6 +721,7 @@ export function mapTabularRowsToQuestions(
     if (row.every((cell) => stripUtf8Bom(cell).trim().length === 0)) continue;
 
     const qIdx = questions.length;
+    const rowNumber = input.rowNumbers?.[r] ?? r + 2;
     const qIssues: ImportValidationIssue[] = [];
 
     let prompt = getCell(row, mapping.prompt);
@@ -753,7 +759,7 @@ export function mapTabularRowsToQuestions(
           code: "INVALID_FORMAT",
           severity: "warning",
           questionIndex: qIdx,
-          message: `Row ${r + 2}: Unsafe image URL "${rawImgUrl.slice(0, 40)}" was stripped for security.`,
+          message: `Row ${rowNumber}: Unsafe image URL "${rawImgUrl.slice(0, 40)}" was stripped for security.`,
         });
       }
     }
@@ -795,6 +801,14 @@ export function mapTabularRowsToQuestions(
       }
     }
 
+    const questionSource = {
+      fileName: input.fileName ?? "spreadsheet",
+      ...(input.sourceFormat ? { sourceFormat: input.sourceFormat } : {}),
+      questionIndexInFile: qIdx + 1,
+      rowNumber,
+      sheetName: input.sheetName ?? null,
+    };
+
     if (questionType === "flashcard") {
       const finalBack = backText ?? rawCorrect ?? "";
       questions.push({
@@ -815,6 +829,7 @@ export function mapTabularRowsToQuestions(
           : [],
         detectedBy: finalBack ? ["column_mapping"] : ["none"],
         issues: qIssues,
+        source: questionSource,
       });
       continue;
     }
@@ -845,6 +860,7 @@ export function mapTabularRowsToQuestions(
         })),
         detectedBy: answerItems.length > 0 ? ["column_mapping"] : ["none"],
         issues: qIssues,
+        source: questionSource,
       });
       continue;
     }
@@ -869,7 +885,7 @@ export function mapTabularRowsToQuestions(
         code: "INVALID_CORRECT_ANSWER",
         severity: "error",
         questionIndex: qIdx,
-        message: `Row ${r + 2}: Correct answer "${rawCorrect}" does not resolve to a valid option (invalid: ${invalidTokens.join(", ")}).`,
+        message: `Row ${rowNumber}: Correct answer "${rawCorrect}" does not resolve to a valid option (invalid: ${invalidTokens.join(", ")}).`,
       });
     }
 
@@ -906,6 +922,7 @@ export function mapTabularRowsToQuestions(
       options,
       detectedBy: indices.length > 0 ? ["column_mapping"] : ["none"],
       issues: qIssues,
+      source: questionSource,
     });
   }
 

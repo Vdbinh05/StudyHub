@@ -44,6 +44,7 @@ const RASTER_MEDIA_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif
 
 export type ImportSecurityErrorCode =
   | "UNSUPPORTED_EXTENSION"
+  | "LEGACY_DOC_UNSUPPORTED"
   | "MACRO_FILE_REJECTED"
   | "FILE_TOO_LARGE"
   | "INVALID_MAGIC_BYTES"
@@ -77,7 +78,7 @@ export class ImportSecurityError extends Error {
 }
 
 /**
- * Validate import file extension against strict allowlist and macro denylist.
+ * Validate import file extension against strict allowlist and macro/legacy denylist.
  */
 export function validateFileExtension(fileName: string): string {
   const ext = getFileExtension(fileName);
@@ -86,6 +87,14 @@ export function validateFileExtension(fileName: string): string {
       "MACRO_FILE_REJECTED",
       `Macro-enabled Office files (${ext}) are rejected for security. Save as .docx or .xlsx without macros.`,
       400,
+    );
+  }
+  if (ext === ".doc" || ext === ".xls") {
+    const targetExt = ext === ".doc" ? ".docx" : ".xlsx";
+    throw new ImportSecurityError(
+      "LEGACY_DOC_UNSUPPORTED",
+      `Legacy binary Office files (${ext}) are not supported. Open the file in Microsoft Word, Excel, or LibreOffice and save it as ${targetExt} before importing.`,
+      415,
     );
   }
   if (!ext || FORBIDDEN_MACRO_EXTENSIONS.has(ext) || !ALLOWED_IMPORT_EXTENSIONS.has(ext)) {
@@ -352,6 +361,26 @@ function assertSafeZipEntryPath(entryName: string): void {
   }
 }
 
+/**
+ * Check whether an OOXML archive entry is a verified raster image under `word/media/*` (DOCX)
+ * or `xl/media/*` (XLSX), allowing up to MAX_ZIP_ENTRIES_WITH_MEDIA (2,000) total entries
+ * while keeping non-media entries strictly capped at MAX_ZIP_ENTRIES (500).
+ */
+export function isVerifiedMediaEntry(
+  entryName: string,
+  expectedType: "docx" | "xlsx",
+): boolean {
+  const lowerName = entryName.replace(/\\/g, "/").toLowerCase();
+  const ext = getFileExtension(lowerName);
+  if (!RASTER_MEDIA_EXTENSIONS.has(ext)) {
+    return false;
+  }
+  if (expectedType === "docx") {
+    return lowerName.startsWith("word/media/");
+  }
+  return lowerName.startsWith("xl/media/");
+}
+
 export interface InspectedZipResult {
   zip: JSZip;
   entryCount: number;
@@ -414,12 +443,7 @@ export async function inspectAndLoadZip(
       );
     }
 
-    const isVerifiedWordMedia =
-      expectedType === "docx" &&
-      lowerName.startsWith("word/media/") &&
-      RASTER_MEDIA_EXTENSIONS.has(getFileExtension(lowerName));
-
-    if (!isVerifiedWordMedia) {
+    if (!isVerifiedMediaEntry(entry.name, expectedType)) {
       nonMediaCount += 1;
     }
 

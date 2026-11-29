@@ -4,6 +4,13 @@ import type { Database } from "@/types/database";
 import { isSafeRelativeRedirect } from "@/lib/security/authz";
 import { getSupabaseEnv } from "./env";
 
+/**
+ * Trusted internal request header forwarded from Proxy -> Server Component layouts
+ * strictly after server-side `supabase.auth.getUser()` succeeds.
+ * Always stripped from untrusted incoming requests at Proxy entry.
+ */
+export const VERIFIED_UID_HEADER = "x-studyhub-verified-uid";
+
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/library",
@@ -63,10 +70,13 @@ export function hasSupabaseAuthCookie(
  */
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
+  const requestHeaders = new Headers(request.headers ?? undefined);
+  // Prevent external header spoofing on every code path
+  requestHeaders.delete(VERIFIED_UID_HEADER);
 
   // Offline fallback shell must never block on an Auth network round-trip
   if (pathname === "/offline") {
-    return NextResponse.next({ request });
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const env = getSupabaseEnv();
@@ -85,7 +95,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       }
       return NextResponse.redirect(loginUrl);
     }
-    return NextResponse.next({ request });
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   // Fast-path when NO Supabase auth cookie is present (0 ms, zero Auth network RTT):
@@ -102,11 +112,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       }
       return NextResponse.redirect(loginUrl);
     }
-    return NextResponse.next({ request });
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   let supabaseResponse = NextResponse.next({
-    request,
+    request: { headers: requestHeaders },
   });
 
   const supabase = createServerClient<Database>(env.url, env.publishableKey, {
@@ -119,7 +129,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
           request.cookies.set(name, value);
         }
         supabaseResponse = NextResponse.next({
-          request,
+          request: { headers: requestHeaders },
         });
         for (const { name, value, options } of cookiesToSet) {
           supabaseResponse.cookies.set(name, value, options);
@@ -135,6 +145,16 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     user = data.user;
   } catch {
     user = null;
+  }
+
+  if (user?.id) {
+    requestHeaders.set(VERIFIED_UID_HEADER, user.id);
+    supabaseResponse = copyCookies(
+      supabaseResponse,
+      NextResponse.next({
+        request: { headers: requestHeaders },
+      }),
+    );
   }
 
   if (!user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {

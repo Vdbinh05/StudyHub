@@ -14,6 +14,7 @@ import {
   inspectRasterImageBytes,
   MAX_IMAGE_FILE_BYTES,
 } from "@/lib/import/zip-guard";
+import { extractImageDimensionsFromBytes } from "@/lib/media/validation";
 import { requireAuth, requireStudySetAccess } from "@/lib/security/authz";
 import {
   apiError,
@@ -53,6 +54,20 @@ const SUB_BATCH_SIZE = 500;
 const MEDIA_CONCURRENCY = 6;
 const MEDIA_LOOKUP_CHUNK_SIZE = 120;
 
+const ImportFormatEnumSchema = z.enum([
+  "eduquiz_txt",
+  "word_answer_key",
+  "docx_ooxml",
+  "docx_multimedia",
+  "xlsx_wayground",
+  "xlsx_generic",
+  "quizlet_tsv",
+  "csv",
+  "json",
+  "txt_generic",
+  "pdf_text",
+]);
+
 const CommitMediaAttachmentSchema = z.object({
   id: z.string().max(128).optional(),
   rId: z.string().max(128).optional(),
@@ -67,6 +82,44 @@ const CommitMediaAttachmentSchema = z.object({
   anchorType: z.enum(["inline", "floating"]).default("inline"),
   ambiguous: z.boolean().optional(),
   alt: z.string().max(300).optional(),
+  contentHash: z.string().max(128).optional(),
+  width: z.number().int().min(1).max(32768).nullable().optional(),
+  height: z.number().int().min(1).max(32768).nullable().optional(),
+  status: z.enum(["valid", "broken"]).optional(),
+  errorReason: z.string().max(500).optional(),
+  sourceAnchor: z
+    .object({
+      sheetName: z.string().max(120).optional(),
+      row: z.number().int().min(0).optional(),
+      col: z.number().int().min(0).optional(),
+      cellRef: z.string().max(32).optional(),
+      pageNumber: z.number().int().min(1).optional(),
+    })
+    .optional(),
+});
+
+const CommitQuestionSourceSchema = z.object({
+  batchId: z.string().uuid().optional(),
+  fileId: z.string().max(128).optional(),
+  fileName: z.string().max(240),
+  fileIndex: z.number().int().min(0).optional(),
+  sourceFormat: ImportFormatEnumSchema.optional(),
+  questionIndexInFile: z.number().int().min(0),
+  rowNumber: z.number().int().min(0).nullable().optional(),
+  sheetName: z.string().max(120).nullable().optional(),
+  pageNumber: z.number().int().min(1).nullable().optional(),
+  importedAt: z.string().max(64).optional(),
+});
+
+const CommitBatchFileMetaSchema = z.object({
+  fileId: z.string().max(128).optional(),
+  fileName: z.string().max(240),
+  fileSizeBytes: z.number().int().min(0).optional(),
+  contentHash: z.string().max(128).optional(),
+  sourceFormat: ImportFormatEnumSchema.optional(),
+  questionCount: z.number().int().min(0).optional(),
+  imageCount: z.number().int().min(0).optional(),
+  sheetName: z.string().max(120).nullable().optional(),
 });
 
 const CommitOptionSchema = z.object({
@@ -124,6 +177,7 @@ const CommitQuestionSchema = z.object({
   prompt: z.string().max(8000),
   promptImageUrl: z.string().max(2048).nullable().optional(),
   promptMedia: z.array(CommitMediaAttachmentSchema).max(10).optional(),
+  ambiguousMedia: z.boolean().optional(),
   backText: z.string().max(8000).nullable().optional(),
   backImageUrl: z.string().max(2048).nullable().optional(),
   explanation: z.string().max(8000).nullable().optional(),
@@ -150,6 +204,7 @@ const CommitQuestionSchema = z.object({
       ]),
     )
     .default(["manual"]),
+  source: CommitQuestionSourceSchema.optional(),
   excluded: z.boolean().optional(),
 });
 
@@ -157,24 +212,12 @@ const ImportCommitBodySchema = z.object({
   studySetId: z.string().uuid(),
   idempotencyKey: z.string().min(8).max(128),
   importJobId: z.string().uuid().optional(),
+  batchId: z.string().uuid().optional(),
+  batchFilesMeta: z.array(CommitBatchFileMetaSchema).max(200).optional(),
   isFirstChunk: z.boolean().default(true),
   isFinalChunk: z.boolean().default(true),
   tempMediaPathsToCleanup: z.array(z.string().max(320)).max(2000).optional(),
-  sourceFormat: z
-    .enum([
-      "eduquiz_txt",
-      "word_answer_key",
-      "docx_ooxml",
-      "docx_multimedia",
-      "xlsx_wayground",
-      "xlsx_generic",
-      "quizlet_tsv",
-      "csv",
-      "json",
-      "txt_generic",
-      "pdf_text",
-    ])
-    .default("txt_generic"),
+  sourceFormat: ImportFormatEnumSchema.default("txt_generic"),
   fileName: z.string().max(240).default("import.txt"),
   fileSizeBytes: z.number().int().min(0).default(0),
   answerRule: z.record(z.string(), z.unknown()).optional(),
@@ -234,6 +277,53 @@ function decodeSafeRasterDataUrl(
   } catch {
     return null;
   }
+}
+
+type CommitAttachmentInput = z.infer<typeof CommitMediaAttachmentSchema>;
+type MappedCommitAttachment = NonNullable<ParsedQuestion["promptMedia"]>[number];
+
+function mapCommitAttachment(m: CommitAttachmentInput): MappedCommitAttachment {
+  const safeName = sanitizeFileName(m.fileName);
+  let contentHash = m.contentHash;
+  let width = m.width ?? null;
+  let height = m.height ?? null;
+
+  if ((!contentHash || width === null || height === null) && m.dataUrl) {
+    const decoded = decodeSafeRasterDataUrl(m.dataUrl);
+    if (decoded) {
+      if (!contentHash) {
+        contentHash = crypto.createHash("sha256").update(decoded.bytes).digest("hex");
+      }
+      if (width === null || height === null) {
+        const dims = extractImageDimensionsFromBytes(decoded.bytes);
+        if (dims) {
+          width = width ?? dims.width;
+          height = height ?? dims.height;
+        }
+      }
+    }
+  }
+
+  return {
+    id: m.id ?? crypto.randomUUID(),
+    rId: m.rId ?? "import",
+    fileName: safeName,
+    mimeType: m.mimeType ?? "image/png",
+    ext: m.ext ?? "png",
+    byteLength: m.byteLength ?? 0,
+    previewPath: m.previewPath ?? `/docx-media/${safeName}`,
+    dataUrl: m.dataUrl,
+    tempStoragePath: m.tempStoragePath,
+    anchorType: m.anchorType,
+    ambiguous: m.ambiguous,
+    alt: m.alt,
+    ...(contentHash ? { contentHash } : {}),
+    ...(width !== null ? { width } : {}),
+    ...(height !== null ? { height } : {}),
+    ...(m.status ? { status: m.status } : {}),
+    ...(m.errorReason ? { errorReason: m.errorReason } : {}),
+    ...(m.sourceAnchor ? { sourceAnchor: m.sourceAnchor } : {}),
+  };
 }
 
 export async function POST(request: Request) {
@@ -311,37 +401,12 @@ export async function POST(request: Request) {
           questionType: q.questionType,
           prompt: q.prompt.trim(),
           promptImageUrl: safeUrlOrNull(q.promptImageUrl),
-          promptMedia: q.promptMedia?.map((m) => ({
-            id: m.id ?? crypto.randomUUID(),
-            rId: m.rId ?? "import",
-            fileName: sanitizeFileName(m.fileName),
-            mimeType: m.mimeType ?? "image/png",
-            ext: m.ext ?? "png",
-            byteLength: m.byteLength ?? 0,
-            previewPath: m.previewPath ?? `/docx-media/${sanitizeFileName(m.fileName)}`,
-            dataUrl: m.dataUrl,
-            tempStoragePath: m.tempStoragePath,
-            anchorType: m.anchorType,
-            ambiguous: m.ambiguous,
-            alt: m.alt,
-          })),
+          promptMedia: q.promptMedia?.map(mapCommitAttachment),
+          ambiguousMedia: q.ambiguousMedia,
           backText: q.backText?.trim() || null,
           backImageUrl: safeUrlOrNull(q.backImageUrl),
           explanation: q.explanation?.trim() || null,
-          explanationMedia: q.explanationMedia?.map((m) => ({
-            id: m.id ?? crypto.randomUUID(),
-            rId: m.rId ?? "import",
-            fileName: sanitizeFileName(m.fileName),
-            mimeType: m.mimeType ?? "image/png",
-            ext: m.ext ?? "png",
-            byteLength: m.byteLength ?? 0,
-            previewPath: m.previewPath ?? `/docx-media/${sanitizeFileName(m.fileName)}`,
-            dataUrl: m.dataUrl,
-            tempStoragePath: m.tempStoragePath,
-            anchorType: m.anchorType,
-            ambiguous: m.ambiguous,
-            alt: m.alt,
-          })),
+          explanationMedia: q.explanationMedia?.map(mapCommitAttachment),
           hint: q.hint?.trim() || null,
           difficulty: q.difficulty,
           tags: Array.from(
@@ -356,24 +421,17 @@ export async function POST(request: Request) {
             content: o.content.trim(),
             isCorrect: o.isCorrect,
             imageUrl: safeUrlOrNull(o.imageUrl),
-            media: o.media?.map((m) => ({
-              id: m.id ?? crypto.randomUUID(),
-              rId: m.rId ?? "import",
-              fileName: sanitizeFileName(m.fileName),
-              mimeType: m.mimeType ?? "image/png",
-              ext: m.ext ?? "png",
-              byteLength: m.byteLength ?? 0,
-              previewPath: m.previewPath ?? `/docx-media/${sanitizeFileName(m.fileName)}`,
-              dataUrl: m.dataUrl,
-              tempStoragePath: m.tempStoragePath,
-              anchorType: m.anchorType,
-              ambiguous: m.ambiguous,
-              alt: m.alt,
-            })),
+            media: o.media?.map(mapCommitAttachment),
             detectedBy: o.detectedBy,
           })),
           acceptedAnswers: q.acceptedAnswers,
           detectedBy: q.detectedBy,
+          source: q.source
+            ? {
+                ...q.source,
+                fileName: sanitizeFileName(q.source.fileName),
+              }
+            : undefined,
           issues: [],
         },
         idx,
@@ -497,29 +555,60 @@ export async function POST(request: Request) {
     // 3. Create or reuse import_jobs audit record
     let importJobId = body.importJobId ?? recoveredImportJobId ?? null;
     if (body.isFirstChunk && !importJobId) {
-      const { data: jobRow, error: jobErr } = await supabase
+      const baseJobPayload: Database["public"]["Tables"]["import_jobs"]["Insert"] = {
+        user_id: user.id,
+        study_set_id: body.studySetId,
+        source_format: body.sourceFormat,
+        file_name: sanitizeFileName(body.fileName),
+        file_size_bytes: body.fileSizeBytes,
+        status: "importing",
+        total_detected: body.totalDetectedOverall ?? body.questions.length,
+        valid_count: validQuestions.length,
+        warning_count: validQuestions.filter((q) =>
+          q.issues.some((i) => i.severity === "warning"),
+        ).length,
+        error_count: invalidQuestions.length,
+        imported_count: 0,
+        answer_rule: (body.answerRule ?? { mode: "auto" }) as Json,
+        diagnostics: [] as Json,
+      };
+
+      const hasBatchContext =
+        Boolean(body.batchId) || Boolean(body.batchFilesMeta?.length);
+      const extendedJobPayload: Database["public"]["Tables"]["import_jobs"]["Insert"] =
+        hasBatchContext
+          ? {
+              ...baseJobPayload,
+              ...(body.batchId ? { batch_id: body.batchId } : {}),
+              batch_metadata: (body.batchFilesMeta?.length
+                ? { files: body.batchFilesMeta }
+                : {}) as Json,
+            }
+          : baseJobPayload;
+
+      let { data: jobRow, error: jobErr } = await supabase
         .from("import_jobs")
-        .insert({
-          user_id: user.id,
-          study_set_id: body.studySetId,
-          source_format: body.sourceFormat,
-          file_name: sanitizeFileName(body.fileName),
-          file_size_bytes: body.fileSizeBytes,
-          status: "importing",
-          total_detected: body.totalDetectedOverall ?? body.questions.length,
-          valid_count: validQuestions.length,
-          warning_count: validQuestions.filter((q) =>
-            q.issues.some((i) => i.severity === "warning"),
-          ).length,
-          error_count: invalidQuestions.length,
-          imported_count: 0,
-          answer_rule: (body.answerRule ?? { mode: "auto" }) as Json,
-          diagnostics: [] as Json,
-        })
+        .insert(extendedJobPayload)
         .select("id")
         .single();
 
-      if (jobErr) throw jobErr;
+      if (
+        hasBatchContext &&
+        jobErr &&
+        (jobErr as { code?: string }).code === "42703"
+      ) {
+        const retry = await supabase
+          .from("import_jobs")
+          .insert(baseJobPayload)
+          .select("id")
+          .single();
+        jobRow = retry.data;
+        jobErr = retry.error;
+      }
+
+      if (jobErr || !jobRow) {
+        throw jobErr ?? new Error("Failed to create import job record.");
+      }
       importJobId = jobRow.id;
     }
 
@@ -554,9 +643,7 @@ export async function POST(request: Request) {
 
     if (body.duplicatePolicy !== "keep_both" && remainingValidQuestions.length > 0) {
       const candidateNormalizedPrompts = new Set(
-        remainingValidQuestions
-          .map((q) => normalizeForComparison(q.prompt))
-          .filter(Boolean),
+        remainingValidQuestions.map((q) => normalizeForComparison(q.prompt)),
       );
       const { fingerprintToIds: existingMap } =
         await fetchExistingQuestionFingerprints(
@@ -572,7 +659,11 @@ export async function POST(request: Request) {
           for (const q of batch.questions) {
             const fp = computeQuestionDuplicateFingerprint({
               prompt: q.prompt,
+              promptImageUrl: q.promptImageUrl,
+              promptMedia: q.promptMedia,
               backText: q.backText,
+              backImageUrl: q.backImageUrl,
+              explanationMedia: q.explanationMedia,
               options: q.options,
               acceptedAnswers: q.acceptedAnswers,
             });
@@ -590,7 +681,11 @@ export async function POST(request: Request) {
         for (const q of remainingValidQuestions) {
           const fp = computeQuestionDuplicateFingerprint({
             prompt: q.prompt,
+            promptImageUrl: q.promptImageUrl,
+            promptMedia: q.promptMedia,
             backText: q.backText,
+            backImageUrl: q.backImageUrl,
+            explanationMedia: q.explanationMedia,
             options: q.options,
             acceptedAnswers: q.acceptedAnswers,
           });
@@ -630,10 +725,16 @@ export async function POST(request: Request) {
 
     const allAttachments: RawImportAttachment[] = [];
     for (const q of questionsToInsert) {
-      for (const att of q.promptMedia ?? []) allAttachments.push(att);
-      for (const att of q.explanationMedia ?? []) allAttachments.push(att);
+      for (const att of q.promptMedia ?? []) {
+        if (att.status !== "broken") allAttachments.push(att);
+      }
+      for (const att of q.explanationMedia ?? []) {
+        if (att.status !== "broken") allAttachments.push(att);
+      }
       for (const opt of q.options) {
-        for (const att of opt.media ?? []) allAttachments.push(att);
+        for (const att of opt.media ?? []) {
+          if (att.status !== "broken") allAttachments.push(att);
+        }
       }
     }
 
@@ -676,12 +777,17 @@ export async function POST(request: Request) {
         ext: string;
         fileName: string;
         alt?: string;
+        width?: number | null;
+        height?: number | null;
         storagePath: string;
         proxyUrl: string;
       }
 
       const decodedBySha256 = new Map<string, DecodedUniqueMedia>();
-      const uniqueTempEntries = new Map<string, { fileName: string; alt?: string }>();
+      const uniqueTempEntries = new Map<
+        string,
+        { fileName: string; alt?: string; width?: number | null; height?: number | null }
+      >();
 
       // Phase A: Decode inline base64 dataUrls synchronously & collect unique tempStoragePaths
       for (const att of allAttachments) {
@@ -691,6 +797,8 @@ export async function POST(request: Request) {
             uniqueTempEntries.set(cleanPath, {
               fileName: sanitizeFileName(att.fileName),
               alt: att.alt,
+              width: att.width ?? null,
+              height: att.height ?? null,
             });
           }
           continue;
@@ -699,9 +807,16 @@ export async function POST(request: Request) {
           if (sha256ByDataUrl.has(att.dataUrl)) continue;
           const decoded = decodeSafeRasterDataUrl(att.dataUrl);
           if (!decoded) continue;
-          const sha256 = crypto.createHash("sha256").update(decoded.bytes).digest("hex");
+          const sha256 =
+            att.contentHash && /^[a-f0-9]{64}$/i.test(att.contentHash)
+              ? att.contentHash.toLowerCase()
+              : crypto.createHash("sha256").update(decoded.bytes).digest("hex");
           sha256ByDataUrl.set(att.dataUrl, sha256);
           if (!decodedBySha256.has(sha256)) {
+            const dims =
+              att.width && att.height
+                ? { width: att.width, height: att.height }
+                : extractImageDimensionsFromBytes(decoded.bytes);
             const storagePath = `${mediaOwnerId}/${body.studySetId}/import-${sha256.slice(0, 24)}.${decoded.ext}`;
             decodedBySha256.set(sha256, {
               sha256,
@@ -710,6 +825,8 @@ export async function POST(request: Request) {
               ext: decoded.ext,
               fileName: sanitizeFileName(att.fileName),
               alt: att.alt,
+              width: dims?.width ?? null,
+              height: dims?.height ?? null,
               storagePath,
               proxyUrl: `/api/uploads/signed-url?path=${encodeURIComponent(storagePath)}&redirect=1`,
             });
@@ -734,6 +851,10 @@ export async function POST(request: Request) {
             const sha256 = crypto.createHash("sha256").update(consumed.bytes).digest("hex");
             sha256ByTempPath.set(tempPath, sha256);
             if (!decodedBySha256.has(sha256)) {
+              const dims =
+                meta.width && meta.height
+                  ? { width: meta.width, height: meta.height }
+                  : extractImageDimensionsFromBytes(consumed.bytes);
               const storagePath = `${mediaOwnerId}/${body.studySetId}/import-${sha256.slice(0, 24)}.${inspected.ext}`;
               decodedBySha256.set(sha256, {
                 sha256,
@@ -742,6 +863,8 @@ export async function POST(request: Request) {
                 ext: inspected.ext,
                 fileName: meta.fileName,
                 alt: meta.alt,
+                width: dims?.width ?? null,
+                height: dims?.height ?? null,
                 storagePath,
                 proxyUrl: `/api/uploads/signed-url?path=${encodeURIComponent(storagePath)}&redirect=1`,
               });
@@ -822,6 +945,12 @@ export async function POST(request: Request) {
               file_name: item.fileName,
               size_bytes: item.bytes.byteLength,
               sha256_hash: item.sha256,
+              ...(typeof item.width === "number" && item.width > 0
+                ? { width: item.width }
+                : {}),
+              ...(typeof item.height === "number" && item.height > 0
+                ? { height: item.height }
+                : {}),
               alt_text: item.alt ?? null,
               is_orphaned: false,
             }));
@@ -902,6 +1031,7 @@ export async function POST(request: Request) {
 
     // 8. Sub-batch <=500-row inserts into questions, followed by CONCURRENT child table inserts (PERF-05)
     let importedCount = 0;
+    const importedAtIso = new Date().toISOString();
 
     for (const { subKey, questions: qChunk } of uncommittedSubBatches) {
       if (qChunk.length === 0) continue;
@@ -954,40 +1084,17 @@ export async function POST(request: Request) {
           }
         });
 
-        questionRows.push({
-          id: questionId,
-          study_set_id: body.studySetId,
-          question_type: q.questionType,
-          position: nextPosition,
-          chapter: q.chapter ?? null,
-          prompt: q.prompt,
-          prompt_image_url: resolvedPromptImageUrl,
-          back_text: q.backText ?? null,
-          back_image_url: q.backImageUrl ?? null,
-          explanation: q.explanation ?? null,
-          hint: q.hint ?? null,
-          difficulty: q.difficulty,
-          source_metadata: {
-            import_job_id: importJobId,
-            import_idempotency_key: subKey,
-            source_format: body.sourceFormat,
-            detected_by: q.detectedBy,
-            ...(uploadedPromptMedia.length > 0
-              ? {
-                  uploaded_prompt_media_urls: uploadedPromptMedia.map((m) => m.proxyUrl),
-                }
-              : {}),
-          } as Json,
-        });
-        nextPosition += 1;
-
+        const uploadedOptionMediaAll: UploadedImportMedia[] = [];
         for (let optIdx = 0; optIdx < q.options.length; optIdx += 1) {
           const opt = q.options[optIdx];
           const optionId = crypto.randomUUID();
           const uploadedOptMedia: UploadedImportMedia[] = [];
           for (const att of opt.media ?? []) {
             const uploaded = resolveUploadedAttachment(att);
-            if (uploaded) uploadedOptMedia.push(uploaded);
+            if (uploaded) {
+              uploadedOptMedia.push(uploaded);
+              uploadedOptionMediaAll.push(uploaded);
+            }
           }
 
           uploadedOptMedia.forEach((m, sortOrder) => {
@@ -1016,6 +1123,74 @@ export async function POST(request: Request) {
             is_correct: opt.isCorrect,
           });
         }
+
+        const promptHashes = Array.from(
+          new Set([
+            ...uploadedPromptMedia.map((m) => m.sha256),
+            ...(q.promptMedia ?? [])
+              .map((m) => m.contentHash?.toLowerCase())
+              .filter((h): h is string => Boolean(h)),
+          ]),
+        );
+        const optionHashes = Array.from(
+          new Set([
+            ...uploadedOptionMediaAll.map((m) => m.sha256),
+            ...q.options.flatMap((o) =>
+              (o.media ?? [])
+                .map((m) => m.contentHash?.toLowerCase())
+                .filter((h): h is string => Boolean(h)),
+            ),
+          ]),
+        );
+        const explanationHashes = Array.from(
+          new Set([
+            ...uploadedExplanationMedia.map((m) => m.sha256),
+            ...(q.explanationMedia ?? [])
+              .map((m) => m.contentHash?.toLowerCase())
+              .filter((h): h is string => Boolean(h)),
+          ]),
+        );
+
+        questionRows.push({
+          id: questionId,
+          study_set_id: body.studySetId,
+          question_type: q.questionType,
+          position: nextPosition,
+          chapter: q.chapter ?? null,
+          prompt: q.prompt,
+          prompt_image_url: resolvedPromptImageUrl,
+          back_text: q.backText ?? null,
+          back_image_url: q.backImageUrl ?? null,
+          explanation: q.explanation ?? null,
+          hint: q.hint ?? null,
+          difficulty: q.difficulty,
+          source_metadata: {
+            import_job_id: importJobId,
+            import_batch_id: body.batchId ?? q.source?.batchId ?? null,
+            import_idempotency_key: subKey,
+            source_format: q.source?.sourceFormat ?? body.sourceFormat,
+            source_file_name: sanitizeFileName(q.source?.fileName ?? body.fileName),
+            source_file_index: q.source?.fileIndex ?? null,
+            source_question_index: q.source?.questionIndexInFile ?? q.index + 1,
+            source_row_number: q.source?.rowNumber ?? null,
+            source_sheet_name: q.source?.sheetName ?? null,
+            source_page_number: q.source?.pageNumber ?? null,
+            imported_at: q.source?.importedAt ?? importedAtIso,
+            detected_by: q.detectedBy,
+            ambiguous_media: Boolean(q.ambiguousMedia),
+            media_hashes: {
+              prompt: promptHashes,
+              options: optionHashes,
+              explanation: explanationHashes,
+            },
+            ...(uploadedPromptMedia.length > 0
+              ? {
+                  uploaded_prompt_media_urls: uploadedPromptMedia.map((m) => m.proxyUrl),
+                }
+              : {}),
+          } as Json,
+        });
+        nextPosition += 1;
 
         const acceptedSource =
           q.acceptedAnswers && q.acceptedAnswers.length > 0

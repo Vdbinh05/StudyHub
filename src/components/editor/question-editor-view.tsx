@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckSquare,
   Copy,
+  FileText,
   Flag,
   FolderInput,
   Image as ImageIcon,
@@ -25,7 +26,10 @@ import {
   Volume2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { getQuestionTypeLabel } from "@/components/import/import-copy";
+import {
+  formatSourceMetadataBadge,
+  getQuestionTypeLabel,
+} from "@/components/import/import-copy";
 import {
   apiFetch,
   getFriendlyErrorMessage,
@@ -34,7 +38,6 @@ import {
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion";
-import { useVfx } from "@/components/vfx/VFXProvider";
 import { computeQuestionDuplicateFingerprint } from "@/lib/import/validator";
 import {
   getOptionMedia,
@@ -86,6 +89,7 @@ import { useI18n } from "@/lib/i18n";
 import type {
   DifficultyLevel,
   Folder,
+  Locale,
   MemberRole,
   Question,
   QuestionType,
@@ -154,12 +158,184 @@ function countQuestionImages(q: Question): number {
   return promptCount + expCount + optCount;
 }
 
+interface QuestionEditorVirtualRowProps {
+  q: Question;
+  vRowIndex: number;
+  vRowStart: number;
+  globalNum: number;
+  checked: boolean;
+  canEdit: boolean;
+  locale: Locale;
+  difficultyLabel: string;
+  deleteLabel: string;
+  measureElement: (el: Element | null) => void;
+  onToggleSelect: (id: string, checked: boolean) => void;
+  onEdit: (q: Question) => void;
+  onDelete: (target: { id: string; num: number; prompt: string }) => void;
+}
+
+const QuestionEditorVirtualRow = React.memo(function QuestionEditorVirtualRow({
+  q,
+  vRowIndex,
+  vRowStart,
+  globalNum,
+  checked,
+  canEdit,
+  locale,
+  difficultyLabel,
+  deleteLabel,
+  measureElement,
+  onToggleSelect,
+  onEdit,
+  onDelete,
+}: QuestionEditorVirtualRowProps) {
+  const vi = locale === "vi";
+  const imageCount = countQuestionImages(q);
+  const hasImage = imageCount > 0 || hasAnyQuestionImages(q);
+  const hasAudio =
+    Boolean(q.audio_url) ||
+    Boolean(q.audio_media_id) ||
+    (q.type_payload?.type === "listening" && Boolean(q.type_payload.audio_url));
+  const sourceBadge = formatSourceMetadataBadge(q.source_metadata, locale);
+
+  const rowContent = (
+    <>
+      <p className="text-foreground line-clamp-1 text-sm font-medium">
+        {q.prompt || (vi ? "(Câu hỏi hình ảnh)" : "(Image question)")}
+      </p>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        <Badge variant="secondary">
+          {getQuestionTypeLabel(q.question_type, locale)}
+        </Badge>
+        <Badge variant="outline">{difficultyLabel}</Badge>
+        {q.chapter && <Badge variant="outline">{q.chapter}</Badge>}
+        {sourceBadge && (
+          <span
+            title={sourceBadge.fullTitle}
+            className="inline-flex max-w-[220px] items-center gap-1 text-[11px] text-muted-foreground"
+          >
+            <FileText className="size-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">{sourceBadge.shortLabel}</span>
+          </span>
+        )}
+        {hasImage && (
+          <Badge
+            variant="outline"
+            className="gap-1 border-primary/25 bg-primary/5 text-primary"
+          >
+            <ImageIcon className="size-3" aria-hidden="true" />
+            <span>
+              {imageCount > 1
+                ? vi
+                  ? `${imageCount} ảnh`
+                  : `${imageCount} images`
+                : vi
+                  ? "Ảnh"
+                  : "Image"}
+            </span>
+          </Badge>
+        )}
+        {hasAudio && (
+          <Badge
+            variant="outline"
+            className="gap-1 border-accent-foreground/20 bg-accent text-accent-foreground"
+          >
+            <Volume2 className="size-3" aria-hidden="true" />
+            <span>{vi ? "Âm thanh" : "Audio"}</span>
+          </Badge>
+        )}
+        <span className="text-muted-foreground text-xs">
+          {q.options && q.options.length > 0
+            ? `${q.options.length} ${vi ? "đáp án" : "options"}`
+            : q.back_text
+              ? vi
+                ? "Thẻ 2 mặt"
+                : "Flashcard"
+              : ""}
+        </span>
+      </div>
+    </>
+  );
+
+  return (
+    <div
+      data-index={vRowIndex}
+      ref={measureElement}
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        transform: `translateY(${vRowStart}px)`,
+      }}
+      className="pb-2"
+    >
+      <div className="border-border bg-background hover:border-primary/40 flex items-center gap-2 rounded-lg border px-2.5 py-2.5 transition-colors sm:gap-3 sm:px-3.5 sm:py-3">
+        {canEdit && (
+          <div className="flex min-h-11 min-w-11 shrink-0 items-center justify-center sm:min-h-8 sm:min-w-8">
+            <Checkbox
+              checked={checked}
+              aria-label={`${vi ? "Chọn câu" : "Select question"} #${globalNum}`}
+              onCheckedChange={(val) => onToggleSelect(q.id, Boolean(val))}
+            />
+          </div>
+        )}
+        <span className="text-muted-foreground w-9 shrink-0 font-mono text-xs tabular-nums sm:w-10">
+          #{globalNum}
+        </span>
+        {canEdit ? (
+          <button
+            type="button"
+            onClick={() => onEdit(q)}
+            className="min-w-0 flex-1 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {rowContent}
+          </button>
+        ) : (
+          <div className="min-w-0 flex-1 py-0.5 text-left">{rowContent}</div>
+        )}
+        {canEdit && (
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground sm:size-9 sm:min-h-9 sm:min-w-9"
+              aria-label={`${vi ? "Chỉnh sửa câu" : "Edit question"} #${globalNum}`}
+              title={vi ? "Chỉnh sửa" : "Edit"}
+              onClick={() => onEdit(q)}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="min-h-11 min-w-11 text-destructive hover:bg-destructive-subtle sm:size-9 sm:min-h-9 sm:min-w-9"
+              aria-label={`${deleteLabel} #${globalNum}`}
+              title={deleteLabel}
+              onClick={() =>
+                onDelete({
+                  id: q.id,
+                  num: globalNum,
+                  prompt: q.prompt,
+                })
+              }
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
 export function QuestionEditorView({ setId }: { setId: string }) {
   const { locale, t } = useI18n();
   const vi = locale === "vi";
   const router = useRouter();
   const queryClient = useQueryClient();
-  const vfx = useVfx();
   const configured = isSupabaseConfiguredClient();
 
   const [search, setSearch] = React.useState("");
@@ -474,7 +650,6 @@ export function QuestionEditorView({ setId }: { setId: string }) {
     },
     onSuccess: async () => {
       await invalidateStudySetCaches(queryClient, setId);
-      vfx.triggerActionSuccess();
       toast.success(t("settings.savedSuccess"));
     },
     onError: (err) => {
@@ -579,6 +754,40 @@ export function QuestionEditorView({ setId }: { setId: string }) {
     overscan: 8,
   });
 
+  const openCreateQuestionModal = React.useCallback(() => {
+    if (!canEdit) return;
+    setActiveQuestionId(null);
+    setEditorOpen(true);
+  }, [canEdit]);
+
+  const openEditQuestionModal = React.useCallback(
+    (qOrId: Question | string) => {
+      if (!canEdit) return;
+      setActiveQuestionId(typeof qOrId === "string" ? qOrId : qOrId.id);
+      setEditorOpen(true);
+    },
+    [canEdit],
+  );
+
+  const handleToggleQuestionSelect = React.useCallback(
+    (questionId: string, isChecked: boolean) => {
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        if (isChecked) next.add(questionId);
+        else next.delete(questionId);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const handleNavigateModalQuestion = React.useCallback(
+    (nextQuestionId: string) => {
+      setActiveQuestionId(nextQuestionId);
+    },
+    [],
+  );
+
   if (!configured) {
     return (
       <EmptyState
@@ -620,18 +829,6 @@ export function QuestionEditorView({ setId }: { setId: string }) {
     typeFilter !== "all" ||
     tagFilter !== "all" ||
     mediaFilter !== "all";
-
-  const openCreateQuestionModal = () => {
-    if (!canEdit) return;
-    setActiveQuestionId(null);
-    setEditorOpen(true);
-  };
-
-  const openEditQuestionModal = (qOrId: Question | string) => {
-    if (!canEdit) return;
-    setActiveQuestionId(typeof qOrId === "string" ? qOrId : qOrId.id);
-    setEditorOpen(true);
-  };
 
   const activeQuestionIndex = activeQuestionId
     ? pageQuestionIds.indexOf(activeQuestionId)
@@ -1118,154 +1315,28 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                     {rowVirtualizer.getVirtualItems().map((vRow) => {
                       const q = questions[vRow.index];
                       if (!q) return null;
-                      const checked = selectedIds.has(q.id);
                       const globalNum =
                         typeof q.position === "number" && Number.isFinite(q.position)
                           ? q.position + 1
                           : (page - 1) * 500 + vRow.index + 1;
-                      const imageCount = countQuestionImages(q);
-                      const hasImage = imageCount > 0 || hasAnyQuestionImages(q);
-                      const hasAudio =
-                        Boolean(q.audio_url) ||
-                        Boolean(q.audio_media_id) ||
-                        (q.type_payload?.type === "listening" &&
-                          Boolean(q.type_payload.audio_url));
-
-                      const rowContent = (
-                        <>
-                          <p className="text-foreground line-clamp-1 text-sm font-medium">
-                            {q.prompt || (vi ? "(Câu hỏi hình ảnh)" : "(Image question)")}
-                          </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <Badge variant="secondary">
-                              {getQuestionTypeLabel(q.question_type, locale)}
-                            </Badge>
-                            <Badge variant="outline">
-                              {t(`difficulty.${q.difficulty}`)}
-                            </Badge>
-                            {q.chapter && (
-                              <Badge variant="outline">{q.chapter}</Badge>
-                            )}
-                            {hasImage && (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 border-primary/25 bg-primary/5 text-primary"
-                              >
-                                <ImageIcon className="size-3" aria-hidden="true" />
-                                <span>
-                                  {imageCount > 1
-                                    ? vi
-                                      ? `${imageCount} ảnh`
-                                      : `${imageCount} images`
-                                    : vi
-                                      ? "Ảnh"
-                                      : "Image"}
-                                </span>
-                              </Badge>
-                            )}
-                            {hasAudio && (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 border-accent-foreground/20 bg-accent text-accent-foreground"
-                              >
-                                <Volume2 className="size-3" aria-hidden="true" />
-                                <span>{vi ? "Âm thanh" : "Audio"}</span>
-                              </Badge>
-                            )}
-                            <span className="text-muted-foreground text-xs">
-                              {q.options && q.options.length > 0
-                                ? `${q.options.length} ${vi ? "đáp án" : "options"}`
-                                : q.back_text
-                                  ? vi
-                                    ? "Thẻ 2 mặt"
-                                    : "Flashcard"
-                                  : ""}
-                            </span>
-                          </div>
-                        </>
-                      );
 
                       return (
-                        <div
+                        <QuestionEditorVirtualRow
                           key={q.id}
-                          data-index={vRow.index}
-                          ref={rowVirtualizer.measureElement}
-                          style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 0,
-                            width: "100%",
-                            transform: `translateY(${vRow.start}px)`,
-                          }}
-                          className="pb-2"
-                        >
-                          <div className="border-border bg-background hover:border-primary/40 flex items-center gap-2 rounded-lg border px-2.5 py-2.5 transition-colors sm:gap-3 sm:px-3.5 sm:py-3">
-                            {canEdit && (
-                              <div className="flex min-h-11 min-w-11 shrink-0 items-center justify-center sm:min-h-8 sm:min-w-8">
-                                <Checkbox
-                                  checked={checked}
-                                  aria-label={`${vi ? "Chọn câu" : "Select question"} #${globalNum}`}
-                                  onCheckedChange={(val) => {
-                                    setSelectedIds((prev) => {
-                                      const next = new Set(prev);
-                                      if (val) next.add(q.id);
-                                      else next.delete(q.id);
-                                      return next;
-                                    });
-                                  }}
-                                />
-                              </div>
-                            )}
-                            <span className="text-muted-foreground w-9 shrink-0 font-mono text-xs tabular-nums sm:w-10">
-                              #{globalNum}
-                            </span>
-                            {canEdit ? (
-                              <button
-                                type="button"
-                                onClick={() => openEditQuestionModal(q)}
-                                className="min-w-0 flex-1 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                              >
-                                {rowContent}
-                              </button>
-                            ) : (
-                              <div className="min-w-0 flex-1 py-0.5 text-left">
-                                {rowContent}
-                              </div>
-                            )}
-                            {canEdit && (
-                              <div className="flex shrink-0 items-center gap-1">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground sm:size-9 sm:min-h-9 sm:min-w-9"
-                                  aria-label={`${vi ? "Chỉnh sửa câu" : "Edit question"} #${globalNum}`}
-                                  title={vi ? "Chỉnh sửa" : "Edit"}
-                                  onClick={() => openEditQuestionModal(q)}
-                                >
-                                  <Pencil className="size-4" aria-hidden="true" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="min-h-11 min-w-11 text-destructive hover:bg-destructive-subtle sm:size-9 sm:min-h-9 sm:min-w-9"
-                                  aria-label={`${t("common.delete")} #${globalNum}`}
-                                  title={t("common.delete")}
-                                  onClick={() =>
-                                    setDeletingQuestion({
-                                      id: q.id,
-                                      num: globalNum,
-                                      prompt: q.prompt,
-                                    })
-                                  }
-                                >
-                                  <Trash2 className="size-4" aria-hidden="true" />
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                          q={q}
+                          vRowIndex={vRow.index}
+                          vRowStart={vRow.start}
+                          globalNum={globalNum}
+                          checked={selectedIds.has(q.id)}
+                          canEdit={canEdit}
+                          locale={locale}
+                          difficultyLabel={t(`difficulty.${q.difficulty}`)}
+                          deleteLabel={t("common.delete")}
+                          measureElement={rowVirtualizer.measureElement}
+                          onToggleSelect={handleToggleQuestionSelect}
+                          onEdit={openEditQuestionModal}
+                          onDelete={setDeletingQuestion}
+                        />
                       );
                     })}
                   </div>
@@ -1496,7 +1567,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
       </Tabs>
 
       {/* Shared Unified Multi-Image Question Editor Modal (V32-053) */}
-      {canEdit && (
+      {canEdit && editorOpen && (
         <UnifiedQuestionEditorModal
           open={editorOpen}
           onOpenChange={setEditorOpen}
@@ -1505,9 +1576,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
           initialQuestion={activeInitialQuestion}
           questionIds={pageQuestionIds}
           currentIndex={activeQuestionIndex >= 0 ? activeQuestionIndex : undefined}
-          onNavigateQuestion={(nextQuestionId) => {
-            setActiveQuestionId(nextQuestionId);
-          }}
+          onNavigateQuestion={handleNavigateModalQuestion}
           chapters={availableChapters}
           defaultQuestionType={
             setQuery.data.set_type === "flashcards" ? "flashcard" : "single_choice"

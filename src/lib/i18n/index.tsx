@@ -159,6 +159,11 @@ interface I18nProviderProps {
   defaultLocale?: Locale;
 }
 
+export function preloadEnDictionary(): void {
+  if (typeof window === "undefined" || cachedEnDictionary !== null) return;
+  void loadEnDictionary();
+}
+
 export function I18nProvider({
   children,
   defaultLocale = "vi",
@@ -180,7 +185,20 @@ export function I18nProvider({
     document.documentElement.lang = locale;
     if (locale === "en" && !cachedEnDictionary) {
       void loadEnDictionary();
+      return;
     }
+    if (typeof window === "undefined" || cachedEnDictionary) return;
+    // Preload EN chunk on idle so switching VI <-> EN stays synchronous on click
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(() => preloadEnDictionary(), { timeout: 2000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => preloadEnDictionary(), 1200);
+    return () => window.clearTimeout(timer);
   }, [locale]);
 
   const setLocale = React.useCallback((nextLocale: Locale) => {

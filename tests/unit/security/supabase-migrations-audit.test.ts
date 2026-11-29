@@ -76,6 +76,14 @@ const sql0019 = readFileSync(
   path.join(MIGRATIONS_DIR, "0019_v3_2_stability_security_and_perf.sql"),
   "utf8",
 );
+const sql0020 = readFileSync(
+  path.join(MIGRATIONS_DIR, "0020_v3_2_post_import_multimedia_editor.sql"),
+  "utf8",
+);
+const sql0021 = readFileSync(
+  path.join(MIGRATIONS_DIR, "0021_v3_3_batch_import_metadata_and_indexes.sql"),
+  "utf8",
+);
 const allSql = [sql0001, sql0002, sql0003, sql0004].join("\n");
 
 const ALL_20_TABLES = [
@@ -604,5 +612,39 @@ describe("Security: Supabase SQL Migrations Structural Audit", () => {
         new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${fn}\\([\\s\\S]*?\\) TO authenticated;`, "i"),
       );
     }
+  });
+
+  it("V3.2/V3.3 migrations 0020–0021 are 100% additive/idempotent, wrap (SELECT auth.uid()), harden snapshot media RLS, and index batch provenance", () => {
+    const exec0020 = sql0020
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
+    const exec0021 = sql0021
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
+    const combinedExec = [exec0020, exec0021].join("\n");
+
+    expect(combinedExec).not.toMatch(/\bDROP\s+POLICY\b/i);
+    expect(combinedExec).not.toMatch(/\bDROP\s+TRIGGER\b/i);
+    expect(combinedExec).not.toMatch(/\bDROP\s+TABLE\b/i);
+    expect(combinedExec).not.toMatch(/\bCREATE\s+TEMP\s+TABLE\b/i);
+    expect(combinedExec).not.toMatch(/\bauth\.role\s*\(\s*\)/i);
+
+    const wrapped = exec0020.match(/\(\s*SELECT\s+auth\.uid\s*\(\s*\)\s*\)/gi) ?? [];
+    const total = exec0020.match(/\bauth\.uid\s*\(\s*\)/gi) ?? [];
+    expect(total.length).toBeGreaterThanOrEqual(4);
+    expect(wrapped.length).toBe(total.length);
+
+    expect(exec0020).toMatch(
+      /REVOKE ALL \(review_media_snapshot\) ON public\.exam_attempt_questions FROM PUBLIC, anon, authenticated;/i,
+    );
+
+    // 0021: batch_id + batch_metadata columns + partial provenance indexes
+    expect(exec0021).toMatch(/ALTER TABLE public\.import_jobs/i);
+    expect(exec0021).toMatch(/ADD COLUMN IF NOT EXISTS batch_id uuid/i);
+    expect(exec0021).toMatch(/ADD COLUMN IF NOT EXISTS batch_metadata jsonb NOT NULL DEFAULT '\{\}'::jsonb/i);
+    expect(exec0021).toMatch(/CREATE INDEX IF NOT EXISTS idx_import_jobs_batch_id/i);
+    expect(exec0021).toMatch(/CREATE INDEX IF NOT EXISTS idx_questions_source_batch_id/i);
   });
 });

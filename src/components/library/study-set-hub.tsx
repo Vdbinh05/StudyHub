@@ -78,6 +78,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { clearLocalCheckpoint } from "@/lib/learning/checkpoints";
+import { useIntentPrefetch } from "@/lib/ui/use-intent-prefetch";
 import {
   getOptionMedia,
   getQuestionBackMedia,
@@ -296,6 +297,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
   const queryClient = useQueryClient();
   const configured = isSupabaseConfiguredClient();
   const pwa = useOptionalPwa();
+  const prefetchRoute = useIntentPrefetch();
 
   const urlChapter = searchParams.get("chapter");
   const focusedQuestionId = searchParams.get("q");
@@ -1298,13 +1300,23 @@ function StudySetHubInner({ setId }: { setId: string }) {
             {canEdit && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" asChild>
-                  <Link href={`/sets/${setId}/import`} prefetch={false}>
+                  <Link
+                    href={`/sets/${setId}/import`}
+                    prefetch={false}
+                    onMouseEnter={() => prefetchRoute(`/sets/${setId}/import`)}
+                    onFocus={() => prefetchRoute(`/sets/${setId}/import`)}
+                  >
                     <Upload className="size-4" aria-hidden="true" />
                     <span>{t("library.importSet")}</span>
                   </Link>
                 </Button>
                 <Button size="sm" variant="outline" asChild>
-                  <Link href={`/sets/${setId}/edit`} prefetch={false}>
+                  <Link
+                    href={`/sets/${setId}/edit`}
+                    prefetch={false}
+                    onMouseEnter={() => prefetchRoute(`/sets/${setId}/edit`)}
+                    onFocus={() => prefetchRoute(`/sets/${setId}/edit`)}
+                  >
                     <Edit3 className="size-4" aria-hidden="true" />
                     <span>{vi ? "Thêm thủ công" : "Add manually"}</span>
                   </Link>
@@ -1347,6 +1359,8 @@ function StudySetHubInner({ setId }: { setId: string }) {
                     key={mode.id}
                     href={mode.href}
                     prefetch={false}
+                    onMouseEnter={() => prefetchRoute(mode.href)}
+                    onFocus={() => prefetchRoute(mode.href)}
                     className="border-border bg-card hover:border-primary/50 hover:bg-accent/40 group flex min-h-[6.75rem] flex-col justify-between gap-2 rounded-xl border p-3.5 transition-colors sm:p-4"
                   >
                     <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
@@ -1370,7 +1384,12 @@ function StudySetHubInner({ setId }: { setId: string }) {
               <div className="flex flex-wrap items-center gap-2">
                 {diagramCount > 0 && (
                   <Button size="sm" variant="secondary" asChild>
-                    <Link href={`/sets/${setId}/diagrams`} prefetch={false}>
+                    <Link
+                      href={`/sets/${setId}/diagrams`}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchRoute(`/sets/${setId}/diagrams`)}
+                      onFocus={() => prefetchRoute(`/sets/${setId}/diagrams`)}
+                    >
                       <ImageIcon className="size-4" aria-hidden="true" />
                       <span>
                         {t("study.diagram")} ({diagramCount})
@@ -1380,7 +1399,12 @@ function StudySetHubInner({ setId }: { setId: string }) {
                 )}
                 {compatibility.hasAudioItems && (
                   <Button size="sm" variant="secondary" asChild>
-                    <Link href={`/sets/${setId}/spell`} prefetch={false}>
+                    <Link
+                      href={`/sets/${setId}/spell`}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchRoute(`/sets/${setId}/spell`)}
+                      onFocus={() => prefetchRoute(`/sets/${setId}/spell`)}
+                    >
                       <Volume2 className="size-4" aria-hidden="true" />
                       <span>{t("study.spell")}</span>
                     </Link>
@@ -1436,6 +1460,8 @@ function StudySetHubInner({ setId }: { setId: string }) {
                       key={mode.id}
                       href={mode.href}
                       prefetch={false}
+                      onMouseEnter={() => prefetchRoute(mode.href)}
+                      onFocus={() => prefetchRoute(mode.href)}
                       className="border-border bg-background hover:border-primary/50 hover:bg-accent/40 flex flex-col justify-between gap-1.5 rounded-lg border p-3 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">

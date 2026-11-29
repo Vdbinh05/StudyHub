@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type {
+  ImportFormat,
   ImportValidationIssue,
   ParsedOption,
   ParsedQuestion,
@@ -85,6 +86,8 @@ export const StudyHubJsonEnvelopeSchema = z.object({
 const FlatQuestionArraySchema = z.array(JsonQuestionSchema);
 
 export interface JsonParserConfig {
+  fileName?: string;
+  sourceFormat?: ImportFormat;
   defaultChapter?: string;
   defaultTags?: string[];
 }
@@ -260,6 +263,11 @@ export function parseStudyHubJson(
       acceptedAnswers,
       detectedBy: hasExplicitAnswer ? ["json_explicit"] : ["none"],
       issues: qIssues,
+      source: {
+        fileName: config.fileName ?? "questions.json",
+        sourceFormat: config.sourceFormat ?? "json",
+        questionIndexInFile: idx + 1,
+      },
     };
   });
 

@@ -1616,6 +1616,8 @@ export interface Database {
           imported_count: number;
           answer_rule: Json;
           diagnostics: Json;
+          batch_id?: string | null;
+          batch_metadata?: Json;
           created_at: string;
           completed_at: string | null;
         };
@@ -1634,6 +1636,8 @@ export interface Database {
           imported_count?: number;
           answer_rule?: Json;
           diagnostics?: Json;
+          batch_id?: string | null;
+          batch_metadata?: Json;
           created_at?: string;
           completed_at?: string | null;
         };
@@ -1647,6 +1651,8 @@ export interface Database {
           imported_count?: number;
           answer_rule?: Json;
           diagnostics?: Json;
+          batch_id?: string | null;
+          batch_metadata?: Json;
           completed_at?: string | null;
         };
         Relationships: [

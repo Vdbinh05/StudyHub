@@ -1,5 +1,34 @@
-import type { ImportFormat } from "@/types/import";
+import type { ImportFormat, ImportFormatGroup } from "@/types/import";
 import { getFileExtension, normalizeText } from "./text-utils";
+
+const EXTENSION_TO_FORMAT_GROUP: Record<string, ImportFormatGroup> = {
+  ".docx": "word",
+  ".xlsx": "excel",
+  ".pdf": "pdf",
+  ".csv": "csv",
+  ".tsv": "tsv",
+  ".txt": "txt",
+  ".json": "json",
+};
+
+/**
+ * Map a file name's extension to its batch-compatible ImportFormatGroup, or null if unsupported.
+ */
+export function getImportFormatGroup(fileName: string): ImportFormatGroup | null {
+  const ext = getFileExtension(fileName);
+  return EXTENSION_TO_FORMAT_GROUP[ext] ?? null;
+}
+
+/**
+ * Detect legacy binary Office file extensions (`.doc` / `.xls`) that must be saved as OOXML.
+ */
+export function isLegacyOfficeExtension(fileName: string): ".doc" | ".xls" | null {
+  const ext = getFileExtension(fileName);
+  if (ext === ".doc" || ext === ".xls") {
+    return ext;
+  }
+  return null;
+}
 
 const ASTERISK_OPTION_LINE_REGEX = /^\s*\*\s*(?:\(?[A-Ha-h]\)|[A-Ha-h]\s*[.)\]:\-])/m;
 const INLINE_ANSWER_LINE_REGEX =

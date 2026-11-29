@@ -2,7 +2,13 @@ import type { Locale, QuestionType } from "@/types/domain";
 import type {
   AnswerDetectionSource,
   AnswerRuleMode,
+  BatchFileStatus,
+  DuplicateMatchKind,
+  DuplicateScope,
   ImportFormat,
+  ImportFormatGroup,
+  QuestionSourceTracking,
+  SmartReviewFilterKey,
 } from "@/types/import";
 
 export function getQuestionTypeLabel(
@@ -49,7 +55,7 @@ export function getImportStepLabels(locale: Locale): Array<{
 }> {
   if (locale === "en") {
     return [
-      { step: 1, title: "Choose File or Paste", short: "Choose File" },
+      { step: 1, title: "Choose Files or Paste", short: "Choose Files" },
       { step: 2, title: "Preview & Confirm", short: "Preview" },
       { step: 3, title: "Done", short: "Done" },
     ];
@@ -207,4 +213,279 @@ export function getDetectionSourceBadge(
     none: "No Answer",
   };
   return locale === "en" ? en[source] : vi[source];
+}
+
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function getFormatGroupLabel(
+  group: ImportFormatGroup | null,
+  locale: Locale,
+): string {
+  if (!group) {
+    return locale === "en" ? "Unsupported" : "Chưa hỗ trợ";
+  }
+  const labels: Record<ImportFormatGroup, { vi: string; en: string }> = {
+    word: { vi: "Word (.docx)", en: "Word (.docx)" },
+    excel: { vi: "Excel (.xlsx)", en: "Excel (.xlsx)" },
+    pdf: { vi: "PDF (.pdf)", en: "PDF (.pdf)" },
+    csv: { vi: "CSV (.csv)", en: "CSV (.csv)" },
+    tsv: { vi: "Quizlet (.tsv)", en: "Quizlet (.tsv)" },
+    txt: { vi: "Văn bản (.txt)", en: "Text (.txt)" },
+    json: { vi: "JSON (.json)", en: "JSON (.json)" },
+  };
+  return locale === "en" ? labels[group].en : labels[group].vi;
+}
+
+export function getBatchFileStatusLabel(
+  status: BatchFileStatus,
+  locale: Locale,
+): string {
+  const map: Record<BatchFileStatus, { vi: string; en: string }> = {
+    queued: { vi: "Đang chờ", en: "Queued" },
+    validating: { vi: "Kiểm tra tệp", en: "Validating" },
+    uploading: { vi: "Đang tải lên", en: "Uploading" },
+    parsing: { vi: "Đang phân tích", en: "Parsing" },
+    done: { vi: "Hoàn tất", en: "Done" },
+    error: { vi: "Lỗi", en: "Error" },
+    duplicate_file: { vi: "Tệp trùng", en: "Duplicate file" },
+    cancelled: { vi: "Đã hủy", en: "Cancelled" },
+  };
+  return locale === "en" ? map[status].en : map[status].vi;
+}
+
+export function localizeBatchFileError(
+  errorCode: string | undefined,
+  fallbackMessage: string | undefined,
+  fileName: string,
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  switch (errorCode) {
+    case "LEGACY_DOC_UNSUPPORTED": {
+      const isXls = fileName.toLowerCase().endsWith(".xls");
+      if (vi) {
+        return isXls
+          ? `Không hỗ trợ tệp Excel cũ (.xls). Vui lòng mở "${fileName}" và lưu lại dưới dạng .xlsx (Excel Workbook) rồi tải lên lại.`
+          : `Không hỗ trợ tệp Word cũ (.doc). Vui lòng mở "${fileName}" và lưu lại dưới dạng .docx (Word Document) rồi tải lên lại.`;
+      }
+      return (
+        fallbackMessage ??
+        `Legacy binary Office file is unsupported. Please save "${fileName}" as ${isXls ? ".xlsx" : ".docx"} and re-upload.`
+      );
+    }
+    case "MACRO_FILE_REJECTED":
+      return vi
+        ? `Tệp chứa macro (${fileName}) bị từ chối vì lý do bảo mật. Vui lòng lưu lại không kèm macro dưới dạng .docx hoặc .xlsx.`
+        : fallbackMessage ??
+          `Macro-enabled file "${fileName}" was rejected for security. Save without macros as .docx or .xlsx.`;
+    case "UNSUPPORTED_EXTENSION":
+      return vi
+        ? `Định dạng tệp "${fileName}" chưa được hỗ trợ. Chỉ chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`
+        : fallbackMessage ??
+          `Unsupported format for "${fileName}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`;
+    case "EMPTY_FILE":
+      return vi
+        ? `Tệp "${fileName}" bị rỗng (0 bytes).`
+        : fallbackMessage ?? `File "${fileName}" is empty (0 bytes).`;
+    case "FILE_TOO_LARGE":
+      return vi
+        ? `Tệp "${fileName}" vượt quá giới hạn tối đa 15 MB.`
+        : fallbackMessage ?? `File "${fileName}" exceeds the 15 MB limit.`;
+    case "INCOMPATIBLE_FORMAT_GROUP":
+      return vi
+        ? `Tệp "${fileName}" khác nhóm định dạng với các tệp đang chọn trong đợt này. Hãy nhập riêng hoặc xóa các tệp trước đó.`
+        : fallbackMessage ??
+          `File "${fileName}" belongs to a different format group and cannot be mixed in this batch.`;
+    case "DUPLICATE_FILE":
+      return vi
+        ? `Tệp "${fileName}" trùng nội dung hoặc đã có trong hàng đợi hiện tại.`
+        : fallbackMessage ?? `File "${fileName}" is already queued in this batch.`;
+    case "BATCH_CANCELLED":
+      return vi ? "Đã hủy xử lý tệp này." : "Processing cancelled.";
+    default:
+      return (
+        fallbackMessage ??
+        (vi
+          ? `Không thể đọc tệp "${fileName}". Vui lòng kiểm tra lại định dạng.`
+          : `Failed to parse "${fileName}".`)
+      );
+  }
+}
+
+export function getSmartReviewFilterMeta(
+  key: SmartReviewFilterKey,
+  locale: Locale,
+): { label: string; shortLabel: string; description: string } {
+  const vi = locale !== "en";
+  switch (key) {
+    case "all":
+      return {
+        label: vi ? "Tất cả câu hỏi" : "All Questions",
+        shortLabel: vi ? "Tất cả" : "All",
+        description: vi ? "Toàn bộ câu hỏi đã trích xuất" : "All detected questions",
+      };
+    case "ready":
+      return {
+        label: vi ? "Hợp lệ, sẵn sàng" : "Ready to Import",
+        shortLabel: vi ? "Sẵn sàng" : "Ready",
+        description: vi ? "Đủ dữ liệu và không bị loại trừ" : "Valid and included",
+      };
+    case "has_images":
+      return {
+        label: vi ? "Có hình ảnh" : "Has Images",
+        shortLabel: vi ? "Có ảnh" : "Has Images",
+        description: vi ? "Câu hỏi có ít nhất 1 ảnh hợp lệ" : "At least 1 valid image",
+      };
+    case "has_option_images":
+      return {
+        label: vi ? "Có ảnh đáp án" : "Option Images",
+        shortLabel: vi ? "Ảnh đáp án" : "Option Images",
+        description: vi ? "Ít nhất một phương án có ảnh" : "Options contain images",
+      };
+    case "has_explanation_images":
+      return {
+        label: vi ? "Có ảnh lời giải" : "Explanation Images",
+        shortLabel: vi ? "Ảnh lời giải" : "Explanation Images",
+        description: vi ? "Phần giải thích có hình ảnh" : "Explanation contains images",
+      };
+    case "media_issues":
+      return {
+        label: vi ? "Ảnh lỗi / Nghi ngờ thiếu" : "Media Issues",
+        shortLabel: vi ? "Lỗi / thiếu ảnh" : "Media Issues",
+        description: vi
+          ? "Ảnh hỏng, vị trí nổi hoặc nhắc tới hình chưa đính kèm"
+          : "Broken, floating, or suspected missing images",
+      };
+    case "duplicates":
+      return {
+        label: vi ? "Trùng lặp" : "Duplicates",
+        shortLabel: vi ? "Trùng lặp" : "Duplicates",
+        description: vi
+          ? "Trùng trong tệp, giữa các tệp, gần giống hoặc trùng bộ cũ"
+          : "Exact, cross-file, near-duplicate, or existing bank matches",
+      };
+    case "missing_answer":
+      return {
+        label: vi ? "Thiếu đáp án đúng" : "Missing Answer",
+        shortLabel: vi ? "Thiếu đáp án" : "Missing Answer",
+        description: vi ? "Chưa xác định được đáp án đúng" : "No correct answer marked",
+      };
+    case "format_errors":
+      return {
+        label: vi ? "Lỗi định dạng" : "Format Errors",
+        shortLabel: vi ? "Lỗi định dạng" : "Format Errors",
+        description: vi ? "Thiếu đề bài, ít lựa chọn hoặc sai cấu trúc" : "Structural or format errors",
+      };
+  }
+}
+
+export function getDuplicateMatchLabel(
+  kind: DuplicateMatchKind,
+  scope: DuplicateScope | undefined,
+  similarity: number | undefined,
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  if (kind === "none") {
+    return vi ? "Bản gốc" : "Original";
+  }
+  if (kind === "same_text_different_image") {
+    return vi
+      ? "Giống văn bản — Khác hình ảnh"
+      : "Same text — Different image";
+  }
+  if (kind === "near_duplicate") {
+    const pct = Math.round((similarity ?? 0.82) * 100);
+    return vi ? `Gần giống ${pct}%` : `${pct}% Near duplicate`;
+  }
+  if (scope === "existing_bank") {
+    return vi ? "Trùng ngân hàng hiện có" : "Matches existing bank";
+  }
+  if (scope === "cross_file") {
+    return vi ? "Trùng 100% giữa các tệp" : "100% Cross-file duplicate";
+  }
+  return vi ? "Trùng 100% cùng tệp" : "100% Same-file duplicate";
+}
+
+export function formatSourceLocation(
+  source: QuestionSourceTracking | null | undefined,
+  locale: Locale,
+): string | null {
+  if (!source?.fileName?.trim()) return null;
+  const vi = locale !== "en";
+  const parts: string[] = [source.fileName.trim()];
+  if (source.sheetName?.trim()) {
+    parts.push(source.sheetName.trim());
+  }
+  if (typeof source.rowNumber === "number" && Number.isFinite(source.rowNumber)) {
+    parts.push(vi ? `D${source.rowNumber}` : `Row ${source.rowNumber}`);
+  } else if (
+    typeof source.pageNumber === "number" &&
+    Number.isFinite(source.pageNumber)
+  ) {
+    parts.push(vi ? `Tr.${source.pageNumber}` : `P.${source.pageNumber}`);
+  }
+  if (
+    typeof source.questionIndexInFile === "number" &&
+    Number.isFinite(source.questionIndexInFile)
+  ) {
+    parts.push(
+      vi ? `Câu #${source.questionIndexInFile}` : `Q#${source.questionIndexInFile}`,
+    );
+  }
+  return parts.join(" · ");
+}
+
+export function formatSourceMetadataBadge(
+  meta: Record<string, unknown> | null | undefined,
+  locale: Locale,
+): { shortLabel: string; fullTitle: string } | null {
+  if (!meta) return null;
+  const rawFile = meta.source_file_name;
+  if (typeof rawFile !== "string" || !rawFile.trim()) return null;
+  const vi = locale !== "en";
+  const fileName = rawFile.trim();
+  const sheetName =
+    typeof meta.source_sheet_name === "string" && meta.source_sheet_name.trim()
+      ? meta.source_sheet_name.trim()
+      : null;
+  const rowNumber =
+    typeof meta.source_row_number === "number" && Number.isFinite(meta.source_row_number)
+      ? meta.source_row_number
+      : null;
+  const pageNumber =
+    typeof meta.source_page_number === "number" &&
+    Number.isFinite(meta.source_page_number)
+      ? meta.source_page_number
+      : null;
+  const qIndex =
+    typeof meta.source_question_index === "number" &&
+    Number.isFinite(meta.source_question_index)
+      ? meta.source_question_index
+      : null;
+
+  const parts: string[] = [fileName];
+  if (sheetName) parts.push(sheetName);
+  if (rowNumber !== null) {
+    parts.push(vi ? `D${rowNumber}` : `R${rowNumber}`);
+  } else if (pageNumber !== null) {
+    parts.push(vi ? `Tr.${pageNumber}` : `P.${pageNumber}`);
+  } else if (qIndex !== null) {
+    parts.push(`#${qIndex}`);
+  }
+
+  const fullParts = [...parts];
+  if (qIndex !== null && (rowNumber !== null || pageNumber !== null)) {
+    fullParts.push(vi ? `Câu #${qIndex}` : `Q#${qIndex}`);
+  }
+
+  return {
+    shortLabel: parts.join(" · "),
+    fullTitle: fullParts.join(" · "),
+  };
 }

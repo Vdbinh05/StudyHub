@@ -16,6 +16,7 @@ export const MAX_PDF_PAGES = 500;
 export const MAX_PDF_TEXT_CHARS = 5_000_000;
 
 export interface PdfParserConfig {
+  fileName?: string;
   answerRule?: AnswerRule;
   defaultChapter?: string;
   defaultTags?: string[];
@@ -349,6 +350,7 @@ export async function parsePdfBuffer(
 
     const selectedPages = parsePdfPageRange(config.pageRange, totalPages);
     const rawPageLines: string[][] = [];
+    const processedPageNums: number[] = [];
     let totalExtractedChars = 0;
 
     for (const pageNum of selectedPages) {
@@ -392,6 +394,7 @@ export async function parsePdfBuffer(
       );
       totalExtractedChars += pageCharCount;
       rawPageLines.push(lines);
+      processedPageNums.push(pageNum);
 
       if (totalExtractedChars > MAX_PDF_TEXT_CHARS) {
         issues.push({
@@ -406,10 +409,21 @@ export async function parsePdfBuffer(
     }
 
     const cleanedPages = stripRepeatingHeadersAndFooters(rawPageLines);
-    const fullText = cleanedPages
-      .map((lines) => lines.join("\n"))
-      .filter((block) => block.trim().length > 0)
-      .join("\n");
+    const fullTextLines: string[] = [];
+    const linePageNumbers: number[] = [];
+    for (let pIdx = 0; pIdx < cleanedPages.length; pIdx += 1) {
+      const pageNum = processedPageNums[pIdx] ?? 1;
+      const lines = cleanedPages[pIdx];
+      if (lines.every((l) => l.trim().length === 0)) continue;
+      for (const line of lines) {
+        const subLines = line.split("\n");
+        for (const sub of subLines) {
+          fullTextLines.push(sub);
+          linePageNumbers.push(pageNum);
+        }
+      }
+    }
+    const fullText = fullTextLines.join("\n");
 
     const nonWsTotal = fullText.replace(/\s+/g, "").length;
     const avgCharsPerPage =
@@ -443,19 +457,40 @@ export async function parsePdfBuffer(
       ruleUsed.mode === "asterisk_prefix" ||
       (ruleUsed.mode === "auto" && hasAsteriskPattern)
         ? parseEduQuizText(fullText, {
+            fileName: config.fileName ?? "document.pdf",
+            sourceFormat: "pdf_text",
             answerRule: ruleUsed,
             defaultChapter: config.defaultChapter,
             defaultTags: config.defaultTags,
             allowInlineAnswerLine: true,
           })
         : parseWordAnswerKeyText(fullText, {
+            fileName: config.fileName ?? "document.pdf",
+            sourceFormat: "pdf_text",
             answerRule: ruleUsed,
             defaultChapter: config.defaultChapter,
             defaultTags: config.defaultTags,
           });
 
+    const stampedQuestions: ParsedQuestion[] = parsed.questions.map((q, idx) => {
+      const startLine = parsed.questionStartLines?.[idx];
+      const pageNumber =
+        startLine !== undefined
+          ? (linePageNumbers[startLine] ?? processedPageNums[0] ?? null)
+          : (processedPageNums[0] ?? null);
+      return {
+        ...q,
+        source: {
+          fileName: config.fileName ?? "document.pdf",
+          sourceFormat: "pdf_text",
+          questionIndexInFile: idx + 1,
+          pageNumber,
+        },
+      };
+    });
+
     return {
-      questions: parsed.questions,
+      questions: stampedQuestions,
       issues: [...issues, ...parsed.issues],
       ruleUsed,
       isScannedPdf: false,

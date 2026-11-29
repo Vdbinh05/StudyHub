@@ -34,6 +34,7 @@ import {
 import { EmptyState } from "@/components/layout/empty-state";
 import { ResumeSessionBanner } from "@/components/learning/ResumeSessionBanner";
 import { useOptionalPwa } from "@/components/pwa/PwaProvider";
+import { useIntentPrefetch } from "@/lib/ui/use-intent-prefetch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -251,6 +252,7 @@ export function DashboardView() {
   const queryClient = useQueryClient();
   const configured = isSupabaseConfiguredClient();
   const pwa = useOptionalPwa();
+  const prefetchRoute = useIntentPrefetch();
 
   const { data, isLoading, error, refetch } = useQuery<DashboardSummary>({
     queryKey: ["dashboard"],
@@ -560,6 +562,8 @@ export function DashboardView() {
                       <Link
                         href={`/sets/${summary.continueSet.id}`}
                         prefetch={false}
+                        onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}`)}
+                        onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}`)}
                         className="hover:text-primary transition-colors"
                       >
                         {summary.continueSet.title}
@@ -581,6 +585,8 @@ export function DashboardView() {
                     <Link
                       href={`/sets/${summary.continueSet.id}/practice`}
                       prefetch={false}
+                      onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}/practice`)}
+                      onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}/practice`)}
                     >
                       <Play className="size-3.5" aria-hidden="true" />
                       <span>{t("study.practice")}</span>
@@ -590,6 +596,8 @@ export function DashboardView() {
                     <Link
                       href={`/sets/${summary.continueSet.id}/flashcards`}
                       prefetch={false}
+                      onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}/flashcards`)}
+                      onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}/flashcards`)}
                     >
                       <Layers className="size-3.5" aria-hidden="true" />
                       <span>{t("study.flashcards")}</span>

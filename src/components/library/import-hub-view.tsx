@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  formatFileSize,
+  getFormatGroupLabel,
+} from "@/components/import/import-copy";
+import {
   apiFetch,
   getFriendlyErrorMessage,
   isSupabaseConfiguredClient,
@@ -43,20 +47,17 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
-import { setPendingImportFile } from "@/lib/import/pending-file-handoff";
+import {
+  getImportFormatGroup,
+  isLegacyOfficeExtension,
+} from "@/lib/import/detector";
+import { setPendingImportFiles } from "@/lib/import/pending-file-handoff";
 import { invalidateStudySetCaches } from "@/lib/query-keys";
 import type { StudySet, StudySetType } from "@/types/domain";
+import type { ImportFormatGroup } from "@/types/import";
 
 const MAX_IMPORT_FILE_BYTES = 15 * 1024 * 1024;
-const ALLOWED_IMPORT_EXTS = [
-  ".docx",
-  ".xlsx",
-  ".pdf",
-  ".csv",
-  ".tsv",
-  ".txt",
-  ".json",
-];
+const MACRO_EXTENSIONS = [".docm", ".xlsm", ".pptm"];
 
 function titleFromFilename(fileName: string): string {
   return fileName
@@ -64,6 +65,10 @@ function titleFromFilename(fileName: string): string {
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function fileIdentityKey(file: File): string {
+  return `${file.name.trim().toLowerCase()}::${file.size}::${file.lastModified}`;
 }
 
 export function ImportHubView() {
@@ -78,7 +83,7 @@ export function ImportHubView() {
   const [quickTitle, setQuickTitle] = React.useState("");
   const [quickSubject, setQuickSubject] = React.useState("");
   const [quickType, setQuickType] = React.useState<StudySetType>("multiple_choice");
-  const [pickedFile, setPickedFile] = React.useState<File | null>(null);
+  const [pickedFiles, setPickedFiles] = React.useState<File[]>([]);
   const quickFileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
@@ -111,15 +116,15 @@ export function ImportHubView() {
       return res.data;
     },
     onSuccess: async (created) => {
-      if (pickedFile) {
-        setPendingImportFile(created.id, pickedFile);
+      if (pickedFiles.length > 0) {
+        setPendingImportFiles(created.id, pickedFiles);
       }
       await invalidateStudySetCaches(queryClient, created.id);
       toast.success(
-        pickedFile
+        pickedFiles.length > 0
           ? vi
-            ? "Đã tạo học phần — đang phân tích tệp đã chọn."
-            : "Study set created — analyzing your selected file."
+            ? `Đã tạo học phần — đang phân tích ${pickedFiles.length} tệp đã chọn.`
+            : `Study set created — analyzing ${pickedFiles.length} selected file(s).`
           : vi
             ? "Đã tạo học phần — đang mở trình nhập câu hỏi."
             : "Study set created — opening import wizard.",
@@ -131,36 +136,96 @@ export function ImportHubView() {
     },
   });
 
-  const handleFileSuggestTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const lower = file.name.toLowerCase();
-    if (lower.endsWith(".docm") || lower.endsWith(".xlsm")) {
-      toast.error(
-        vi
-          ? "Không hỗ trợ tệp chứa macro (.docm, .xlsm). Vui lòng lưu thành .docx hoặc .xlsx."
-          : "Macro files (.docm, .xlsm) are rejected. Save as .docx or .xlsx.",
-      );
-      e.target.value = "";
-      return;
+  const handleFilesSuggestTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const incoming = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (incoming.length === 0) return;
+
+    let activeGroup: ImportFormatGroup | null =
+      pickedFiles.length > 0 ? getImportFormatGroup(pickedFiles[0].name) : null;
+    const existingKeys = new Set(pickedFiles.map(fileIdentityKey));
+    const accepted: File[] = [];
+
+    for (const file of incoming) {
+      const lower = file.name.toLowerCase();
+      const legacyExt = isLegacyOfficeExtension(file.name);
+      if (legacyExt) {
+        const targetExt = legacyExt === ".doc" ? ".docx" : ".xlsx";
+        toast.error(
+          vi
+            ? `Không hỗ trợ tệp cũ (${legacyExt}): "${file.name}". Vui lòng lưu lại thành ${targetExt} rồi tải lên.`
+            : `Legacy binary Office file (${legacyExt}) is unsupported: "${file.name}". Save as ${targetExt} first.`,
+        );
+        continue;
+      }
+
+      if (MACRO_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+        toast.error(
+          vi
+            ? `Không hỗ trợ tệp chứa macro "${file.name}" vì lý do bảo mật. Vui lòng lưu thành .docx hoặc .xlsx.`
+            : `Macro-enabled file "${file.name}" is rejected for security. Save as .docx or .xlsx.`,
+        );
+        continue;
+      }
+
+      const group = getImportFormatGroup(file.name);
+      if (!group) {
+        toast.error(
+          vi
+            ? `Định dạng tệp "${file.name}" không hỗ trợ. Chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`
+            : `Unsupported format for "${file.name}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`,
+        );
+        continue;
+      }
+
+      if (file.size === 0) {
+        toast.error(
+          vi ? `Tệp "${file.name}" bị rỗng (0 B).` : `File "${file.name}" is empty (0 B).`,
+        );
+        continue;
+      }
+
+      if (file.size > MAX_IMPORT_FILE_BYTES) {
+        toast.error(
+          vi
+            ? `Tệp "${file.name}" vượt quá giới hạn tối đa 15 MB.`
+            : `File "${file.name}" exceeds the 15 MB limit.`,
+        );
+        continue;
+      }
+
+      if (activeGroup && group !== activeGroup) {
+        toast.error(
+          vi
+            ? `Không thể trộn "${file.name}" (${getFormatGroupLabel(group, locale)}) với nhóm ${getFormatGroupLabel(activeGroup, locale)}.`
+            : `Cannot mix "${file.name}" (${getFormatGroupLabel(group, locale)}) with ${getFormatGroupLabel(activeGroup, locale)}.`,
+        );
+        continue;
+      }
+
+      const key = fileIdentityKey(file);
+      if (existingKeys.has(key)) {
+        continue;
+      }
+
+      activeGroup = group;
+      existingKeys.add(key);
+      accepted.push(file);
     }
-    if (!ALLOWED_IMPORT_EXTS.some((ext) => lower.endsWith(ext))) {
-      toast.error(
-        vi
-          ? "Định dạng không hỗ trợ. Chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json."
-          : "Unsupported format. Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.",
-      );
-      e.target.value = "";
-      return;
-    }
-    if (file.size > MAX_IMPORT_FILE_BYTES) {
-      toast.error(vi ? "Tệp vượt quá giới hạn tối đa 15 MB." : "File exceeds 15 MB limit.");
-      e.target.value = "";
-      return;
-    }
-    setPickedFile(file);
+
+    if (accepted.length === 0) return;
+
+    const merged = [...pickedFiles, ...accepted];
+    setPickedFiles(merged);
     if (!quickTitle.trim()) {
-      setQuickTitle(titleFromFilename(file.name));
+      setQuickTitle(titleFromFilename(merged[0].name));
+    }
+  };
+
+  const removePickedFile = (indexToRemove: number) => {
+    setPickedFiles((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+    if (quickFileInputRef.current) {
+      quickFileInputRef.current.value = "";
     }
   };
 
@@ -172,8 +237,8 @@ export function ImportHubView() {
         title={t("import.title")}
         description={
           vi
-            ? "Chọn học phần có sẵn hoặc tạo nhanh học phần mới rồi nhập trực tiếp từ Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT hoặc JSON."
-            : "Pick an existing study set or create a new one in seconds, then import from Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT, or JSON."
+            ? "Chọn học phần có sẵn hoặc tạo nhanh học phần mới rồi nhập một hoặc nhiều tệp Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT hoặc JSON."
+            : "Pick an existing study set or create a new one in seconds, then import one or multiple Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT, or JSON files."
         }
       />
 
@@ -191,8 +256,8 @@ export function ImportHubView() {
             </CardTitle>
             <CardDescription>
               {vi
-                ? "Chọn tệp để tự điền tên và phân tích tự động (không cần chọn lại tệp), hoặc nhập tên học phần rồi dán nội dung."
-                : "Pick a file to auto-fill the title and start parsing automatically (no double upload), or enter a title to paste content."}
+                ? "Chọn một hoặc nhiều tệp để tự điền tên và phân tích hàng loạt tự động (không cần chọn lại tệp), hoặc nhập tên học phần rồi dán nội dung."
+                : "Pick one or multiple files to auto-fill the title and start batch parsing automatically (no double upload), or enter a title to paste content."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -211,39 +276,54 @@ export function ImportHubView() {
               }}
               className="space-y-4"
             >
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="import-quick-file">
                   {vi
-                    ? "Chọn tệp câu hỏi (tùy chọn — tự điền tên & phân tích ngay)"
-                    : "Choose question file (optional — auto-fills title & parses right away)"}
+                    ? "Chọn tệp câu hỏi (tùy chọn — hỗ trợ chọn nhiều tệp)"
+                    : "Choose question files (optional — multi-file supported)"}
                 </Label>
                 <Input
                   ref={quickFileInputRef}
                   id="import-quick-file"
                   type="file"
-                  accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json"
-                  onChange={handleFileSuggestTitle}
+                  multiple
+                  accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
+                  onChange={handleFilesSuggestTitle}
                   disabled={!configured}
                 />
-                {pickedFile && (
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs">
-                    <span className="min-w-0 truncate font-medium text-foreground">
-                      {pickedFile.name}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="size-7 shrink-0"
-                      aria-label={vi ? "Bỏ chọn tệp" : "Clear selected file"}
-                      onClick={() => {
-                        setPickedFile(null);
-                        if (quickFileInputRef.current) quickFileInputRef.current.value = "";
-                      }}
-                    >
-                      <X className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  </div>
+                {pickedFiles.length > 0 && (
+                  <ul className="space-y-1.5" aria-label={vi ? "Các tệp đã chọn" : "Selected files"}>
+                    {pickedFiles.map((file, idx) => {
+                      const group = getImportFormatGroup(file.name);
+                      return (
+                        <li
+                          key={fileIdentityKey(file)}
+                          className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-foreground" title={file.name}>
+                              {file.name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground tabular-nums">
+                              {formatFileSize(file.size)} · {getFormatGroupLabel(group, locale)}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="min-h-[44px] min-w-[44px] shrink-0 sm:size-8 sm:min-h-8 sm:min-w-8"
+                            aria-label={
+                              vi ? `Bỏ chọn tệp ${file.name}` : `Remove file ${file.name}`
+                            }
+                            onClick={() => removePickedFile(idx)}
+                          >
+                            <X className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </div>
 
@@ -305,7 +385,7 @@ export function ImportHubView() {
 
               <Button
                 type="submit"
-                className="w-full"
+                className="min-h-[44px] w-full"
                 disabled={!configured || createAndOpenImport.isPending}
               >
                 {createAndOpenImport.isPending ? (
@@ -397,8 +477,8 @@ export function ImportHubView() {
                     <Link
                       href={`/sets/${set.id}/import`}
                       onClick={() => {
-                        if (pickedFile) {
-                          setPendingImportFile(set.id, pickedFile);
+                        if (pickedFiles.length > 0) {
+                          setPendingImportFiles(set.id, pickedFiles);
                         }
                       }}
                       className="border-border bg-background hover:border-primary/40 hover:bg-secondary/50 flex min-h-14 items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors"

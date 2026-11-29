@@ -1,6 +1,7 @@
 import type {
   AnswerDetectionSource,
   AnswerRule,
+  ImportFormat,
   ImportValidationIssue,
   ParsedOption,
   ParsedQuestion,
@@ -110,6 +111,8 @@ export function matchInlineAnswerLine(line: string): string[] | null {
 }
 
 export interface TextParserConfig {
+  fileName?: string;
+  sourceFormat?: ImportFormat;
   answerRule?: AnswerRule;
   defaultChapter?: string;
   defaultTags?: string[];
@@ -120,9 +123,12 @@ export interface TextParserConfig {
 export interface TextParseOutput {
   questions: ParsedQuestion[];
   issues: ImportValidationIssue[];
+  /** 0-based starting line index in normalized text for each parsed question */
+  questionStartLines?: number[];
 }
 
 interface DraftQuestion {
+  startLineIndex: number;
   chapter: string | null;
   chapterIndex: number;
   localQuestionNumber: number | null;
@@ -273,6 +279,11 @@ function finalizeDraftQuestion(
     detectedBy: questionDetectedBy.length > 0 ? questionDetectedBy : ["none"],
     rawSource: draft.rawLines.join("\n"),
     issues,
+    source: {
+      fileName: config.fileName ?? "pasted-input.txt",
+      sourceFormat: config.sourceFormat ?? "eduquiz_txt",
+      questionIndexInFile: globalIndex + 1,
+    },
   };
 }
 
@@ -289,6 +300,7 @@ export function parseEduQuizText(
   const lines = normalized.split("\n");
 
   const questions: ParsedQuestion[] = [];
+  const questionStartLines: number[] = [];
   const globalIssues: ImportValidationIssue[] = [];
 
   let currentChapter: string | null = config.defaultChapter ?? null;
@@ -303,6 +315,7 @@ export function parseEduQuizText(
     const hasOptions = current.options.length > 0;
     if (hasPrompt || hasOptions) {
       questions.push(finalizeDraftQuestion(current, questions.length, config));
+      questionStartLines.push(current.startLineIndex);
     }
     current = null;
     state = "idle";
@@ -389,6 +402,7 @@ export function parseEduQuizText(
       if (shouldStartNew) {
         flushCurrent();
         current = {
+          startLineIndex: i,
           chapter: currentChapter,
           chapterIndex,
           localQuestionNumber: qHeader.localQuestionNumber,
@@ -409,6 +423,7 @@ export function parseEduQuizText(
     if (!current) {
       // Start an unnumbered question block
       current = {
+        startLineIndex: i,
         chapter: currentChapter,
         chapterIndex,
         localQuestionNumber: null,
@@ -436,6 +451,7 @@ export function parseEduQuizText(
         // After explanation + blank line, non-option text begins a new unnumbered question
         flushCurrent();
         current = {
+          startLineIndex: i,
           chapter: currentChapter,
           chapterIndex,
           localQuestionNumber: null,
@@ -459,6 +475,7 @@ export function parseEduQuizText(
       if (sawBlankLine) {
         flushCurrent();
         current = {
+          startLineIndex: i,
           chapter: currentChapter,
           chapterIndex,
           localQuestionNumber: null,
@@ -483,6 +500,7 @@ export function parseEduQuizText(
         // Blank line followed by plain text after a complete option block -> new unnumbered question
         flushCurrent();
         current = {
+          startLineIndex: i,
           chapter: currentChapter,
           chapterIndex,
           localQuestionNumber: null,
@@ -505,5 +523,5 @@ export function parseEduQuizText(
 
   flushCurrent();
 
-  return { questions, issues: globalIssues };
+  return { questions, issues: globalIssues, questionStartLines };
 }

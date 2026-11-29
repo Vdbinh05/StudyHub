@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import type { QuestionType } from "@/types/domain";
 import type {
   ColumnMapping,
+  ImportFormat,
   ImportValidationIssue,
   ParsedQuestion,
 } from "@/types/import";
@@ -13,6 +14,8 @@ import {
 import { generateStableId, normalizeText } from "./text-utils";
 
 export interface CsvParserConfig {
+  fileName?: string;
+  sourceFormat?: ImportFormat;
   delimiter?: string;
   hasHeaderRow?: boolean;
   columnMapping?: ColumnMapping;
@@ -97,7 +100,12 @@ export function parseCsvText(
   const suggestedMapping = suggestColumnMapping(headers);
   const mappingToUse = config.columnMapping ?? suggestedMapping;
 
+  const rowNumbers = dataRows.map((_, idx) => (hasHeaderRow ? idx + 2 : idx + 1));
+
   const mapped = mapTabularRowsToQuestions({
+    fileName: config.fileName ?? "data.csv",
+    sourceFormat: config.sourceFormat ?? "csv",
+    rowNumbers,
     headers,
     rows: dataRows,
     mapping: mappingToUse,
