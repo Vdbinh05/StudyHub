@@ -47,6 +47,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
+import styles from "@/components/analytics/dashboard-atlas.module.css";
 import { clearLocalCheckpoint } from "@/lib/learning/checkpoints";
 import type {
   ExamAttempt,
@@ -296,7 +297,7 @@ export function DashboardView() {
     return (
       <div className="space-y-6">
         <div className="space-y-1">
-          <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+          <h1 className="notebook-title text-3xl sm:text-4xl">
             {vi ? "Trang chủ" : "Home"}
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -334,23 +335,19 @@ export function DashboardView() {
 
   if (isLoading) {
     return (
-      <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-56" />
-            <Skeleton className="h-4 w-44" />
-          </div>
-          <div className="flex gap-2">
-            <Skeleton className="h-9 w-24" />
-            <Skeleton className="h-9 w-24" />
-            <Skeleton className="h-9 w-28" />
-          </div>
+      <div className="space-y-7 sm:space-y-9" aria-busy="true">
+        <div className="border-border flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+          <Skeleton className="h-10 w-60 max-w-full" />
+          <Skeleton className="h-11 w-44" />
         </div>
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-xl" />
-          ))}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,0.42fr)]">
+          <Skeleton className="h-44 rounded-lg sm:h-48" />
+          <Skeleton className="h-32 rounded-lg lg:h-auto" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
         </div>
       </div>
     );
@@ -396,6 +393,14 @@ export function DashboardView() {
 
   const latestCheckpoint = summary.activeCheckpoints[0] ?? null;
   const extraCheckpoints = summary.activeCheckpoints.slice(1, 4);
+  const featuredSet = summary.continueSet ?? summary.recentSets.find((set) => set.question_count > 0);
+  const continueWithFlashcards = featuredSet?.set_type === "flashcards";
+  const continueHref = featuredSet
+    ? `/sets/${featuredSet.id}/${continueWithFlashcards ? "flashcards" : "practice"}`
+    : "/library";
+  const alternateHref = featuredSet
+    ? `/sets/${featuredSet.id}/${continueWithFlashcards ? "practice" : "flashcards"}`
+    : "/library";
 
   const renderCheckpointBanner = (cp: LearningSessionCheckpoint) => {
     const matchedSet =
@@ -406,6 +411,7 @@ export function DashboardView() {
     return (
       <ResumeSessionBanner
         key={cp.id}
+        className="border-0 bg-transparent py-0 shadow-none [&>[data-slot=card-content]]:p-0"
         modeLabel={label}
         currentIndex={cp.current_index}
         totalItems={cp.total_items}
@@ -428,73 +434,27 @@ export function DashboardView() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* BLOCK 1: Compact Greeting + 3 Quick Actions + Inline Daily Goal */}
-      <section className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
-                {summary.displayName
-                  ? vi
-                    ? `Xin chào, ${summary.displayName}`
-                    : `Welcome back, ${summary.displayName}`
-                  : vi
-                    ? "Trang chủ"
-                    : "Home"}
-              </h1>
-              {summary.streakDays > 0 && (
-                <Badge variant="gold" className="font-mono tabular-nums">
-                  <Flame className="size-3.5" aria-hidden="true" />
-                  <span>
-                    {summary.streakDays} {vi ? "ngày" : "d"}
-                  </span>
-                </Badge>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <span className="text-muted-foreground">
-                {vi ? "Hôm nay:" : "Today:"}{" "}
-                <strong className="text-foreground font-mono tabular-nums">
-                  {summary.todayAnswered}/{summary.dailyGoal}
-                </strong>{" "}
-                {vi ? "câu" : "items"}
-              </span>
-              <div className="w-28 sm:w-36">
-                <Progress value={dailyProgressPct} aria-label={t("stats.dailyGoal")} />
-              </div>
-              <span className="text-muted-foreground font-mono tabular-nums">
-                {dailyProgressPct}%
-              </span>
-            </div>
-          </div>
-
+    <div className="space-y-7 sm:space-y-8">
+      <header className={styles.heading}>
+        <h1 className={styles.title}>
+          {summary.displayName
+            ? vi ? `Xin chào, ${summary.displayName}` : `Welcome back, ${summary.displayName}`
+            : vi ? "Góc học tập" : "Study desk"}
+        </h1>
+        {summary.totalSets > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild size="sm" className="min-h-11 sm:min-h-8">
-              <Link href="/library" prefetch={false}>
-                <FolderOpen className="size-4" aria-hidden="true" />
-                <span>{vi ? "Thư viện" : "Library"}</span>
-              </Link>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/sets/new" prefetch={false}><Plus aria-hidden="true" />{t("library.newSet")}</Link>
             </Button>
-            <Button asChild size="sm" variant="outline" className="min-h-11 sm:min-h-8">
-              <Link href="/exams/new" prefetch={false}>
-                <FileCheck2 className="size-4" aria-hidden="true" />
-                <span>{vi ? "Thi thử" : "Mock Exam"}</span>
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline" className="min-h-11 sm:min-h-8">
-              <Link href="/import" prefetch={false}>
-                <Upload className="size-4" aria-hidden="true" />
-                <span>{vi ? "Nhập tài liệu" : "Import"}</span>
-              </Link>
+            <Button asChild size="sm" variant="ghost">
+              <Link href="/import" prefetch={false}><Upload aria-hidden="true" />{vi ? "Nhập tài liệu" : "Import"}</Link>
             </Button>
           </div>
-        </div>
-      </section>
+        )}
+      </header>
 
-      {/* Brand-New Empty State OR Student Study Flow */}
       {summary.totalSets === 0 ? (
-        <EmptyState
+        <EmptyState className={styles.firstSet}
           icon={BookOpen}
           title={vi ? "Bắt đầu học phần đầu tiên của bạn" : "Create your first study set"}
           description={
@@ -521,118 +481,130 @@ export function DashboardView() {
         />
       ) : (
         <>
-          {/* BLOCK 2: Single Unified Continue Learning Card (only when a real checkpoint or studied set exists) */}
-          {latestCheckpoint ? (
-            <section aria-labelledby="continue-heading" className="space-y-2.5">
-              <h2
-                id="continue-heading"
-                className="text-foreground text-sm font-semibold"
-              >
-                {t("resume.continueLearning")}
-              </h2>
-              {renderCheckpointBanner(latestCheckpoint)}
-              {extraCheckpoints.length > 0 && (
-                <details className="group">
-                  <summary className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium select-none">
-                    <ChevronDown
-                      className="size-3.5 transition-transform group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {vi
-                        ? `Xem thêm ${extraCheckpoints.length} phiên học đang dở`
-                        : `Show ${extraCheckpoints.length} more active sessions`}
+          <div className={styles.spread}>
+            {latestCheckpoint ? (
+              <section aria-labelledby="continue-heading" className={styles.resume}>
+                <h2
+                  id="continue-heading"
+                  className="notebook-title text-2xl"
+                >
+                  {t("resume.continueLearning")}
+                </h2>
+                {renderCheckpointBanner(latestCheckpoint)}
+                {extraCheckpoints.length > 0 && (
+                  <details className="group">
+                    <summary className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium select-none">
+                      <ChevronDown
+                        className="size-3.5 transition-transform group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {vi
+                          ? `Xem thêm ${extraCheckpoints.length} phiên học đang dở`
+                          : `Show ${extraCheckpoints.length} more active sessions`}
+                      </span>
+                    </summary>
+                    <div className="mt-2.5 space-y-2.5">
+                      {extraCheckpoints.map((cp) => renderCheckpointBanner(cp))}
+                    </div>
+                  </details>
+                )}
+              </section>
+            ) : featuredSet ? (
+              <Card className={styles.frontispiece}>
+                <CardHeader className="min-w-0 gap-4 p-0">
+                  <CardDescription className="text-[var(--cover-muted)] flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <BookOpen className="size-4" aria-hidden="true" />
+                      {featuredSet.last_studied_at
+                        ? vi ? "Tiếp tục học" : "Continue learning"
+                        : vi ? "Bắt đầu học" : "Start studying"}
                     </span>
-                  </summary>
-                  <div className="mt-2.5 space-y-2.5">
-                    {extraCheckpoints.map((cp) => renderCheckpointBanner(cp))}
-                  </div>
-                </details>
-              )}
-            </section>
-          ) : summary.continueSet ? (
-            <Card className="border-primary/25 shadow-xs">
-              <CardHeader className="pb-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <CardDescription>
-                      {vi ? "Tiếp tục học" : "Continue learning"}
-                    </CardDescription>
-                    <CardTitle className="mt-0.5 truncate text-base sm:text-lg">
+                    <span className="border-l border-white/40 pl-3 tabular-nums">
+                      {featuredSet.question_count} {vi ? "câu" : "items"}
+                    </span>
+                  </CardDescription>
+                  <CardTitle className={styles.featuredTitle}>
+                    <Link
+                      href={`/sets/${featuredSet.id}`}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchRoute(`/sets/${featuredSet.id}`)}
+                      onFocus={() => prefetchRoute(`/sets/${featuredSet.id}`)}
+                      className="hover:underline"
+                    >
+                      {featuredSet.title}
+                    </Link>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-start gap-3 p-0">
+                  <p className="text-[var(--cover-muted)] text-xs">
+                    {featuredSet.last_studied_at ? formatRelativeTime(featuredSet.last_studied_at, locale) : featuredSet.subject}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild size="sm" className="bg-white text-[var(--cover-background)] hover:bg-white/90">
                       <Link
-                        href={`/sets/${summary.continueSet.id}`}
+                        href={continueHref}
                         prefetch={false}
-                        onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}`)}
-                        onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}`)}
-                        className="hover:text-primary transition-colors"
+                        onMouseEnter={() => prefetchRoute(continueHref)}
+                        onFocus={() => prefetchRoute(continueHref)}
                       >
-                        {summary.continueSet.title}
+                        <Play className="size-3.5" aria-hidden="true" />
+                        <span>{t(continueWithFlashcards ? "study.flashcards" : "study.practice")}</span>
                       </Link>
-                    </CardTitle>
+                    </Button>
+                    <Button asChild size="sm" variant="ghost" className="text-[var(--cover-foreground)] hover:bg-white/10 hover:text-[var(--cover-foreground)]">
+                      <Link
+                        href={alternateHref}
+                        prefetch={false}
+                        onMouseEnter={() => prefetchRoute(alternateHref)}
+                        onFocus={() => prefetchRoute(alternateHref)}
+                      >
+                        <Layers className="size-3.5" aria-hidden="true" />
+                        <span>{t(continueWithFlashcards ? "study.practice" : "study.flashcards")}</span>
+                      </Link>
+                    </Button>
                   </div>
-                  <Badge variant="secondary" className="font-mono tabular-nums">
-                    {summary.continueSet.question_count} {vi ? "câu" : "items"}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-muted-foreground text-xs">
-                  {vi ? "Học gần nhất: " : "Last studied: "}
-                  {formatRelativeTime(summary.continueSet.last_studied_at, locale)}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button asChild size="sm">
-                    <Link
-                      href={`/sets/${summary.continueSet.id}/practice`}
-                      prefetch={false}
-                      onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}/practice`)}
-                      onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}/practice`)}
-                    >
-                      <Play className="size-3.5" aria-hidden="true" />
-                      <span>{t("study.practice")}</span>
-                    </Link>
-                  </Button>
-                  <Button asChild size="sm" variant="outline">
-                    <Link
-                      href={`/sets/${summary.continueSet.id}/flashcards`}
-                      prefetch={false}
-                      onMouseEnter={() => prefetchRoute(`/sets/${summary.continueSet!.id}/flashcards`)}
-                      onFocus={() => prefetchRoute(`/sets/${summary.continueSet!.id}/flashcards`)}
-                    >
-                      <Layers className="size-3.5" aria-hidden="true" />
-                      <span>{t("study.flashcards")}</span>
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
+                </CardContent>
+              </Card>
+            ) : (
+              <div className={styles.setup}>
+                <h2 className="notebook-title text-2xl">{vi ? "Chuẩn bị học liệu" : "Prepare your materials"}</h2>
+                <Button variant="outline" asChild><Link href="/library"><FolderOpen aria-hidden="true" />{t("library.title")}</Link></Button>
+              </div>
+            )}
 
-          {/* BLOCK 3: Your Study Sets (Prominent near the top on mobile & desktop) */}
+            <section aria-labelledby="daily-goal-heading" className={styles.goal}>
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="daily-goal-heading" className="flex items-center gap-2 text-sm font-semibold"><Target className="text-primary size-4" aria-hidden="true" />{t("stats.dailyGoal")}</h2>
+                {summary.streakDays > 0 && <span className="text-muted-foreground inline-flex items-center gap-1 text-xs"><Flame className="size-4" aria-hidden="true" />{summary.streakDays} {vi ? "ngày" : "days"}</span>}
+              </div>
+              <div className={styles.measure}>
+                <p className="flex flex-wrap items-baseline gap-2 tabular-nums"><strong className={styles.numeral}>{summary.todayAnswered}</strong><span className="text-muted-foreground text-sm">/ {summary.dailyGoal} {vi ? "câu hôm nay" : "items today"}</span></p>
+                <Progress value={dailyProgressPct} aria-label={t("stats.dailyGoal")} />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link href="/review" prefetch={false} className="text-primary inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline">
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  {summary.dueForReview > 0
+                    ? vi ? `Ôn ngay (${summary.dueForReview})` : `Review now (${summary.dueForReview})`
+                    : vi ? "Mở kho lỗi sai" : "Open review queue"}
+                </Link>
+                <Link href="/practice" prefetch={false} className="text-muted-foreground inline-flex min-h-11 items-center text-sm hover:underline">
+                  {vi ? "Luyện tập" : "Practice"}
+                </Link>
+              </div>
+            </section>
+          </div>
+
           <section aria-labelledby="recent-sets-heading" className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="recent-sets-heading"
-                className="text-foreground text-base font-semibold sm:text-lg"
+                className="notebook-title text-xl sm:text-2xl"
               >
                 {vi ? "Học phần của bạn" : "Your Study Sets"}
               </h2>
               <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild
-                  className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-0"
-                >
-                  <Link
-                    href="/sets/new"
-                    prefetch={false}
-                    aria-label={t("library.newSet")}
-                  >
-                    <Plus className="size-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">{t("library.newSet")}</span>
-                  </Link>
-                </Button>
                 <Button variant="ghost" size="sm" asChild className="min-h-11 sm:min-h-8">
                   <Link href="/library" prefetch={false}>
                     <span>{vi ? "Xem tất cả" : "View all"}</span>
@@ -642,7 +614,7 @@ export function DashboardView() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={styles.catalogue}>
               {summary.recentSets.slice(0, 6).map((set) => {
                 const quickStudyHref =
                   set.set_type === "flashcards"
@@ -651,22 +623,11 @@ export function DashboardView() {
                 return (
                   <div
                     key={set.id}
-                    className="border-border bg-card hover:border-primary/40 flex flex-col justify-between gap-3 rounded-xl border p-4 shadow-xs transition-colors"
+                    className={styles.entry}
                   >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant="secondary">
-                          {set.set_type === "flashcards"
-                            ? t("library.typeFlashcards")
-                            : set.set_type === "mixed"
-                              ? t("library.typeMixed")
-                              : t("library.typeMultipleChoice")}
-                        </Badge>
-                        <span className="text-muted-foreground font-mono text-xs tabular-nums">
-                          {set.question_count} {vi ? "câu" : "items"}
-                        </span>
-                      </div>
-                      <h3 className="text-foreground line-clamp-2 text-sm font-semibold">
+                    <div className={styles.entryDetails}>
+                      <div className={styles.book} aria-hidden="true">{set.set_type === "flashcards" ? <Layers /> : <BookOpen />}</div>
+                      <h3 className="text-foreground line-clamp-2 text-base font-semibold leading-relaxed">
                         <Link
                           href={`/sets/${set.id}`}
                           prefetch={false}
@@ -675,15 +636,24 @@ export function DashboardView() {
                           {set.title}
                         </Link>
                       </h3>
-                      {set.subject && (
-                        <p className="text-muted-foreground truncate text-xs">
-                          {set.subject}
-                        </p>
-                      )}
+                      <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        <span>
+                          {set.set_type === "flashcards"
+                            ? t("library.typeFlashcards")
+                            : set.set_type === "mixed"
+                              ? t("library.typeMixed")
+                              : t("library.typeMultipleChoice")}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          {set.question_count} {vi ? "câu" : "items"}
+                        </span>
+                        {set.subject && <span className="max-w-48 truncate">· {set.subject}</span>}
+                      </div>
                     </div>
 
-                    <div className="border-border flex items-center justify-between gap-2 border-t pt-2.5">
-                      <span className="text-muted-foreground truncate text-xs">
+                    <div className={styles.entryActions}>
+                      <span className="text-muted-foreground text-xs">
                         {set.last_studied_at
                           ? formatRelativeTime(set.last_studied_at, locale)
                           : vi
@@ -720,64 +690,8 @@ export function DashboardView() {
             </div>
           </section>
 
-          {/* BLOCK 4: Compact Review Queue + Recent Exams */}
-          <section className="cv-auto grid gap-4 lg:grid-cols-12">
-            <Card className="lg:col-span-5">
-              <CardContent className="flex h-full flex-col justify-between gap-3 py-1">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs font-medium">
-                      {vi ? "Cần ôn tập hôm nay" : "Needs Review"}
-                    </p>
-                    <p className="text-foreground font-mono text-2xl font-bold tabular-nums">
-                      {summary.dueForReview.toLocaleString()}{" "}
-                      <span className="text-muted-foreground font-sans text-xs font-normal">
-                        {vi ? "câu hỏi" : "questions"}
-                      </span>
-                    </p>
-                    <p className="text-muted-foreground text-xs leading-relaxed">
-                      {summary.dueForReview > 0
-                        ? vi
-                          ? "Ôn lại câu sai và thẻ đến hạn lặp lại để củng cố trí nhớ dài hạn."
-                          : "Review mistakes and due spaced-repetition cards to lock in memory."
-                        : vi
-                          ? "Tuyệt vời! Bạn đã hoàn thành hết câu đến hạn hôm nay."
-                          : "All caught up! No due review items remaining today."}
-                    </p>
-                  </div>
-                  <div className="bg-warning-subtle text-warning-subtle-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-                    <RotateCcw className="size-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Button
-                    asChild
-                    size="sm"
-                    variant={summary.dueForReview > 0 ? "default" : "outline"}
-                  >
-                    <Link href="/review" prefetch={false}>
-                      <RotateCcw className="size-3.5" aria-hidden="true" />
-                      <span>
-                        {summary.dueForReview > 0
-                          ? vi
-                            ? `Ôn ngay (${summary.dueForReview})`
-                            : `Review now (${summary.dueForReview})`
-                          : vi
-                            ? "Mở kho lỗi sai"
-                            : "Open review queue"}
-                      </span>
-                    </Link>
-                  </Button>
-                  <Button asChild size="sm" variant="ghost">
-                    <Link href="/practice" prefetch={false}>
-                      <span>{vi ? "Luyện tập" : "Practice"}</span>
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="lg:col-span-7">
+          <div className="cv-auto grid items-start gap-5 xl:grid-cols-2">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-sm font-semibold sm:text-base">
@@ -869,10 +783,7 @@ export function DashboardView() {
                 )}
               </CardContent>
             </Card>
-          </section>
-
-          {/* BLOCK 5: Compact 3-Stat Strip + Zero-Dependency 14-Day CSS Activity Bar */}
-          <Card className="cv-auto">
+            <Card>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-sm font-semibold sm:text-base">
@@ -887,39 +798,39 @@ export function DashboardView() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-secondary/50 rounded-lg p-3">
+              <div className="divide-border grid grid-cols-3 divide-x">
+                <div className="pr-3">
                   <p className="text-muted-foreground text-xs">
                     {vi ? "Ngân hàng" : "Question bank"}
                   </p>
                   <p className="text-foreground mt-0.5 font-mono text-lg font-bold tabular-nums sm:text-xl">
                     {summary.totalQuestions.toLocaleString()}
                   </p>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     {summary.totalSets} {vi ? "học phần" : "sets"}
                   </p>
                 </div>
 
-                <div className="bg-secondary/50 rounded-lg p-3">
+                <div className="px-3">
                   <p className="text-muted-foreground text-xs">
                     {vi ? "Thành thạo" : "Mastered"}
                   </p>
                   <p className="text-foreground mt-0.5 font-mono text-lg font-bold tabular-nums sm:text-xl">
                     {summary.masteredQuestions.toLocaleString()}
                   </p>
-                  <p className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                  <p className="text-muted-foreground text-xs tabular-nums">
                     {masteredPct}% {vi ? "tổng câu" : "of total"}
                   </p>
                 </div>
 
-                <div className="bg-secondary/50 rounded-lg p-3">
+                <div className="pl-3">
                   <p className="text-muted-foreground text-xs">
                     {vi ? "Độ chính xác" : "Accuracy"}
                   </p>
                   <p className="text-foreground mt-0.5 font-mono text-lg font-bold tabular-nums sm:text-xl">
                     {summary.studyAccuracy}%
                   </p>
-                  <p className="text-muted-foreground flex items-center gap-1 text-[11px]">
+                  <p className="text-muted-foreground flex items-center gap-1 text-xs">
                     <Target className="size-3" aria-hidden="true" />
                     <span>{vi ? "Trung bình" : "Overall"}</span>
                   </p>
@@ -928,7 +839,8 @@ export function DashboardView() {
 
               <MiniActivityStrip data={summary.activitySeries} vi={vi} />
             </CardContent>
-          </Card>
+            </Card>
+          </div>
         </>
       )}
     </div>

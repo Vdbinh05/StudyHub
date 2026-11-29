@@ -1,0 +1,10 @@
+{
+  "viewport": "390x844",
+  "cpuSlowdown": 4,
+  "networkLatencyMs": 150,
+  "downloadBytesPerSecond": 200000,
+  "uploadBytesPerSecond": 93750,
+  "filterVisibleSelectionMs": 149.5,
+  "measurement": "Local production, warm page. Playwright selection-to-visible-state sample including automation overhead, not field INP.",
+  "result": "passed"
+}

@@ -1,0 +1,1510 @@
+{
+  "inspected_at": "2026-11-29",
+  "method": "Read-only git ls-remote, GitHub recursive trees and pinned raw text; relevant entrypoints reviewed; no remote code executed.",
+  "requested_distinct_repositories": 44,
+  "accessible_repositories": 43,
+  "discovery_site": {
+    "url": "https://skills.sh/",
+    "http_status": 200,
+    "purpose": "Catalog discovery only; no installation"
+  },
+  "repositories": [
+    {
+      "requested_repository": "pbakaus/impeccable",
+      "git_head_commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 27,
+      "license_evidence": "Apache-2.0",
+      "decision": "Adopt concepts",
+      "review_note": "Task-oriented restraint, stable states, and rendered inspection. Skip auto-downloaded launcher/detector binary, hooks, and broader blur/mask motion recipes. README: npx impeccable install.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".agents/skills/impeccable/SKILL.md",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/.agents/skills/impeccable/SKILL.md",
+          "sha256": "b69d3f062ce53334a5527415e68a970e3c01ef84ad7513ca1c062e21bad2bbc7"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/operate.md",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/.agents/skills/impeccable/reference/operate.md",
+          "sha256": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/craft-floor.md",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/.agents/skills/impeccable/reference/craft-floor.md",
+          "sha256": "62127d8e29b9967b0f8c67f5e68a35574fd2f42a773e341243db8531c09981e7"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "8660d4dd9c2c4335fd52759411a68a07db13265df20c654083d868d86543e38e",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "9524fedb95a0583491b8a414920de2980d1fbdd9255733467c080d0c9a985f00",
+          "url": "https://github.com/pbakaus/impeccable/blob/89dd7ea1627fa5a68fc528212293fa9e46ee8972/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 8
+    },
+    {
+      "requested_repository": "heydamir/unslop",
+      "git_head_commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "CC-BY-4.0",
+      "decision": "Adopt concepts",
+      "review_note": "Preserve identity, quiet chrome, consistent spacing and state colors. Credit Damir Sokolovsky. Skip snapshot/video scripts and visual-generation workflow. README: plugin or skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/unslop/SKILL.md",
+          "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/SKILL.md",
+          "sha256": "54e74d73afedb70dd556495f03a13ab7a5724b948cad20c3c7452684f3cb65e9"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "9fabffee59c2240e81dd5ec69e663a813d1e7a0836a9a380640fbbe79c7b7cb7",
+          "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "Leonxlnx/taste-skill",
+      "git_head_commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Skip workflow",
+      "review_note": "Marketing-first full-screen sections and mandatory entrances conflict with learning productivity. Node 22+, Chrome/Edge/Chromium; optional ffmpeg. README: skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/taste-skill/SKILL.md",
+          "url": "https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md",
+          "sha256": "0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
+          "url": "https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "efa058312130b7a2d8de83a69ed52819aeb4901f9d95d61d116de8640147dafc",
+          "url": "https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "claudiusararu/unslop-ui-skill",
+      "git_head_commit": "f954aaf0d21c47d66bfc318b1aab904cf650c109",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Useful tell inventory; reject blanket bans on Inter/Blue that conflict with StudyHub brand. Markdown/manual-copy install; no runtime needed.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".claude/skills/no-ai-slop/SKILL.md",
+          "url": "https://github.com/claudiusararu/unslop-ui-skill/blob/f954aaf0d21c47d66bfc318b1aab904cf650c109/.claude/skills/no-ai-slop/SKILL.md",
+          "sha256": "e9e2c489ec4a968fffcb15fb69453b70a84ecfa1ecf93dcc4afadc1d3db6c3e7"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "023147c5fc20e8ff0cfd36b01eb06f14dce7fc6ce6a1166e88848ea24572e305",
+          "url": "https://github.com/claudiusararu/unslop-ui-skill/blob/f954aaf0d21c47d66bfc318b1aab904cf650c109/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "0ea80a399d3a3b9827cdfdbad60963d7ac3a264d11051a21924038cf2ac3b354",
+          "url": "https://github.com/claudiusararu/unslop-ui-skill/blob/f954aaf0d21c47d66bfc318b1aab904cf650c109/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "kmaida/deslop-skills",
+      "git_head_commit": "d57f4a63a4ed618583c74b4f82423c4ceb6374bb",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 2,
+      "license_evidence": "No license located",
+      "decision": "Skip redistribution",
+      "review_note": "Context-sensitive ornament review is useful but redundant; no root license found in tree. Do not copy. README offers skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "deslop-ui/SKILL.md",
+          "url": "https://github.com/kmaida/deslop-skills/blob/d57f4a63a4ed618583c74b4f82423c4ceb6374bb/deslop-ui/SKILL.md",
+          "sha256": "44455ad3fb57818e39c61db60edbafe9b2b65d79fa0415a78fd3128644d34e15"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "README.md",
+          "sha256": "f0e17eccfec8baa751d413329b79c5e7749104c351b381f3c129383485e4cb2b",
+          "url": "https://github.com/kmaida/deslop-skills/blob/d57f4a63a4ed618583c74b4f82423c4ceb6374bb/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "taylorwinfield/ux-ui-skills",
+      "git_head_commit": "cac4dff479b8143924e8d55cc0ade94d7f1f028e",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 11,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Inventory loading, empty, partial, error, and offline states. Markdown/templates; optional Python authoring linter. Keep StudyHub domain limits unchanged.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/designing-states-not-screens/SKILL.md",
+          "url": "https://github.com/taylorwinfield/ux-ui-skills/blob/cac4dff479b8143924e8d55cc0ade94d7f1f028e/skills/designing-states-not-screens/SKILL.md",
+          "sha256": "c35a1dfe9401debdc2fa01e3b8b1da31f1e24ced7b6a27b48d38aab75f9d516b"
+        },
+        {
+          "path": "skills/anti-slop-audit/SKILL.md",
+          "url": "https://github.com/taylorwinfield/ux-ui-skills/blob/cac4dff479b8143924e8d55cc0ade94d7f1f028e/skills/anti-slop-audit/SKILL.md",
+          "sha256": "7afa322743a7bc4274d0dc78c2ac84703e3ce51478c013eeac5ae6f0197a486b"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "8bbdf3d5b57a7496cf21a7eac699515d08c3aeb49b2e202932dc2fc1aefe0269",
+          "url": "https://github.com/taylorwinfield/ux-ui-skills/blob/cac4dff479b8143924e8d55cc0ade94d7f1f028e/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "16fcfcbcf55c81f7d335729a602326c490e45652faeb91ba0f2510b1b8b6d094",
+          "url": "https://github.com/taylorwinfield/ux-ui-skills/blob/cac4dff479b8143924e8d55cc0ade94d7f1f028e/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 9
+    },
+    {
+      "requested_repository": "SalvatoreCampagnese/unslop-skill",
+      "git_head_commit": "d16fe29e08bd285d611f7a40138e36bdbe809b68",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Located, explainable findings and brand exceptions. Scanners duplicate existing checks; optional Node 18+, browser for render scan. No scripts run.",
+      "reviewed_entrypoints": [
+        {
+          "path": "SKILL.md",
+          "url": "https://github.com/SalvatoreCampagnese/unslop-skill/blob/d16fe29e08bd285d611f7a40138e36bdbe809b68/SKILL.md",
+          "sha256": "4271da00fe4c0230ed51ce2b8f7b9f917939d9a81134c1a7645bf94ca212c01e"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "6f0f650f1f640f570b46df7f0ead8f4adfa774f5d2038224a7977cd5a6ccf2e3",
+          "url": "https://github.com/SalvatoreCampagnese/unslop-skill/blob/d16fe29e08bd285d611f7a40138e36bdbe809b68/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "00d3c7ffad77886f61cde5a2e154559ae491e038a2fb4df87c957b90bb96bf5c",
+          "url": "https://github.com/SalvatoreCampagnese/unslop-skill/blob/d16fe29e08bd285d611f7a40138e36bdbe809b68/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "422509a8ee809c051ae8a22b5ce832eb7dfb50d05c800a88d70e468816597ef5",
+          "url": "https://github.com/SalvatoreCampagnese/unslop-skill/blob/d16fe29e08bd285d611f7a40138e36bdbe809b68/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 4
+    },
+    {
+      "requested_repository": "nyrthoughts/anti-slop-design",
+      "git_head_commit": "ef059f3fed87115efb3fb35c1f86906599eb4848",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT; CC-BY credit in skill",
+      "decision": "Reference only",
+      "review_note": "Preserving existing tokens is applicable. Fixed DESIGN.md prerequisite duplicates existing docs; skip installer/lint. Skill credits Damir Sokolovsky CC-BY-4.0.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/anti-slop-ui/SKILL.md",
+          "url": "https://github.com/nyrthoughts/anti-slop-design/blob/ef059f3fed87115efb3fb35c1f86906599eb4848/skills/anti-slop-ui/SKILL.md",
+          "sha256": "a62e493ac62fa14de7e7b9231ba2085d7c73234f62699c27ee72603b07ca6d95"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "41eaa97a6968e72e3f79d8ab01a9130ee2fbc900c30b7de92a431a5025d22d5e",
+          "url": "https://github.com/nyrthoughts/anti-slop-design/blob/ef059f3fed87115efb3fb35c1f86906599eb4848/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "b92220293e593c4543068f7bb202096401e1ef90559f37c4b430d88fce45f066",
+          "url": "https://github.com/nyrthoughts/anti-slop-design/blob/ef059f3fed87115efb3fb35c1f86906599eb4848/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "samber/cc-skills",
+      "git_head_commit": "50a33836b20f690c668af557bd9ef9d07a8c7ef2",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 21,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Token hierarchy and semantic state review are covered by selected sources. Do not activate writing/monetization skills or install the whole collection. README: skills CLI/plugin.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/frontend-design-deslop/SKILL.md",
+          "url": "https://github.com/samber/cc-skills/blob/50a33836b20f690c668af557bd9ef9d07a8c7ef2/skills/frontend-design-deslop/SKILL.md",
+          "sha256": "653c74f73b2961133871cb0c1e7a18923032bb4090a1d942f16725c4997bd345"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "a6735e3815503be2fc1ae4813758cb3d0c24a5309df508309ce180cf5a4ead58",
+          "url": "https://github.com/samber/cc-skills/blob/50a33836b20f690c668af557bd9ef9d07a8c7ef2/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "2b4fc2d597127b26e4d33441d7628f38e9cadcb4ed0ab1fc7612b0c8846b2e1d",
+          "url": "https://github.com/samber/cc-skills/blob/50a33836b20f690c668af557bd9ef9d07a8c7ef2/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 10
+    },
+    {
+      "requested_repository": "nattergabriel/unslop",
+      "git_head_commit": "d3af98136e7d48dbaf0e14b69bd966f06c8f07c1",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT text in LICENSE",
+      "decision": "Reference only",
+      "review_note": "Concrete claims, smaller copy changes, and avoiding overcorrection. Broad always-on activation exceeds project need. README install instructions reviewed; no execution.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/unslop/SKILL.md",
+          "url": "https://github.com/nattergabriel/unslop/blob/d3af98136e7d48dbaf0e14b69bd966f06c8f07c1/skills/unslop/SKILL.md",
+          "sha256": "82540df149d7fb1ff25007e864a5b3c65890f355b827ead43c6e312870281503"
+        },
+        {
+          "path": "skills/unslop/references/ui-copy.md",
+          "url": "https://github.com/nattergabriel/unslop/blob/d3af98136e7d48dbaf0e14b69bd966f06c8f07c1/skills/unslop/references/ui-copy.md",
+          "sha256": "2aba6f56337979cd46f5db38899fc8cad50f5edf4e4db8e8be618b3197e4688c"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "406c73954525027dfd469fe5ab69a6d69ebe8490193c526cd69432ecbd8a293c",
+          "url": "https://github.com/nattergabriel/unslop/blob/d3af98136e7d48dbaf0e14b69bd966f06c8f07c1/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "9827094b9279f5d29459b2f5acba82144158a07a3435bd1d4fc0915f246c50f3",
+          "url": "https://github.com/nattergabriel/unslop/blob/d3af98136e7d48dbaf0e14b69bd966f06c8f07c1/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 5
+    },
+    {
+      "requested_repository": "phcodesage/anti-slop-atlas",
+      "git_head_commit": "011ef0c086f7a3e7054e3f95a26e2b6fbfe1fb18",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 0,
+      "license_evidence": "CC0-1.0",
+      "decision": "Discovery only",
+      "review_note": "Catalog with no SKILL.md; points to already reviewed originals. Not an executable skill; no installation needed.",
+      "reviewed_entrypoints": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/phcodesage/anti-slop-atlas/blob/011ef0c086f7a3e7054e3f95a26e2b6fbfe1fb18/README.md",
+          "sha256": "6fc22188d2301c1b6caccd19c9081e5486ff508a239b61c33171bad7f801edb6"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "url": "https://github.com/phcodesage/anti-slop-atlas/blob/011ef0c086f7a3e7054e3f95a26e2b6fbfe1fb18/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "6fc22188d2301c1b6caccd19c9081e5486ff508a239b61c33171bad7f801edb6",
+          "url": "https://github.com/phcodesage/anti-slop-atlas/blob/011ef0c086f7a3e7054e3f95a26e2b6fbfe1fb18/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 2
+    },
+    {
+      "requested_repository": "nutlope/hallmark",
+      "git_head_commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Skip workflow",
+      "review_note": "Theme dealing/scaffold and global overflow clipping conflict with preserving the current application and fixing overflow causes. Node 18+, optional puppeteer-core/Chrome; README: skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/hallmark/SKILL.md",
+          "url": "https://github.com/nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md",
+          "sha256": "25a1ff92d925b2389e8409f42fb8ad7e033fceca8b5d1f07ed4ca4c28da53dc3"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "06088a8b94598626f27612dea42300154bf7be967c85d9d3eee4490cb056af7d",
+          "url": "https://github.com/nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "d21933f906e8b9a2db0d32982b1523a679a89e97dc77a635e124c9a98ac3d8c5",
+          "url": "https://github.com/nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "433c44dd3d32d92581f893a6108b3d36a15e3b45b18bcf43b173661516d65776",
+          "url": "https://github.com/nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 4
+    },
+    {
+      "requested_repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "git_head_commit": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 13,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Priority-based accessibility/mobile checklist is useful; palette/font generation is redundant. Optional Python search and installer; no catalog or GSAP runtime added.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/968fb3156775cd86f2b2be8652fa25971b9ecacd/.claude/skills/ui-ux-pro-max/SKILL.md",
+          "sha256": "39a82568d06b2555ad248afa7dfd035ed991c5d8bd23ae53460bf955da3af967"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/968fb3156775cd86f2b2be8652fa25971b9ecacd/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "a89ceca8fc8bce05371c1b721a74d68e101e9efacce14fc738ec61d4244b44e9",
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/968fb3156775cd86f2b2be8652fa25971b9ecacd/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 6
+    },
+    {
+      "requested_repository": "Dammyjay93/interface-design",
+      "git_head_commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Product-task hierarchy, density decisions, existing primitives, and shared semantic tokens. Markdown-first; README: skills CLI. Keep existing token names and typography.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".claude/skills/interface-design/SKILL.md",
+          "url": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design/SKILL.md",
+          "sha256": "720b31a31276e899fbe3006a33cbfeaceb77a73ba4c27b80d29afd38c8b7b208"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "54c405ef24e71634b73c994133d028e7a96d1906f42615366296d6583dcaba8f",
+          "url": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "0673dd349234afd119bda38977cdd3a4fc8837fdc67f34b39460fb5550d20739",
+          "url": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "anthropics/skills",
+      "git_head_commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 20,
+      "license_evidence": "Apache-2.0 per selected skill",
+      "decision": "Reference only",
+      "review_note": "Subject-grounded design and browser testing; expressive hero direction is not the app design authority. Selected LICENSE.txt files read; no whole-pack install.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/frontend-design/SKILL.md",
+          "url": "https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/frontend-design/SKILL.md",
+          "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+        },
+        {
+          "path": "skills/webapp-testing/SKILL.md",
+          "url": "https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/webapp-testing/SKILL.md",
+          "sha256": "51b7349e77ec63b7744a6f63647e7566a0b4d2e301121cc10e8c2113af6556a2"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "README.md",
+          "sha256": "1fca448ca17ccf901bd068c661209b15300bc5be3f039ba1a616c3a13a374ccb",
+          "url": "https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/README.md"
+        },
+        {
+          "path": "skills/frontend-design/LICENSE.txt",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "url": "https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/frontend-design/LICENSE.txt"
+        },
+        {
+          "path": "skills/webapp-testing/LICENSE.txt",
+          "sha256": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+          "url": "https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/webapp-testing/LICENSE.txt"
+        }
+      ],
+      "retrieved_text_file_count": 6
+    },
+    {
+      "requested_repository": "jakubkrehel/skills",
+      "git_head_commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 16,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Rank reproducible failures by user impact and inspect claimed states. Repeated brief link deduplicated. README: skills CLI; no additional tools required for instruction use.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/better-interface/SKILL.md",
+          "url": "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-interface/SKILL.md",
+          "sha256": "e93f1b6e60337ccca0b7caaea9da7cc60ba9dd86b08f958e03b0d1defa23100c"
+        },
+        {
+          "path": "skills/better-motion/SKILL.md",
+          "url": "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-motion/SKILL.md",
+          "sha256": "cb2da9e1ad468e2c3c80ec8070c0c3d1ecddd585834418cf0b45cc49e8dc82c3"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "ed1dfe988fc40511b4845ccd9050a143a2002fee3bedc8064c47fa342b5d8d4f",
+          "url": "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "31871d60c001d66b02de4916e86e6d20bce5dd15e4a6ad733c3e7924f9bebc63",
+          "url": "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 9
+    },
+    {
+      "requested_repository": "ibelick/ui-skills",
+      "git_head_commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 12,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Existing accessible primitives, named controls, fast feedback and restrained motion. Ignore recommendations for a new primitive or animation dependency. README: ui-skills CLI; not run.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/baseline-ui/SKILL.md",
+          "url": "https://github.com/ibelick/ui-skills/blob/49289efa4ce27c3c174f9c90731c6ce4013830eb/skills/baseline-ui/SKILL.md",
+          "sha256": "fea3322f36d58fdafafce2aef56e4556dd2ac7b20876b7dff7d8be7f25fa597f"
+        },
+        {
+          "path": "skills/fixing-motion-performance/SKILL.md",
+          "url": "https://github.com/ibelick/ui-skills/blob/49289efa4ce27c3c174f9c90731c6ce4013830eb/skills/fixing-motion-performance/SKILL.md",
+          "sha256": "0a2d654902bc04263ce68c8c02967ef03f17b482e855360a5463211d99d7baa9"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+          "url": "https://github.com/ibelick/ui-skills/blob/49289efa4ce27c3c174f9c90731c6ce4013830eb/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4dc3e9f0216a750d980f55db8412f5c8d656066bc9aadd26deeb8fd4798f991d",
+          "url": "https://github.com/ibelick/ui-skills/blob/49289efa4ce27c3c174f9c90731c6ce4013830eb/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "07e22619d7aedc3f98df4b42629def204c29138d016d7c22f0335a03d4044ab2",
+          "url": "https://github.com/ibelick/ui-skills/blob/49289efa4ce27c3c174f9c90731c6ce4013830eb/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 7
+    },
+    {
+      "requested_repository": "ericgandrade/design-superskills",
+      "git_head_commit": null,
+      "default_branch": null,
+      "github_tree_http_status": 404,
+      "tree_truncated": null,
+      "inventoried_skill_count": 0,
+      "license_evidence": "Unverified",
+      "decision": "Unavailable",
+      "review_note": "git ls-remote failed and GitHub tree API returned 404. No contents, ownership, license, or installation instructions could be verified. Do not install or infer contents.",
+      "reviewed_entrypoints": [],
+      "supporting_files_retrieved": [],
+      "retrieved_text_file_count": 0
+    },
+    {
+      "requested_repository": "phazurlabs/sumi",
+      "git_head_commit": "8d73b162b6049d4504bc9f2e0ceb1b57fb79cd63",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 45,
+      "license_evidence": "Apache-2.0",
+      "decision": "Reference only",
+      "review_note": "Recognition, task feedback, and reducing choice load are covered by selected sources. Browser workflow expects Claude in Chrome; saved screenshot path is Mac-specific. Skip AI-specific modules.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/cognitive-psychology-ux/SKILL.md",
+          "url": "https://github.com/phazurlabs/sumi/blob/8d73b162b6049d4504bc9f2e0ceb1b57fb79cd63/skills/cognitive-psychology-ux/SKILL.md",
+          "sha256": "744ae9515eee649069084c3c8ccc39371703413a9ff929689f049c660fdfb5d5"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "5988f72310efb2a2442d145d1b167d2739e2791e8368564c61b68981bf2c3680",
+          "url": "https://github.com/phazurlabs/sumi/blob/8d73b162b6049d4504bc9f2e0ceb1b57fb79cd63/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "8ac6d222afb6b4aeeba29acae516b101da8c5ce729072079ff0b5d0dca2e954d",
+          "url": "https://github.com/phazurlabs/sumi/blob/8d73b162b6049d4504bc9f2e0ceb1b57fb79cd63/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 22
+    },
+    {
+      "requested_repository": "lcanady/ui-skill",
+      "git_head_commit": "17eff649eb850cbabd9198e1ffdc39f3bef85988",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 2,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Context and component-state inventory overlap existing docs/master skill. Node >=18 installer supports --codex; do not auto-create competing DESIGN.md or theme presets.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/ui/SKILL.md",
+          "url": "https://github.com/lcanady/ui-skill/blob/17eff649eb850cbabd9198e1ffdc39f3bef85988/skills/ui/SKILL.md",
+          "sha256": "89fce1c51800306b53c17c5eafc3300e2dd80997f3d11389ed464cc948a5c43d"
+        },
+        {
+          "path": "skills/ui-material/SKILL.md",
+          "url": "https://github.com/lcanady/ui-skill/blob/17eff649eb850cbabd9198e1ffdc39f3bef85988/skills/ui-material/SKILL.md",
+          "sha256": "c61daaef8318824e2125a67a6cecb9bb24f48ef1b030974f28c57a4442285a82"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "1126322e2cc8d165adc4c792eeb195717de2bcc7b39be1ce77959d78e87ef685",
+          "url": "https://github.com/lcanady/ui-skill/blob/17eff649eb850cbabd9198e1ffdc39f3bef85988/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "49796be7882ad570df4f57bc4c6bebf6f0fa3eb1513afa09192eeb064814c3e0",
+          "url": "https://github.com/lcanady/ui-skill/blob/17eff649eb850cbabd9198e1ffdc39f3bef85988/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "b8bd6d1801feb0db4ac3896e8adfefa074b625d66a5286fc01d14840828e358c",
+          "url": "https://github.com/lcanady/ui-skill/blob/17eff649eb850cbabd9198e1ffdc39f3bef85988/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 5
+    },
+    {
+      "requested_repository": "CALEBKASENDA/Ux-ui-agent-skills",
+      "git_head_commit": "55156b40e3a9aafa52448bde76cdcb5147b958db",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 27,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "QA pyramid is useful but requires the complete token/workflow kit, not standalone skill files. README attributes upstream plugin87; license credits Thientan Soparat. No kit installed.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".claude/skills/design-qa/SKILL.md",
+          "url": "https://github.com/CALEBKASENDA/Ux-ui-agent-skills/blob/55156b40e3a9aafa52448bde76cdcb5147b958db/.claude/skills/design-qa/SKILL.md",
+          "sha256": "a42975ee6e6ad57c404fbfb3a4c4ab03a56480aef8978744300192e222af1f82"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "c8f168486c91894115315055a08e017cedb41189b331196f879c74b985a51f81",
+          "url": "https://github.com/CALEBKASENDA/Ux-ui-agent-skills/blob/55156b40e3a9aafa52448bde76cdcb5147b958db/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "54a041a049b249415cbe3b4771af12a67724cfce63cbe91ab48d18cd04c48e0d",
+          "url": "https://github.com/CALEBKASENDA/Ux-ui-agent-skills/blob/55156b40e3a9aafa52448bde76cdcb5147b958db/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e10ad69a7960f0911cad1f1763319b0dc2be2ed36199974ffec6a9754f9ee9a4",
+          "url": "https://github.com/CALEBKASENDA/Ux-ui-agent-skills/blob/55156b40e3a9aafa52448bde76cdcb5147b958db/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 16
+    },
+    {
+      "requested_repository": "Vanszs/AntiSlopUI",
+      "git_head_commit": "3972e178b4d1a1b7c7da0dd35dee5d19250fd7c5",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "State/craft/contrast checks are redundant. Python >=3.8 for catalog research, instruction layer otherwise. Do not replace brand typography or install embedded catalog.",
+      "reviewed_entrypoints": [
+        {
+          "path": "SKILL.md",
+          "url": "https://github.com/Vanszs/AntiSlopUI/blob/3972e178b4d1a1b7c7da0dd35dee5d19250fd7c5/SKILL.md",
+          "sha256": "8a067fe30427c806349e3889416061fa356f5b64dea923271ea8707df713cf00"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "0de770a2e1be67dbba46703d787849485f59da04919704ac1c4bde8f3df109ce",
+          "url": "https://github.com/Vanszs/AntiSlopUI/blob/3972e178b4d1a1b7c7da0dd35dee5d19250fd7c5/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4bdc85638c9168b2a6849fd042d68bf51db49de9aa2e87e3a492955a7fda0903",
+          "url": "https://github.com/Vanszs/AntiSlopUI/blob/3972e178b4d1a1b7c7da0dd35dee5d19250fd7c5/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "thakur698/universal-ui-skills",
+      "git_head_commit": "36a7cbeb14c6bbbc66add06aa9fb546c7df55423",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 52,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Shared states/tokens are useful; absolute pill/border rules and GSAP/cinematic workflows conflict or add no capability. README: skills CLI; no installation.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/ui-components-design-system/SKILL.md",
+          "url": "https://github.com/thakur698/universal-ui-skills/blob/36a7cbeb14c6bbbc66add06aa9fb546c7df55423/skills/ui-components-design-system/SKILL.md",
+          "sha256": "79d717304c4ae9f0699cfef1fa03fef4f6e50a51302ca7a3dd2820a5a37c3333"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "8551107651b30c382c672592f5429bb29323fd31e87cfe3432ed5b648ce3e78b",
+          "url": "https://github.com/thakur698/universal-ui-skills/blob/36a7cbeb14c6bbbc66add06aa9fb546c7df55423/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "19f1cdcb9c27e4478e0ecbe5f7cfdae7cae92ac207e3e40e9a39dbd51189ea8b",
+          "url": "https://github.com/thakur698/universal-ui-skills/blob/36a7cbeb14c6bbbc66add06aa9fb546c7df55423/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 15
+    },
+    {
+      "requested_repository": "hueyexe/frontend-agent-skills",
+      "git_head_commit": "2841c079dd8a9c634882227194dc42e25227710d",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 9,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Affordances, real feedback, recovery, and task-centered choices reinforce the selected system. Instruction-first; README: skills CLI. Checkout/growth material out of scope.",
+      "reviewed_entrypoints": [
+        {
+          "path": "ux-usability-foundations/SKILL.md",
+          "url": "https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/ux-usability-foundations/SKILL.md",
+          "sha256": "74bca0fdefa7ea8ce503ccb52ff64a7c85bda278d5e7828c8423f9f4db6cfcd7"
+        },
+        {
+          "path": "ux-writing-content-design/SKILL.md",
+          "url": "https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/ux-writing-content-design/SKILL.md",
+          "sha256": "0b20705a66c7b5533157c81305f362c60face03a52ab095ec03811611eec64b7"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "5701f83f101aae5c7d89a1d44087663bd13187c043f6f2b4dc9b7a5a883db034",
+          "url": "https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4b10c87a3cdf07eb94cd5af2e2306994b3ef7aafc3da25fd6ac58d1018378e96",
+          "url": "https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 9
+    },
+    {
+      "requested_repository": "opentoolsorg/ux-skills",
+      "git_head_commit": "458cb849e75a99505f181ae1e57ee8dd8046a9d2",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "CC0-1.0",
+      "decision": "Reference only",
+      "review_note": "Router/setup and journey framing inspected; no actual subcommand invoked. README points to princepal9120 distribution, SKILL.md to ux-skills CLI; Node >=18 installer. Do not install all or create competing context.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/ux-skills/SKILL.md",
+          "url": "https://github.com/opentoolsorg/ux-skills/blob/458cb849e75a99505f181ae1e57ee8dd8046a9d2/skills/ux-skills/SKILL.md",
+          "sha256": "e8471e106851ac70675f0b32f82d806518a99b269a7bcf7316f249fdde550254"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "url": "https://github.com/opentoolsorg/ux-skills/blob/458cb849e75a99505f181ae1e57ee8dd8046a9d2/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "ef53a8acf138f1a34e59db52d942d324263b2fa10798235e33787ca1d3a2564e",
+          "url": "https://github.com/opentoolsorg/ux-skills/blob/458cb849e75a99505f181ae1e57ee8dd8046a9d2/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "08896037124a402b08065b83a75c04009719dec0f63df4e180d848f9d0c4192c",
+          "url": "https://github.com/opentoolsorg/ux-skills/blob/458cb849e75a99505f181ae1e57ee8dd8046a9d2/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 4
+    },
+    {
+      "requested_repository": "Owl-Listener/designer-skills",
+      "git_head_commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 111,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Task scenarios, success criteria, and density critique. Formal participant research is not fabricated from a browser audit. Plugin collection install unnecessary.",
+      "reviewed_entrypoints": [
+        {
+          "path": "design-research/skills/usability-test-plan/SKILL.md",
+          "url": "https://github.com/Owl-Listener/designer-skills/blob/9a6930cf84a822eb458624bd11c61aac5bbdf224/design-research/skills/usability-test-plan/SKILL.md",
+          "sha256": "df2dfa5a4508d5c6e1b1c220fc4edb324f05d6c0ff8c3c6071ccfb5eccf4fc5b"
+        },
+        {
+          "path": "visual-critique/skills/critique-information-density/SKILL.md",
+          "url": "https://github.com/Owl-Listener/designer-skills/blob/9a6930cf84a822eb458624bd11c61aac5bbdf224/visual-critique/skills/critique-information-density/SKILL.md",
+          "sha256": "e992bfbdef6a3919a24e5c91d0e9518395d16cabd4b308c3e3bbe34ee3ac0443"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "1400d572fb60897f7970a763fb73d1aa7804b71bad41bf6e45061de7b7a09ac1",
+          "url": "https://github.com/Owl-Listener/designer-skills/blob/9a6930cf84a822eb458624bd11c61aac5bbdf224/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "37c64e067825fa8b05d3bb5ffc6ac741cd937a10b7954bcd0dfeacc0416ffb69",
+          "url": "https://github.com/Owl-Listener/designer-skills/blob/9a6930cf84a822eb458624bd11c61aac5bbdf224/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 25
+    },
+    {
+      "requested_repository": "miguelclavel/ux-research-skills",
+      "git_head_commit": "6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 18,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Run visible, keyboard-only, and mobile task walkthroughs; distinguish automated inspection from human research. Uses existing browser tooling; no runtime AI integration.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/ai-browser-walkthrough/SKILL.md",
+          "url": "https://github.com/miguelclavel/ux-research-skills/blob/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/skills/ai-browser-walkthrough/SKILL.md",
+          "sha256": "98d7b1c44319784763f69ee36a116c1d5ebf441e83874b05167455b979b75a31"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "4b86af8e28e758598a9a8e88c33dfa2d6f555ad011eeed70e5c576ad2f639a7b",
+          "url": "https://github.com/miguelclavel/ux-research-skills/blob/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "3b42a3dc90640353a1b5b2985a77fcc69fd10ecd253c44ca2e4f7bb8eca470b5",
+          "url": "https://github.com/miguelclavel/ux-research-skills/blob/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 7
+    },
+    {
+      "requested_repository": "cuellarfr/design-skills",
+      "git_head_commit": "7e25e66e87f64f9d3dea22198f9e29937e7c48f5",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 10,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Purposeful concise actionable UI text overlaps content-designer entrypoint. README: skills CLI; instruction layer has no app dependency. Do not load whole suite.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/ux-writing/SKILL.md",
+          "url": "https://github.com/cuellarfr/design-skills/blob/7e25e66e87f64f9d3dea22198f9e29937e7c48f5/skills/ux-writing/SKILL.md",
+          "sha256": "d628e62cf9fc57340ba45e2faff8abf79d7951b44a74efea2c9ab77dc46b1d35"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "b4b0fe5655750eb3462c499526d7452e0c28e6ae591870f0f282475e0ebf10b1",
+          "url": "https://github.com/cuellarfr/design-skills/blob/7e25e66e87f64f9d3dea22198f9e29937e7c48f5/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "15b0c661043681fb77d05b8bcd77211f2fe6db812cef599bafbb0a27f4499e5c",
+          "url": "https://github.com/cuellarfr/design-skills/blob/7e25e66e87f64f9d3dea22198f9e29937e7c48f5/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 11
+    },
+    {
+      "requested_repository": "content-designer/ux-writing-skill",
+      "git_head_commit": "98cacde4ba2dd10ed28df43a8d53eef1e321c539",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 1,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Action-object labels, concise state text, specific recovery paths. README: skills CLI; no scripts needed for principles. Upstream app-availability claims are not authoritative for this Codex environment.",
+      "reviewed_entrypoints": [
+        {
+          "path": "SKILL.md",
+          "url": "https://github.com/content-designer/ux-writing-skill/blob/98cacde4ba2dd10ed28df43a8d53eef1e321c539/SKILL.md",
+          "sha256": "67dda2a5ba7e26f69860e1018a37068ca201735ff8ae98199c143138d91b4550"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "6f3b004f129a7de55824bef23ca8fdde66adda81c5055bb6f357a4b769186a3b",
+          "url": "https://github.com/content-designer/ux-writing-skill/blob/98cacde4ba2dd10ed28df43a8d53eef1e321c539/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "cd91a5041ba536a21bcbdce4bc2ff96128ada9704d687737f274daacc2abe4b8",
+          "url": "https://github.com/content-designer/ux-writing-skill/blob/98cacde4ba2dd10ed28df43a8d53eef1e321c539/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "Uwayxt/agent-skills",
+      "git_head_commit": "717f2e36eb8f9e9b11ab27693ce22fa09e453cb2",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 47,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Verify actual effect/persistence of each interactive element rather than presence alone. Broad installer/AI feature modules unnecessary; README: npx @uwayxt/agent-skills init.",
+      "reviewed_entrypoints": [
+        {
+          "path": ".agents/skills/interactive-element-audit/SKILL.md",
+          "url": "https://github.com/Uwayxt/agent-skills/blob/717f2e36eb8f9e9b11ab27693ce22fa09e453cb2/.agents/skills/interactive-element-audit/SKILL.md",
+          "sha256": "e5bc39f23f24cd391e99445b99240b9379ac97942c2e6f4929be9d8eb3cca52f"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "05e09c76ffefefb554f879f7f1fdaf0e1efde236cf8a7286fda2612c6dbacd67",
+          "url": "https://github.com/Uwayxt/agent-skills/blob/717f2e36eb8f9e9b11ab27693ce22fa09e453cb2/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "430c7e3b17c25361241c95ab6bdf11f2a1853380c612009f8991bf811ed5b407",
+          "url": "https://github.com/Uwayxt/agent-skills/blob/717f2e36eb8f9e9b11ab27693ce22fa09e453cb2/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "daf96e094718262f3f091c859af09ad17611ca49cfc2cae0b1c1393c63034d5d",
+          "url": "https://github.com/Uwayxt/agent-skills/blob/717f2e36eb8f9e9b11ab27693ce22fa09e453cb2/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 23
+    },
+    {
+      "requested_repository": "sanky369/vibe-building-skills",
+      "git_head_commit": "e9714d8decbc9a76eaab3bd85866117b8010e9bc",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 40,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Error placement and recovery states useful but redundant. Repository also contains FAL.ai asset automation; exclude and do not run. No external assets/dependencies needed.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/frontend-design/error-handling-recovery/SKILL.md",
+          "url": "https://github.com/sanky369/vibe-building-skills/blob/e9714d8decbc9a76eaab3bd85866117b8010e9bc/skills/frontend-design/error-handling-recovery/SKILL.md",
+          "sha256": "a5f51497efaf8726e410e35d080af5eab627bdd775d9e07480cd83c39871f1ed"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "f151f9396dccf505bbdff4fc87fcd1555e0ba6f286fd798d9f6a147c92a4f3af",
+          "url": "https://github.com/sanky369/vibe-building-skills/blob/e9714d8decbc9a76eaab3bd85866117b8010e9bc/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4887131417fc245f0ec1b1a72b4da13c246f2594ed4b8578345d3842b8650822",
+          "url": "https://github.com/sanky369/vibe-building-skills/blob/e9714d8decbc9a76eaab3bd85866117b8010e9bc/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 18
+    },
+    {
+      "requested_repository": "emilkowalski/skills",
+      "git_head_commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 20,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Purpose, frequency, interruption, and feedback guide motion; keep frequent study actions immediate. Skip initial-response script and decorative spring/choreography recipes. README: skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/emil-design-eng/SKILL.md",
+          "url": "https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/skills/emil-design-eng/SKILL.md",
+          "sha256": "cdbfe467e6c9a4940c3a19e795cecf1ba659378d7412e06c245c6ae49da47da6"
+        },
+        {
+          "path": "skills/animation-performance/SKILL.md",
+          "url": "https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/skills/animation-performance/SKILL.md",
+          "sha256": "6481e7a611b54c0d1d229ac3ac516c05648e63aa79de88c0a1bdc5ae2666ab80"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+          "url": "https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "5d442010b00b14cb272ccc96255770cb2a81063958a878b598d79a4a08f38d53",
+          "url": "https://github.com/emilkowalski/skills/blob/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 13
+    },
+    {
+      "requested_repository": "vercel-labs/agent-skills",
+      "git_head_commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 9,
+      "license_evidence": "MIT declared in skill",
+      "decision": "Adopt concepts",
+      "review_note": "Trace waterfalls/shared bundle cost before render micro-optimizations; leaf imports and conditional loading. Preserve auth/cache boundaries; do not use warning suppression as a fix. README: skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/react-best-practices/SKILL.md",
+          "url": "https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices/SKILL.md",
+          "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355"
+        },
+        {
+          "path": "skills/web-design-guidelines/SKILL.md",
+          "url": "https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines/SKILL.md",
+          "sha256": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "README.md",
+          "sha256": "9429e781e3fb2f005e619b96fe18cdc59f8db38b619a4c98f0c46c86357e56a0",
+          "url": "https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "4346dba39e76172e83a7f836077b2832a950cec9aeb1caf47d2713151a4391b9",
+          "url": "https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 9
+    },
+    {
+      "requested_repository": "addyosmani/web-quality-skills",
+      "git_head_commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 6,
+      "license_evidence": "MIT",
+      "decision": "Adopt concepts",
+      "review_note": "Equivalent before/after measurements, cause attribution, and strict distinction between lab samples and field p75. Tooling optional; no benchmark score fabricated. README: skills CLI.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/core-web-vitals/SKILL.md",
+          "url": "https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/core-web-vitals/SKILL.md",
+          "sha256": "731aa78c0347e8b3e191b75962175bee058ce73817278e610ac0fe546e685914"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+          "url": "https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "0cef8773a21f03db19fc08ab21e56261a459525273e90e4a6cef746d8e3ee768",
+          "url": "https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 6
+    },
+    {
+      "requested_repository": "vercel/next.js",
+      "git_head_commit": "5b4dd059cf1bcb92c89f504398ae71b40d2269b7",
+      "default_branch": "canary",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 30,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "User-specified canary/skills subtree inspected on default canary branch. Analyzer-first evidence is useful; new cache/prefetch APIs may not exist locally. Installed node_modules docs win; no Next upgrade.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/next-bundle-optimizer/SKILL.md",
+          "url": "https://github.com/vercel/next.js/blob/5b4dd059cf1bcb92c89f504398ae71b40d2269b7/skills/next-bundle-optimizer/SKILL.md",
+          "sha256": "a0cba357640fdba9077e529547a512062db50665e456485bc234bf096589edda"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "license.md",
+          "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+          "url": "https://github.com/vercel/next.js/blob/5b4dd059cf1bcb92c89f504398ae71b40d2269b7/license.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "4cb1bfd3d9d84571d6ffd424a670bfc225761dbe9edf91d344f3b24896446410",
+          "url": "https://github.com/vercel/next.js/blob/5b4dd059cf1bcb92c89f504398ae71b40d2269b7/package.json"
+        },
+        {
+          "path": "readme.md",
+          "sha256": "86fa4cae97d711fd7d23ac4189750e63011f2cf7fca8f844d4caa4a5484a8e3d",
+          "url": "https://github.com/vercel/next.js/blob/5b4dd059cf1bcb92c89f504398ae71b40d2269b7/readme.md"
+        }
+      ],
+      "retrieved_text_file_count": 9
+    },
+    {
+      "requested_repository": "DevelopersGlobal/ai-agent-skills",
+      "git_head_commit": "7a50bbf6d9f9f50fc2c8c885f704d662d6918197",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 38,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Semantic/keyboard/responsive rules overlap primary sources. FID/INP <100ms wording is imprecise; use project INP <=200ms and current primary measurement guidance. Manual Markdown copying documented.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/frontend-engineering/SKILL.md",
+          "url": "https://github.com/DevelopersGlobal/ai-agent-skills/blob/7a50bbf6d9f9f50fc2c8c885f704d662d6918197/skills/frontend-engineering/SKILL.md",
+          "sha256": "2fe480553736df12c31c0550b1ac1aa3707561036a1438f767fc37c578b6b888"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "2e92bf81dfad2b88e59709462abbee49d8cb4d0eee1419472108c18156fd6e21",
+          "url": "https://github.com/DevelopersGlobal/ai-agent-skills/blob/7a50bbf6d9f9f50fc2c8c885f704d662d6918197/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "93e522c2fa3b945ca5d115a3fe658b6c00c98fa47026f875f8bb61d62807071c",
+          "url": "https://github.com/DevelopersGlobal/ai-agent-skills/blob/7a50bbf6d9f9f50fc2c8c885f704d662d6918197/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 7
+    },
+    {
+      "requested_repository": "ChromeDevTools/chrome-devtools-mcp",
+      "git_head_commit": "597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 8,
+      "license_evidence": "Apache-2.0",
+      "decision": "Tool reference only",
+      "review_note": "Node ^20.19 || ^22.12 || >=23, Chrome, npm. Can inspect browser/network/trace; no service installed. Existing Playwright avoids new tool dependency. Browser profile can expose logged-in data; use isolated safe account.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/chrome-devtools/SKILL.md",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/skills/chrome-devtools/SKILL.md",
+          "sha256": "76a8190930095c7f6fda65f88779384070934e37a2261c5186b145b7611c5af2"
+        },
+        {
+          "path": "skills/debug-optimize-lcp/SKILL.md",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/skills/debug-optimize-lcp/SKILL.md",
+          "sha256": "d6486b728d7c891ed67280d05880dc396499242b02f3041d9e62c8e83c1ba5f3"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "58254ecb025ed2c83d161887ade1c53b4912393a588762c0229de1408784c656",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "c109aea71a95d51dc39460b1b0f86c2e9b3c2db62fa123bc3d13258cfe7072f3",
+          "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 5
+    },
+    {
+      "requested_repository": "microsoft/playwright-mcp",
+      "git_head_commit": "2337aff0213d28db41d3e3daf48cee19b3d0bd82",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 0,
+      "license_evidence": "Apache-2.0",
+      "decision": "Tool reference only",
+      "review_note": "No SKILL.md found; actual server README/package inspected. Node >=20 plus Playwright/browser. MCP is not a security boundary; no installer or broad profile/file access enabled. Existing project Playwright preferred.",
+      "reviewed_entrypoints": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/2337aff0213d28db41d3e3daf48cee19b3d0bd82/README.md",
+          "sha256": "b97fcd6be1bd6747d6cfd2fcd51b9fdc0d73d4f914fae9e3a25d777c2f3ec26b"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/2337aff0213d28db41d3e3daf48cee19b3d0bd82/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "b97fcd6be1bd6747d6cfd2fcd51b9fdc0d73d4f914fae9e3a25d777c2f3ec26b",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/2337aff0213d28db41d3e3daf48cee19b3d0bd82/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "5fbc2c81e0681865bb7b26a9eee9c4c3d243bd3989076cef5c2d176c07670895",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/2337aff0213d28db41d3e3daf48cee19b3d0bd82/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 3
+    },
+    {
+      "requested_repository": "vercel-labs/agent-browser",
+      "git_head_commit": "3f43a2affd9944298104b7bb39d5f241aef85e91",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 12,
+      "license_evidence": "Apache-2.0",
+      "decision": "Skip duplicate tool",
+      "review_note": "Entry is a CLI-discovery stub, not full usage docs; requires executable/browser download. No core CLI docs claimed read, and no install. Existing Playwright supplies required capabilities.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/agent-browser/SKILL.md",
+          "url": "https://github.com/vercel-labs/agent-browser/blob/3f43a2affd9944298104b7bb39d5f241aef85e91/skills/agent-browser/SKILL.md",
+          "sha256": "7d46deeb0101e84f8d70fd2e5cd18e3b6017edfb973607ff23e95e22c92ce73e"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+          "url": "https://github.com/vercel-labs/agent-browser/blob/3f43a2affd9944298104b7bb39d5f241aef85e91/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "c37bf718d8917d6fc07b6828be79f6ad8372ae418d562333dab46ec52675f836",
+          "url": "https://github.com/vercel-labs/agent-browser/blob/3f43a2affd9944298104b7bb39d5f241aef85e91/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "ce47b9c86df3e2db2baaeb68cb0890c443f46051d03147a9133d375b045d7149",
+          "url": "https://github.com/vercel-labs/agent-browser/blob/3f43a2affd9944298104b7bb39d5f241aef85e91/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 4
+    },
+    {
+      "requested_repository": "github/awesome-copilot",
+      "git_head_commit": "93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 481,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Relevant testing/anti-slop entries inspected from broad inventory. Node/Playwright fallback documented. Skip optional paid UIZZE access and unrelated cloud/AI integrations; primary Playwright already exists.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/webapp-testing/SKILL.md",
+          "url": "https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/webapp-testing/SKILL.md",
+          "sha256": "c4629221463d79c84555721ae2a30a6c345dd4d16c38cf6dbe735126e2426044"
+        },
+        {
+          "path": "skills/anti-ui-slop/SKILL.md",
+          "url": "https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/skills/anti-ui-slop/SKILL.md",
+          "sha256": "38beaf00024589581ed70bcf97e1372e0cdca8e08bfd69ee5e8d3b8beefb3f35"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823",
+          "url": "https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4874250216ff598f4c6add3e2c721909a5ab4a2ce0d5af7fefb84c3db93aafee",
+          "url": "https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "35c696d12b81c6ca9b82efa4c23ec73e91d76faee5e5101f7f07969597e488ba",
+          "url": "https://github.com/github/awesome-copilot/blob/93fc8b9ee3ef56b9b5e7261e6ce92d314cb2c1cf/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 27
+    },
+    {
+      "requested_repository": "PracticalSwan/agent-skills",
+      "git_head_commit": "1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 251,
+      "license_evidence": "MIT",
+      "decision": "Reference only",
+      "review_note": "Broad collection includes duplicate browser/performance workflows; local availability must be checked rather than assumed. Requires relevant browser tools; no bundled scripts or global config executed.",
+      "reviewed_entrypoints": [
+        {
+          "path": "web-testing/SKILL.md",
+          "url": "https://github.com/PracticalSwan/agent-skills/blob/1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac/web-testing/SKILL.md",
+          "sha256": "d8d68133b8b5973e3a1c9b8a64052c74e75ac2495200dfef0741ff05ede92f08"
+        },
+        {
+          "path": "playwright-trace/SKILL.md",
+          "url": "https://github.com/PracticalSwan/agent-skills/blob/1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac/playwright-trace/SKILL.md",
+          "sha256": "03d7e3536b3c401cfdc68dc1099d8d5ff8cf5f27627e31a0db8dd46cfb3aefe7"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "e278754ef7d86b9ce8e6df955c543a73cce216320a1aee7a0a41b7aede60973b",
+          "url": "https://github.com/PracticalSwan/agent-skills/blob/1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac/LICENSE.txt"
+        },
+        {
+          "path": "README.md",
+          "sha256": "1dbd3a0edc3c1ff0a072d4b485b9cfd2a5f818fb255db2938f7466d4d3c3b505",
+          "url": "https://github.com/PracticalSwan/agent-skills/blob/1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 24
+    },
+    {
+      "requested_repository": "frankxai/awesome-design-agent-skills",
+      "git_head_commit": "79ffa1e2016796f167db3f7deb6fbbe27615d7df",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 0,
+      "license_evidence": "CC0-1.0",
+      "decision": "Discovery only",
+      "review_note": "No SKILL.md found. Directory recommends selective adoption and original sources; no unique missing capability warrants another installation.",
+      "reviewed_entrypoints": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/frankxai/awesome-design-agent-skills/blob/79ffa1e2016796f167db3f7deb6fbbe27615d7df/README.md",
+          "sha256": "9e4c622d8abedd4040740b396f6d9892d4b77696efd0b82ed047153c9b730cbb"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "url": "https://github.com/frankxai/awesome-design-agent-skills/blob/79ffa1e2016796f167db3f7deb6fbbe27615d7df/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "9e4c622d8abedd4040740b396f6d9892d4b77696efd0b82ed047153c9b730cbb",
+          "url": "https://github.com/frankxai/awesome-design-agent-skills/blob/79ffa1e2016796f167db3f7deb6fbbe27615d7df/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 2
+    },
+    {
+      "requested_repository": "podo/design-agent-skills",
+      "git_head_commit": "509f37f0cce3d8e20ae3addb8a4873f1726dadf1",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 171,
+      "license_evidence": "MIT for catalog",
+      "decision": "Discovery only",
+      "review_note": "Reviewed SKILL.md files are catalog pointers that install upstream packs; they are not full upstream implementations. Originals already inspected. No on-demand installer executed.",
+      "reviewed_entrypoints": [
+        {
+          "path": "skills/interface-design-dammyjay/SKILL.md",
+          "url": "https://github.com/podo/design-agent-skills/blob/509f37f0cce3d8e20ae3addb8a4873f1726dadf1/skills/interface-design-dammyjay/SKILL.md",
+          "sha256": "3fbd94dfc916a747c86b32dc3ddcccc8250d5f616598841e6a526bed3ca4ce56"
+        },
+        {
+          "path": "skills/wcag-audit-patterns/SKILL.md",
+          "url": "https://github.com/podo/design-agent-skills/blob/509f37f0cce3d8e20ae3addb8a4873f1726dadf1/skills/wcag-audit-patterns/SKILL.md",
+          "sha256": "d9125182a48c585456e12401db09b130bd31170e20ff03083ccc98bb8e12510d"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "eb5519cad7000b8c05117a8b163f7f2962d8582cbf31d1e3e08f3e89c4149a95",
+          "url": "https://github.com/podo/design-agent-skills/blob/509f37f0cce3d8e20ae3addb8a4873f1726dadf1/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "22eb016f846901d6cc2d94598f9312781928b23340f3fe28ca3ad21beac49f4b",
+          "url": "https://github.com/podo/design-agent-skills/blob/509f37f0cce3d8e20ae3addb8a4873f1726dadf1/README.md"
+        },
+        {
+          "path": "package.json",
+          "sha256": "20b02266876063794db45fd2290f6503f40538c09c5780923ace9dd21a69ed3c",
+          "url": "https://github.com/podo/design-agent-skills/blob/509f37f0cce3d8e20ae3addb8a4873f1726dadf1/package.json"
+        }
+      ],
+      "retrieved_text_file_count": 25
+    },
+    {
+      "requested_repository": "zhuyansen/awesome-humanizer-skills",
+      "git_head_commit": "f5aa0803b31bd10413e549bf0a19d46bb5596a28",
+      "default_branch": "main",
+      "github_tree_http_status": 200,
+      "tree_truncated": false,
+      "inventoried_skill_count": 0,
+      "license_evidence": "CC0-1.0 for list",
+      "decision": "Discovery only",
+      "review_note": "No SKILL.md found. Directory/security grades and test scores are upstream claims, not independently repeated here. English/Chinese prose rewriters do not fill a Vietnamese product UX gap.",
+      "reviewed_entrypoints": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/zhuyansen/awesome-humanizer-skills/blob/f5aa0803b31bd10413e549bf0a19d46bb5596a28/README.md",
+          "sha256": "13526bb12d2b41902599513af59985d157f44e1a891b1d36ba0c86768e89d1b1"
+        }
+      ],
+      "supporting_files_retrieved": [
+        {
+          "path": "LICENSE",
+          "sha256": "61c757039cd4d216eb6eaafadad6b13dc594b221fdcca96afc5bbe2cbab08dcd",
+          "url": "https://github.com/zhuyansen/awesome-humanizer-skills/blob/f5aa0803b31bd10413e549bf0a19d46bb5596a28/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "sha256": "13526bb12d2b41902599513af59985d157f44e1a891b1d36ba0c86768e89d1b1",
+          "url": "https://github.com/zhuyansen/awesome-humanizer-skills/blob/f5aa0803b31bd10413e549bf0a19d46bb5596a28/README.md"
+        }
+      ],
+      "retrieved_text_file_count": 2
+    }
+  ]
+}

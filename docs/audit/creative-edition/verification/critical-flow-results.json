@@ -1,0 +1,46 @@
+{
+  "runId": "ab58dfb7-7731-488d-8b14-59bf42808eb3",
+  "startedAt": "2026-11-29T18:11:43.863Z",
+  "baseURL": "http://127.0.0.1:3064",
+  "testFiles": [
+    "studyhub.spec.ts",
+    "authenticated-journey.spec.ts",
+    "v3-complete-learning.spec.ts",
+    "batch-import.spec.ts"
+  ],
+  "status": "failed",
+  "exitCode": 1,
+  "cleanup": [
+    {
+      "slot": "B",
+      "userId": "8d891dd5-8433-43fc-b54f-34efa4a2d2ad",
+      "removedObjects": 0,
+      "deleted": true
+    },
+    {
+      "slot": "A",
+      "userId": "1b8ef545-854a-4315-bb0c-3f595a343083",
+      "removedObjects": 0,
+      "deleted": true
+    }
+  ],
+  "errors": [],
+  "browser": {
+    "status": "failed",
+    "durationMs": 141729.411,
+    "tests": [
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 1: Core study, Folder/Set CRUD, 50-Q import, 5 modes, timed exam anti-leak + F5 reload, Settings, Sharing & 2-account RLS isolation",
+        "file": "authenticated-journey.spec.ts",
+        "line": 131,
+        "expectedStatus": "passed",
+        "status": "failed",
+        "durationMs": 130245,
+        "errors": [
+          "TimeoutError: page.waitForURL: Timeout 25000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+        ]
+      }
+    ]
+  },
+  "finishedAt": "2026-11-29T18:14:10.784Z"
+}

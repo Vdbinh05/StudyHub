@@ -426,7 +426,7 @@ export function VirtualizedPreviewList({
   );
 
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[17rem_minmax(0,1fr)]">
       <SmartReviewDashboard
         locale={locale}
         counts={counts}
@@ -446,6 +446,7 @@ export function VirtualizedPreviewList({
         allowEdit={allowInlineEdit}
       />
 
+      <div className="min-w-0 space-y-3">
       {/* Detected Chapters */}
       {detectedChapters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-xs">
@@ -491,7 +492,7 @@ export function VirtualizedPreviewList({
       ) : (
         <div
           ref={scrollParentRef}
-          className="h-[440px] min-w-0 overflow-y-auto rounded-xl border border-border bg-muted/20 p-2.5 sm:h-[540px] sm:p-3"
+          className="h-[65dvh] min-w-0 overflow-y-auto rounded-xl bg-muted/30 px-1 sm:px-2 xl:h-[78dvh]"
           tabIndex={0}
           aria-label={vi ? "Danh sách câu hỏi xem trước" : "Parsed questions list"}
         >
@@ -550,6 +551,8 @@ export function VirtualizedPreviewList({
           </div>
         </div>
       )}
+
+      </div>
 
       {lightboxState && (
         <ImageLightbox

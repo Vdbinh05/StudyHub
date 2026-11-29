@@ -36,6 +36,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import type { Folder } from "@/types/domain";
+import { getFolderDotClass } from "@/components/library/folder-dialog";
 
 export function FoldersOverview() {
   const { locale, t } = useI18n();
@@ -125,7 +126,7 @@ export function FoldersOverview() {
           }
         />
       ) : foldersQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-7 pt-2 sm:grid-cols-2 xl:grid-cols-3">
           <Skeleton className="h-36 rounded-xl" />
           <Skeleton className="h-36 rounded-xl" />
           <Skeleton className="h-36 rounded-xl" />
@@ -158,7 +159,7 @@ export function FoldersOverview() {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-7 pt-2 sm:grid-cols-2 xl:grid-cols-3">
           {folders.map((folder) => {
             const parentName = folder.parent_id
               ? folderNameMap.get(folder.parent_id)
@@ -166,15 +167,16 @@ export function FoldersOverview() {
             return (
               <Card
                 key={folder.id}
-                className="flex flex-col justify-between transition-colors hover:border-primary/40"
+                className="relative justify-between rounded-tl-none transition-colors hover:border-primary/40"
               >
+                <span aria-hidden="true" className={`absolute -top-2 -left-px h-2 w-16 rounded-t-md ${getFolderDotClass(folder.color)}`} />
                 <CardHeader className="pb-2">
                   <div className="flex items-start gap-3">
                     <div className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
                       <FolderIcon className="size-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <CardTitle className="truncate text-base">
+                      <CardTitle className="notebook-title line-clamp-2 break-words text-2xl">
                         <Link
                           href={`/folders/${folder.id}`}
                           className="hover:text-primary transition-colors"

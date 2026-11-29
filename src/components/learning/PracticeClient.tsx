@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import styles from "./study-player.module.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1583,19 +1584,23 @@ export function PracticeClient({ setId }: PracticeClientProps) {
         (phase === "active" &&
           items.length === 0 &&
           filteredQuestions.length === 0) ? (
-        <div className="mx-auto w-full max-w-2xl space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Settings2 className="size-5 text-primary" aria-hidden="true" />
+        <div className="mx-auto w-full max-w-4xl">
+          <Card className="notebook-sheet gap-0 overflow-hidden py-0 md:grid md:grid-cols-[minmax(0,0.55fr)_minmax(0,1fr)]">
+            <CardHeader className={styles.practiceCover}>
+              <div className={styles.plateLabel}><Settings2 className="size-4" aria-hidden="true" />{lText(locale, "Luyện tập", "Practice")}</div>
+              <CardTitle className={styles.plateTitle}>
                 {lText(
                   locale,
                   "Thiết lập phiên luyện tập",
                   "Configure Practice Session",
                 )}
               </CardTitle>
+              <p className={styles.coverQuantity}>
+                <strong>{countMode === "custom" ? Math.min(customCount, filteredQuestions.length) : filteredQuestions.length}</strong>
+                {lText(locale, "câu trong phiên", "questions in this session")}
+              </p>
             </CardHeader>
-            <CardContent className="space-y-5">
+            <CardContent className="space-y-5 p-5 sm:p-7">
               {/* Filter Scope */}
               <div className="space-y-2">
                 <Label>{lText(locale, "Phạm vi câu hỏi", "Question Scope")}</Label>
@@ -1714,64 +1719,6 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                 </div>
               </div>
 
-              {/* Behavior switches */}
-              <div className="grid gap-3 rounded-lg border border-border bg-secondary/30 p-4 sm:grid-cols-2">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="pr-shuffle-q" className="cursor-pointer">
-                    {t("study.shuffleQuestions")}
-                  </Label>
-                  <Switch
-                    id="pr-shuffle-q"
-                    checked={shuffleQ}
-                    onCheckedChange={setShuffleQ}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="pr-shuffle-a" className="cursor-pointer">
-                    {t("study.shuffleOptions")}
-                  </Label>
-                  <Switch
-                    id="pr-shuffle-a"
-                    checked={shuffleA}
-                    onCheckedChange={setShuffleA}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="pr-auto-next" className="cursor-pointer">
-                    {lText(locale, "Tự động chuyển khi đúng", "Auto-next when correct")}
-                  </Label>
-                  <Switch
-                    id="pr-auto-next"
-                    checked={autoNext}
-                    onCheckedChange={setAutoNext}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="pr-show-exp" className="cursor-pointer">
-                    {t("study.showExplanation")}
-                  </Label>
-                  <Switch
-                    id="pr-show-exp"
-                    checked={showExplanation}
-                    onCheckedChange={setShowExplanation}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 sm:col-span-2">
-                  <Label htmlFor="pr-confidence" className="cursor-pointer">
-                    {lText(
-                      locale,
-                      "Ghi nhận mức độ tự tin trước khi trả lời",
-                      "Track confidence before answering",
-                    )}
-                  </Label>
-                  <Switch
-                    id="pr-confidence"
-                    checked={confidenceEnabled}
-                    onCheckedChange={(checked) => setConfidenceOverride(checked)}
-                  />
-                </div>
-              </div>
-
               {filteredQuestions.length === 0 ? (
                 <div className="rounded-lg border border-warning/40 bg-warning-subtle p-3 text-sm text-warning-subtle-foreground">
                   {lText(
@@ -1807,6 +1754,68 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                   } questions)`,
                 )}
               </Button>
+              <details className="group border-t border-border">
+                <summary className="cursor-pointer py-3 text-sm font-medium text-muted-foreground">
+                  {lText(locale, "Tùy chọn phiên luyện tập", "Session options")}
+                </summary>
+                {/* Behavior switches */}
+                <div className="grid gap-3 rounded-lg border border-border bg-secondary/30 p-4 sm:grid-cols-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="pr-shuffle-q" className="cursor-pointer">
+                      {t("study.shuffleQuestions")}
+                    </Label>
+                    <Switch
+                      id="pr-shuffle-q"
+                      checked={shuffleQ}
+                      onCheckedChange={setShuffleQ}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="pr-shuffle-a" className="cursor-pointer">
+                      {t("study.shuffleOptions")}
+                    </Label>
+                    <Switch
+                      id="pr-shuffle-a"
+                      checked={shuffleA}
+                      onCheckedChange={setShuffleA}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="pr-auto-next" className="cursor-pointer">
+                      {lText(locale, "Tự động chuyển khi đúng", "Auto-next when correct")}
+                    </Label>
+                    <Switch
+                      id="pr-auto-next"
+                      checked={autoNext}
+                      onCheckedChange={setAutoNext}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="pr-show-exp" className="cursor-pointer">
+                      {t("study.showExplanation")}
+                    </Label>
+                    <Switch
+                      id="pr-show-exp"
+                      checked={showExplanation}
+                      onCheckedChange={setShowExplanation}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                    <Label htmlFor="pr-confidence" className="cursor-pointer">
+                      {lText(
+                        locale,
+                        "Ghi nhận mức độ tự tin trước khi trả lời",
+                        "Track confidence before answering",
+                      )}
+                    </Label>
+                    <Switch
+                      id="pr-confidence"
+                      checked={confidenceEnabled}
+                      onCheckedChange={(checked) => setConfidenceOverride(checked)}
+                    />
+                  </div>
+                </div>
+              </details>
             </CardContent>
           </Card>
         </div>
@@ -1835,7 +1844,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                     %
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-success-subtle/60 p-4 text-center">
+                <div className="rounded-lg border border-border bg-card p-4 text-center">
                   <p className="text-xs text-success-subtle-foreground">
                     {t("study.correct")}
                   </p>
@@ -1843,7 +1852,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                     {correctCount}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-destructive-subtle/60 p-4 text-center">
+                <div className="rounded-lg border border-border bg-card p-4 text-center">
                   <p className="text-xs text-destructive-subtle-foreground">
                     {t("study.incorrect")}
                   </p>
@@ -2050,15 +2059,15 @@ export function PracticeClient({ setId }: PracticeClientProps) {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           {/* Active Question Card (instant 0ms switch — no AnimatePresence mode="wait" delay!) */}
           <div className="mx-auto w-full max-w-3xl space-y-4">
-            <div key={currentItem.question.id}>
-              <Card>
-                  <CardContent className="space-y-5 py-6">
-                    <div className="flex items-start justify-between gap-3">
+            <div key={currentItem.question.id} className={styles.studyArrival}>
+              <Card className={styles.questionPaper}>
+                  <CardContent className="space-y-5 px-4 py-5 sm:px-8 sm:py-7">
+                    <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className="tabular-nums">
-                          {lText(locale, "Câu", "Question")} {currentIndex + 1} /{" "}
-                          {displayedTotal}
-                        </Badge>
+                        <span className="notebook-title text-2xl leading-none tabular-nums text-primary">
+                          {lText(locale, "Câu", "Question")} {currentIndex + 1}
+                          <span className="ml-2 font-sans text-sm text-muted-foreground">/ {displayedTotal}</span>
+                        </span>
                         {currentItem.question.chapter ? (
                           <Badge variant="secondary">
                             {currentItem.question.chapter}
@@ -2096,7 +2105,7 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                           className={cn(
                             "size-4",
                             bundle.starredIds.has(currentItem.question.id)
-                              ? "fill-warning text-warning"
+                              ? "fill-primary text-primary"
                               : "text-muted-foreground",
                           )}
                           aria-hidden="true"
@@ -2108,10 +2117,11 @@ export function PracticeClient({ setId }: PracticeClientProps) {
                       {/* Reading Passage & Listening Audio context (fixes FUNC-08!) */}
                       <QuestionContextMedia question={currentItem.question} />
 
-                      <h2 className="text-lg font-medium leading-relaxed text-foreground">
+                      <h2>
                         <SafeRichText
                           rich={currentItem.question.prompt_rich}
                           fallbackText={currentItem.question.prompt}
+                          className={styles.questionStem}
                         />
                       </h2>
                       {currentItem.question.question_type !== "image_hotspot" ? (
@@ -2483,8 +2493,8 @@ export function PracticeClient({ setId }: PracticeClientProps) {
 
           {/* Desktop Right Navigator (Conditionally mounted ONLY on >=1024px — P1-4!) */}
           {isDesktopLg ? (
-            <aside className="sticky top-20 rounded-xl border border-border bg-card p-4 shadow-xs">
-              <h2 className="mb-3 text-sm font-semibold">
+            <aside className="sticky top-24 border-l border-border pl-6">
+              <h2 className="notebook-title mb-4 text-2xl">
                 {t("exam.questionNavigator")}
               </h2>
               {renderNavigatorGrid()}

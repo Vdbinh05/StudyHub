@@ -53,10 +53,13 @@ interface DedicatedWorkerScopeLike {
 }
 
 function getDedicatedWorkerScope(): DedicatedWorkerScopeLike | null {
-  if (typeof self === "undefined" || typeof window !== "undefined") {
+  // Next.js folds `typeof window` to a browser constant even in its worker
+  // bundle. Inspect the actual global instead so the message listener survives
+  // optimization, while imports of the pure analyzer on the main thread stay safe.
+  if ("document" in globalThis) {
     return null;
   }
-  const candidate = self as unknown as {
+  const candidate = globalThis as unknown as {
     postMessage?: unknown;
     addEventListener?: unknown;
   };

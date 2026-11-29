@@ -1,0 +1,34 @@
+{
+  "baseURL": "http://localhost:3053",
+  "profile": "Chromium390x844; CPU4x,150ms emulated latency,200000B/s download,93750B/s upload; one browser run, not physical mobile or field INP",
+  "samples": [
+    {
+      "durationMs": 40.599999994039536,
+      "before": "front",
+      "after": "back"
+    },
+    {
+      "durationMs": 32,
+      "before": "back",
+      "after": "front"
+    },
+    {
+      "durationMs": 31.799999997019768,
+      "before": "front",
+      "after": "back"
+    },
+    {
+      "durationMs": 28.5,
+      "before": "back",
+      "after": "front"
+    },
+    {
+      "durationMs": 32.3999999910593,
+      "before": "front",
+      "after": "back"
+    }
+  ],
+  "rapidNavigationCardVisible": true,
+  "overflow": 0,
+  "errors": []
+}

@@ -125,7 +125,7 @@ test.describe("StudyHub V2.0 Public Routes, Security Headers, Theme & i18n", () 
     await page.goto("/", { waitUntil: "networkidle" });
 
     // Default Vietnamese UI
-    await expect(page.locator("h1")).toContainText("Tự học");
+    await expect(page.locator("h1")).toContainText("Học theo nhịp");
     const skipLink = page.locator('a.skip-to-content[href="#main-content"]');
     await expect(skipLink).toContainText(/chuyển đến nội dung chính/i);
 
@@ -141,7 +141,7 @@ test.describe("StudyHub V2.0 Public Routes, Security Headers, Theme & i18n", () 
       name: /Chuyển ngôn ngữ giao diện sang tiếng Anh/i,
     });
     await langBtn.click();
-    await expect(page.locator("h1")).toContainText("Study flashcards");
+    await expect(page.locator("h1")).toContainText("Make learning your own");
     await expect(skipLink).toContainText(/skip to/i);
     await expect(page).toHaveTitle(/Personal Self-Study/i);
     await page.reload({ waitUntil: "networkidle" });
@@ -151,7 +151,7 @@ test.describe("StudyHub V2.0 Public Routes, Security Headers, Theme & i18n", () 
     await page
       .getByRole("button", { name: /Switch interface language to Vietnamese/i })
       .click();
-    await expect(page.locator("h1")).toContainText("Tự học");
+    await expect(page.locator("h1")).toContainText("Học theo nhịp");
 
     // Switch Theme -> Dark (uses WCAG role="menuitemradio")
     const themeBtn = page.getByRole("button", { name: /Đổi giao diện sáng tối/i });

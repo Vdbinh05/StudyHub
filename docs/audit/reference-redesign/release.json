@@ -1,0 +1,42 @@
+{
+  "deploymentId": "dpl_51uvbmYADZRvFHDHo68eZEvTGucw",
+  "productionUrl": "https://studyhub.bynh.id.vn",
+  "deploymentUrl": "https://studyhub-6soquwncb-binhs-projects-438b34e8.vercel.app",
+  "inspectorUrl": "https://vercel.com/binhs-projects-438b34e8/studyhub/51uvbmYADZRvFHDHo68eZEvTGucw",
+  "rollbackDeploymentId": "dpl_FWxR1UjWjueHEzPoBah8hoVcHfMF",
+  "workflow": "Existing linked project; vercel deploy --prod --yes",
+  "deploymentExitCode": 0,
+  "readyState": "READY",
+  "productionAliasVerified": true,
+  "newLandingHeadlineVerified": true,
+  "healthHttpStatus": 200,
+  "supabaseConfigured": true,
+  "serviceWorkerHttpStatus": 200,
+  "serviceWorkerCacheControl": "no-store, must-revalidate, no-cache",
+  "source": "Existing uncommitted workspace plus redesign; no reset, commit, push or migration performed",
+  "localQualityGates": {
+    "typecheckExitCode": 0,
+    "lintExitCode": 0,
+    "lintWarnings": 0,
+    "testExitCode": 0,
+    "testFilesPassed": 80,
+    "testsPassed": 639,
+    "optionalHttpCaseSkippedInFullRun": 1,
+    "optionalHttpCaseExplicitRunPassed": 1,
+    "buildExitCode": 0,
+    "generatedPages": 67,
+    "browserCasesPassedAcrossRuns": 35,
+    "unresolvedBrowserFailures": 0
+  },
+  "productionBrowserSmoke": {
+    "routeChecksPassed": 48,
+    "interactionGroupsPassed": 5,
+    "consoleOrPageErrors": 0,
+    "failedApiResponses": 0
+  },
+  "sharedDisposableAccountCleanup": {
+    "deletedExactVerifiedAccount": true,
+    "postDeleteLookupStatus": 404,
+    "localCredentialFilesRemoved": true
+  }
+}

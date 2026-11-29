@@ -746,7 +746,7 @@ describe("StudyHub V3.2 — Shared shouldIgnoreShortcutEvent Guard (src/lib/ui/s
 });
 
 describe("StudyHub V3.2 — SettingsView Synchronous Tab Switch & URL Sync (V32-026 / FUNC-15)", () => {
-  it("switches to Tab 2 synchronously before async router.replace settles and stays in sync with deep links & Back/Forward", async () => {
+  it("switches tabs synchronously through native history and stays in sync with deep links & Back/Forward", async () => {
     class MockResizeObserver {
       observe() {}
       unobserve() {}
@@ -772,14 +772,15 @@ describe("StudyHub V3.2 — SettingsView Synchronous Tab Switch & URL Sync (V32-
           ),
         );
 
-      mockSearchParamsString = "";
+      window.history.replaceState(null, "", "/settings?source=unit#preferences");
+      mockSearchParamsString = "source=unit";
       const { container, rerender } = render(renderView());
 
       // Initially on Tab 1 (preferences): #pref-motion mounted, Tab 2 #mp-fc-audio absent
       expect(container.querySelector("#pref-motion")).not.toBeNull();
       expect(container.querySelector("#mp-fc-audio")).toBeNull();
 
-      // Click Tab 2 WITHOUT updating mockSearchParamsString (simulates in-flight async router.replace)
+      // Panel and URL update immediately without an authenticated server navigation.
       const modesTab = screen.getByRole("tab", {
         name: /chế độ học|learning modes/i,
       });
@@ -787,9 +788,11 @@ describe("StudyHub V3.2 — SettingsView Synchronous Tab Switch & URL Sync (V32-
       fireEvent.click(modesTab);
 
       // 0ms synchronous panel switch: Tab 2 switch #mp-fc-audio is immediately active!
-      expect(mockRouterReplace).toHaveBeenCalledWith("/settings?tab=modes", {
-        scroll: false,
-      });
+      expect(mockRouterReplace).not.toHaveBeenCalled();
+      expect(window.location.pathname).toBe("/settings");
+      expect(new URLSearchParams(window.location.search).get("tab")).toBe("modes");
+      expect(new URLSearchParams(window.location.search).get("source")).toBe("unit");
+      expect(window.location.hash).toBe("#preferences");
       const modeSwitch = container.querySelector(
         '[role="tabpanel"][data-state="active"] #mp-fc-audio',
       );
@@ -807,7 +810,7 @@ describe("StudyHub V3.2 — SettingsView Synchronous Tab Switch & URL Sync (V32-
         { persistRemote: false },
       );
 
-      // When async router.replace finally settles to ?tab=modes, Tab 2 stays active cleanly
+      // Next's search-param subscription observes the history update.
       mockSearchParamsString = "tab=modes";
       rerender(renderView());
       expect(

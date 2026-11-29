@@ -1,0 +1,361 @@
+{
+  "environment": "Local Chromium, production build, 390x844, no CPU/network throttling, same browser context and warm cache; five navigations per route. After-build variability check, not paired baseline trials or field CWV.",
+  "disposableAccountDeleted": true,
+  "rows": [
+    {
+      "route": "library",
+      "sample": 1,
+      "lcpMs": 164,
+      "cls": 0.0638052685019285,
+      "ttfbMs": 109.6000000089407,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 267.462
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 334.444
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 344.748
+        }
+      ]
+    },
+    {
+      "route": "library",
+      "sample": 2,
+      "lcpMs": 184,
+      "cls": 0.0638052685019285,
+      "ttfbMs": 148.30000001192093,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 303.325
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 332.978
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 346.437
+        }
+      ]
+    },
+    {
+      "route": "library",
+      "sample": 3,
+      "lcpMs": 164,
+      "cls": 0.0638052685019285,
+      "ttfbMs": 136.8999999910593,
+      "apiResponses": [
+        {
+          "path": "/api/sets",
+          "responseStartMs": 272.253
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 287.364
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 315.659
+        }
+      ]
+    },
+    {
+      "route": "library",
+      "sample": 4,
+      "lcpMs": 140,
+      "cls": 0.0638052685019285,
+      "ttfbMs": 122.3999999910593,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 260.936
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 254.939
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 289.717
+        }
+      ]
+    },
+    {
+      "route": "library",
+      "sample": 5,
+      "lcpMs": 124,
+      "cls": 0.0638052685019285,
+      "ttfbMs": 107.80000001192093,
+      "apiResponses": [
+        {
+          "path": "/api/sets",
+          "responseStartMs": 256.327
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 278.884
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 469.012
+        }
+      ]
+    },
+    {
+      "route": "study-set",
+      "sample": 1,
+      "lcpMs": 476,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 122.8999999910593,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 281.071
+        },
+        {
+          "path": "/api/sets/{set}",
+          "responseStartMs": 270.417
+        },
+        {
+          "path": "/api/checkpoints",
+          "responseStartMs": 273.532
+        },
+        {
+          "path": "/api/sets/{set}/questions",
+          "responseStartMs": 318.599
+        },
+        {
+          "path": "/api/sets/{set}/diagrams",
+          "responseStartMs": 364.097
+        }
+      ]
+    },
+    {
+      "route": "study-set",
+      "sample": 2,
+      "lcpMs": 436,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 125.29999999701977,
+      "apiResponses": [
+        {
+          "path": "/api/sets/{set}/questions",
+          "responseStartMs": 229.038
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 250.758
+        },
+        {
+          "path": "/api/sets/{set}",
+          "responseStartMs": 258.06
+        },
+        {
+          "path": "/api/checkpoints",
+          "responseStartMs": 268.542
+        },
+        {
+          "path": "/api/sets/{set}/diagrams",
+          "responseStartMs": 380.442
+        }
+      ]
+    },
+    {
+      "route": "study-set",
+      "sample": 3,
+      "lcpMs": 488,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 103.70000000298023,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 223.855
+        },
+        {
+          "path": "/api/checkpoints",
+          "responseStartMs": 264.123
+        },
+        {
+          "path": "/api/sets/{set}/questions",
+          "responseStartMs": 266.088
+        },
+        {
+          "path": "/api/sets/{set}",
+          "responseStartMs": 311.32
+        },
+        {
+          "path": "/api/sets/{set}/diagrams",
+          "responseStartMs": 363.365
+        }
+      ]
+    },
+    {
+      "route": "study-set",
+      "sample": 4,
+      "lcpMs": 440,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 108.3999999910593,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 244.059
+        },
+        {
+          "path": "/api/sets/{set}",
+          "responseStartMs": 264.712
+        },
+        {
+          "path": "/api/sets/{set}/questions",
+          "responseStartMs": 293.881
+        },
+        {
+          "path": "/api/checkpoints",
+          "responseStartMs": 305.376
+        },
+        {
+          "path": "/api/sets/{set}/diagrams",
+          "responseStartMs": 388.151
+        }
+      ]
+    },
+    {
+      "route": "study-set",
+      "sample": 5,
+      "lcpMs": 416,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 127.20000000298023,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 240.978
+        },
+        {
+          "path": "/api/sets/{set}",
+          "responseStartMs": 244.596
+        },
+        {
+          "path": "/api/sets/{set}/questions",
+          "responseStartMs": 249.351
+        },
+        {
+          "path": "/api/checkpoints",
+          "responseStartMs": 336.977
+        },
+        {
+          "path": "/api/sets/{set}/diagrams",
+          "responseStartMs": 372.913
+        }
+      ]
+    },
+    {
+      "route": "exam-builder",
+      "sample": 1,
+      "lcpMs": 156,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 118.70000000298023,
+      "apiResponses": [
+        {
+          "path": "/api/profile",
+          "responseStartMs": 229.031
+        },
+        {
+          "path": "/api/folders",
+          "responseStartMs": 220.728
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 235.736
+        }
+      ]
+    },
+    {
+      "route": "exam-builder",
+      "sample": 2,
+      "lcpMs": 144,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 108,
+      "apiResponses": [
+        {
+          "path": "/api/folders",
+          "responseStartMs": 214.51
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 228.041
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 245.912
+        }
+      ]
+    },
+    {
+      "route": "exam-builder",
+      "sample": 3,
+      "lcpMs": 144,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 111.69999998807907,
+      "apiResponses": [
+        {
+          "path": "/api/folders",
+          "responseStartMs": 214.036
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 230.292
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 242.294
+        }
+      ]
+    },
+    {
+      "route": "exam-builder",
+      "sample": 4,
+      "lcpMs": 136,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 105.5,
+      "apiResponses": [
+        {
+          "path": "/api/folders",
+          "responseStartMs": 230.628
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 231.564
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 249.968
+        }
+      ]
+    },
+    {
+      "route": "exam-builder",
+      "sample": 5,
+      "lcpMs": 156,
+      "cls": 0.00015648046240350995,
+      "ttfbMs": 122.59999999403954,
+      "apiResponses": [
+        {
+          "path": "/api/folders",
+          "responseStartMs": 193.118
+        },
+        {
+          "path": "/api/profile",
+          "responseStartMs": 217.296
+        },
+        {
+          "path": "/api/sets",
+          "responseStartMs": 227.643
+        }
+      ]
+    }
+  ]
+}

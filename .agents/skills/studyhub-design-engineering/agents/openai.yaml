@@ -1,0 +1,4 @@
+interface:
+  display_name: "StudyHub Design Engineering"
+  short_description: "Improve StudyHub UX, accessibility, and performance"
+  default_prompt: "Use $studyhub-design-engineering to improve this StudyHub flow and verify it in a real browser."

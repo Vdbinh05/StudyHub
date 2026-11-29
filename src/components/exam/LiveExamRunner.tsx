@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import styles from "@/components/learning/study-player.module.css";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -28,7 +29,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -1154,46 +1154,22 @@ export function LiveExamRunner({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_312px] lg:items-start">
         {/* Active Question Stage — ZERO answer disclosure pre-submit */}
         <div className="mx-auto w-full max-w-3xl space-y-4">
-          <Card>
-            <CardContent className="space-y-5 py-5 sm:py-6">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline" className="tabular-nums">
-                    {lText(locale, "Câu", "Question")} {currentIndex + 1} /{" "}
-                    {questions.length}
-                  </Badge>
-                  {showSubjectNames && currentQuestion.source_subject_title ? (
-                    <Badge variant="accent">
-                      {currentQuestion.source_subject_title}
-                    </Badge>
-                  ) : null}
-                  {showChapterNames && currentQuestion.chapter_snapshot ? (
-                    <Badge variant="secondary">
-                      {currentQuestion.chapter_snapshot}
-                    </Badge>
-                  ) : null}
-                  {currentQuestion.question_type === "multiple_choice" ? (
-                    <Badge variant="outline">
-                      {lText(locale, "Chọn nhiều đáp án", "Multiple choice")}
-                    </Badge>
-                  ) : null}
+          <Card className={styles.examPaper}>
+            <CardContent className="space-y-5 px-4 py-4 sm:space-y-6 sm:px-8 sm:py-7">
+              <div className={styles.examRunningHead}>
+                <div className="min-w-0 space-y-1.5">
+                  <h2 className={styles.examNumber}>
+                    {lText(locale, "Câu", "Question")} {currentIndex + 1}
+                    <span className="ml-2 font-sans text-sm font-medium text-muted-foreground">/ {questions.length}</span>
+                  </h2>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {showSubjectNames && currentQuestion.source_subject_title ? <span>{currentQuestion.source_subject_title}</span> : null}
+                    {showChapterNames && currentQuestion.chapter_snapshot ? <span>{currentQuestion.chapter_snapshot}</span> : null}
+                    {currentQuestion.question_type === "multiple_choice" ? <span className="font-semibold text-primary">{lText(locale, "Chọn nhiều đáp án", "Multiple choice")}</span> : null}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant={showConfidenceBar ? "secondary" : "ghost"}
-                    size="sm"
-                    className="min-h-11 sm:min-h-9 shrink-0 text-xs"
-                    aria-pressed={showConfidenceBar}
-                    onClick={() => setShowConfidenceBar((v) => !v)}
-                  >
-                    <Gauge className="size-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">
-                      {lText(locale, "Độ tự tin", "Confidence")}
-                    </span>
-                  </Button>
-
                   {allowMarkForReview ? (
                     <Button
                       type="button"
@@ -1205,6 +1181,7 @@ export function LiveExamRunner({
                           "bg-warning-subtle text-warning-subtle-foreground hover:bg-warning-subtle/80",
                       )}
                       aria-pressed={currentRecord.isFlagged}
+                      aria-label={currentRecord.isFlagged ? t("exam.unflagQuestion") : t("exam.flagQuestion")}
                       onClick={handleToggleFlag}
                     >
                       <Flag
@@ -1227,21 +1204,6 @@ export function LiveExamRunner({
                 </div>
               </div>
 
-              {/* Optional Pre-Answer Confidence Selector (Metacognitive Analytics Only — NEVER Changes Score!) */}
-              <ConfidenceSelector
-                enabled={showConfidenceBar}
-                value={currentRecord.confidence ?? null}
-                onChange={(conf) =>
-                  updateCurrentRecord((prev) => ({
-                    ...prev,
-                    confidence: conf,
-                  }))
-                }
-                keyboardMode="none"
-                isExamContext
-                compact
-              />
-
               {/* All 12 V3 Exam Question Types Renderer (React.memo + stable callbacks — P1-4) */}
               <V3ExamQuestionBody
                 question={currentQuestion}
@@ -1250,6 +1212,37 @@ export function LiveExamRunner({
                 onChangeTyped={handleChangeTyped}
                 onChangeStructured={handleChangeStructured}
               />
+
+              <div className="space-y-2 border-t border-border pt-2">
+                <Button
+                  type="button"
+                  variant={showConfidenceBar ? "secondary" : "ghost"}
+                  size="sm"
+                  className="min-h-11 gap-2 text-sm"
+                  aria-expanded={showConfidenceBar}
+                  aria-label={lText(locale, "Độ tự tin", "Confidence")}
+                  onClick={() => setShowConfidenceBar((v) => !v)}
+                >
+                  <Gauge className="size-3.5" aria-hidden="true" />
+                  <span>
+                    {lText(locale, "Độ tự tin", "Confidence")}
+                  </span>
+                </Button>
+                {/* Optional Pre-Answer Confidence Selector (Metacognitive Analytics Only — NEVER Changes Score!) */}
+                <ConfidenceSelector
+                  enabled={showConfidenceBar}
+                  value={currentRecord.confidence ?? null}
+                  onChange={(conf) =>
+                    updateCurrentRecord((prev) => ({
+                      ...prev,
+                      confidence: conf,
+                    }))
+                  }
+                  keyboardMode="none"
+                  isExamContext
+                  compact
+                />
+              </div>
             </CardContent>
           </Card>
 
@@ -1293,8 +1286,8 @@ export function LiveExamRunner({
 
         {/* Desktop Right Navigator Rail (Conditionally mounted ONLY on >=1024px — P1-4!) */}
         {isDesktopLg ? (
-          <aside className="sticky top-20 rounded-xl border border-border bg-card p-4 shadow-xs">
-            <h2 className="mb-3 text-sm font-semibold">
+          <aside className="sticky top-24 border-l border-border pl-6">
+            <h2 className="notebook-title mb-4 text-2xl">
               {t("exam.questionNavigator")}
             </h2>
             <ExamNavigatorGrid
@@ -1313,7 +1306,7 @@ export function LiveExamRunner({
       </div>
 
       {/* Mobile Sticky Bottom Action Bar (<lg, compact single row <12% viewport height) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-2 py-2 backdrop-blur-xs lg:hidden pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card px-2 py-2 lg:hidden pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-xl items-center gap-1.5">
           <Button
             type="button"

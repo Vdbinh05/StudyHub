@@ -172,16 +172,16 @@ export function ExamHubClient() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {lText(locale, "Trung tâm Đề thi & Chu kỳ Phủ", "Exams, Presets & Coverage Hub")}
+          <h1 className="notebook-title text-4xl leading-tight text-foreground sm:text-5xl">
+            {lText(locale, "Đề thi thử", "Practice exams")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {lText(
               locale,
-              "Khởi chạy đề thi thử nhanh, quản lý mẫu đề nhiều môn và theo dõi tiến độ phủ 100% ngân hàng câu hỏi.",
-              "Launch quick tests, manage multi-subject presets, and track 100% Full Coverage exam cycles.",
+              "Tiếp tục bài đang làm hoặc chọn tài liệu cho đề thi mới.",
+              "Resume an attempt or choose material for a new exam.",
             )}
           </p>
         </div>
@@ -201,52 +201,6 @@ export function ExamHubClient() {
           </Button>
         </div>
       </div>
-
-      {/* Quick Test Fast-Path Strip */}
-      <Card>
-        <CardContent className="space-y-3 py-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Zap className="size-4 text-primary" aria-hidden="true" />
-              {lText(locale, "Thi nhanh 1 chạm", "Quick Test Strip")}
-            </h2>
-            <Link
-              href="/exams/new"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              {lText(locale, "Tùy chỉnh chi tiết →", "Full customization →")}
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { key: "20", label: lText(locale, "20 câu · 15p", "20Q · 15m"), count: 20 as const, mins: 15 },
-                { key: "50", label: lText(locale, "50 câu · 45p", "50Q · 45m"), count: 50 as const, mins: 45 },
-                { key: "100", label: lText(locale, "100 câu · 90p", "100Q · 90m"), count: 100 as const, mins: 90 },
-                { key: "250", label: lText(locale, "250 câu · 180p", "250Q · 180m"), count: 250 as const, mins: 180 },
-                { key: "all", label: lText(locale, "Tất cả · Không giờ", "All · Untimed"), count: "all" as const, mins: null },
-              ] as const
-            ).map((item) => (
-              <Button
-                key={item.key}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-10 tabular-nums"
-                disabled={quickBusyKey !== null || allSets.length === 0}
-                onClick={() => void handleQuickStart(item.key, item.count, item.mins)}
-              >
-                {quickBusyKey === item.key ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Play className="size-3.5 text-primary" aria-hidden="true" />
-                )}
-                {item.label}
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Active In-Progress Exams */}
       {activeExams.length > 0 ? (
@@ -288,38 +242,58 @@ export function ExamHubClient() {
         </section>
       ) : null}
 
-      {/* Full Coverage Cycles Dashboard */}
-      <section className="space-y-3" aria-labelledby="coverage-cycles-heading">
-        <div className="flex items-center justify-between gap-2">
-          <h2
-            id="coverage-cycles-heading"
-            className="flex items-center gap-2 text-lg font-semibold"
-          >
-            <Layers className="size-5 text-primary" aria-hidden="true" />
-            {lText(locale, "Chu kỳ Phủ 100% Ngân hàng", "Full Coverage Cycles")}
-          </h2>
-        </div>
-        <CoverageCyclesSection />
-      </section>
-
-      {/* Saved Exam Presets */}
-      <section className="space-y-3" aria-labelledby="exam-presets-heading">
-        <h2
-          id="exam-presets-heading"
-          className="flex items-center gap-2 text-lg font-semibold"
-        >
-          <Bookmark className="size-5 text-primary" aria-hidden="true" />
-          {lText(locale, "Mẫu đề thi đã lưu", "Saved Exam Presets")}
-        </h2>
-        <ExamPresetsSection />
-      </section>
+      {/* Quick Test Fast-Path Strip */}
+      <Card className="notebook-sheet border-l-4 border-l-primary py-0">
+        <CardContent className="grid gap-4 py-5 lg:grid-cols-[11rem_minmax(0,1fr)] lg:items-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:block">
+            <h2 className="notebook-title flex items-center gap-2 text-2xl">
+              <Zap className="size-4 text-primary" aria-hidden="true" />
+              {lText(locale, "Thi nhanh", "Quick test")}
+            </h2>
+            <Link
+              href="/exams/new"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              {lText(locale, "Tùy chỉnh chi tiết →", "Full customization →")}
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { key: "20", label: lText(locale, "20 câu · 15p", "20Q · 15m"), count: 20 as const, mins: 15 },
+                { key: "50", label: lText(locale, "50 câu · 45p", "50Q · 45m"), count: 50 as const, mins: 45 },
+                { key: "100", label: lText(locale, "100 câu · 90p", "100Q · 90m"), count: 100 as const, mins: 90 },
+                { key: "250", label: lText(locale, "250 câu · 180p", "250Q · 180m"), count: 250 as const, mins: 180 },
+                { key: "all", label: lText(locale, "Tất cả · Không giờ", "All · Untimed"), count: "all" as const, mins: null },
+              ] as const
+            ).map((item) => (
+              <Button
+                key={item.key}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 tabular-nums"
+                disabled={quickBusyKey !== null || allSets.length === 0}
+                onClick={() => void handleQuickStart(item.key, item.count, item.mins)}
+              >
+                {quickBusyKey === item.key ? (
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Play className="size-3.5 text-primary" aria-hidden="true" />
+                )}
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Completed Exams */}
       <section className="space-y-3" aria-labelledby="recent-exams-heading">
         <div className="flex items-center justify-between gap-2">
           <h2
             id="recent-exams-heading"
-            className="flex items-center gap-2 text-lg font-semibold"
+            className="notebook-title flex items-center gap-2 text-2xl"
           >
             <ClipboardList className="size-5 text-primary" aria-hidden="true" />
             {lText(locale, "Bài thi gần đây", "Recent Completed Exams")}
@@ -429,6 +403,32 @@ export function ExamHubClient() {
           </CardContent>
         </Card>
       </section>
+      {/* Full Coverage Cycles Dashboard */}
+      <section className="space-y-3" aria-labelledby="coverage-cycles-heading">
+        <div className="flex items-center justify-between gap-2">
+          <h2
+            id="coverage-cycles-heading"
+            className="notebook-title flex items-center gap-2 text-2xl"
+          >
+            <Layers className="size-5 text-primary" aria-hidden="true" />
+            {lText(locale, "Chu kỳ Phủ 100% Ngân hàng", "Full Coverage Cycles")}
+          </h2>
+        </div>
+        <CoverageCyclesSection />
+      </section>
+
+      {/* Saved Exam Presets */}
+      <section className="space-y-3" aria-labelledby="exam-presets-heading">
+        <h2
+          id="exam-presets-heading"
+          className="notebook-title flex items-center gap-2 text-2xl"
+        >
+          <Bookmark className="size-5 text-primary" aria-hidden="true" />
+          {lText(locale, "Mẫu đề thi đã lưu", "Saved Exam Presets")}
+        </h2>
+        <ExamPresetsSection />
+      </section>
+
     </div>
   );
 }

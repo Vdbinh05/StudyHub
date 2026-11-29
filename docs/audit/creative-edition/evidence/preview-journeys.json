@@ -1,0 +1,47 @@
+{
+  "stage": "preview",
+  "baseURL": "http://127.0.0.1:3090",
+  "browser": "159.0.8154.6",
+  "date": "2026-11-29T18:30:16.362Z",
+  "steps": [
+    {
+      "name": "landing",
+      "pass": true
+    },
+    {
+      "name": "dashboard",
+      "pass": true
+    },
+    {
+      "name": "study-mobile",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    {
+      "key": "landing-1440",
+      "overflow": 0
+    },
+    {
+      "key": "dashboard-1440",
+      "overflow": 0
+    },
+    {
+      "key": "library-1440",
+      "overflow": 0
+    },
+    {
+      "key": "mobile-nav",
+      "overflow": 0
+    },
+    {
+      "key": "flashcards-390",
+      "overflow": 0
+    },
+    {
+      "key": "answer-390",
+      "overflow": 0
+    }
+  ]
+}

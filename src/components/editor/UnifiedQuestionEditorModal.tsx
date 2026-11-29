@@ -907,7 +907,7 @@ function UnifiedQuestionEditorModalInner({
     <>
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent
-          className="flex max-h-[92dvh] w-[calc(100vw-1rem)] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:w-full"
+          className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:w-[calc(100vw-3rem)] sm:max-w-4xl"
           onEscapeKeyDown={(event) => {
             if (isDirtyRef.current || savingRef.current) {
               event.preventDefault();
@@ -926,7 +926,7 @@ function UnifiedQuestionEditorModalInner({
             <div className="flex flex-wrap items-start justify-between gap-2 pr-8">
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <DialogTitle className="text-base sm:text-lg">
+                  <DialogTitle className="notebook-title text-xl sm:text-2xl">
                     {questionId
                       ? vi
                         ? "Chỉnh sửa câu hỏi"
@@ -951,8 +951,8 @@ function UnifiedQuestionEditorModalInner({
                 </div>
                 <DialogDescription className="text-xs">
                   {vi
-                    ? "Hỗ trợ 12 dạng câu hỏi & thẻ ghi nhớ, đa ảnh câu hỏi, từng đáp án A/B/C/D, ảnh giải thích và dán ảnh nhanh (Ctrl+V)."
-                    : "Supports 12 question types & flashcards, multi-image prompts, per-option images (A/B/C/D), explanation images, and Ctrl+V paste."}
+                    ? "Hỗ trợ 12 dạng câu hỏi & thẻ ghi nhớ."
+                    : "Supports 12 question types and flashcards."}
                 </DialogDescription>
               </div>
 
@@ -1216,8 +1216,8 @@ function UnifiedQuestionEditorModalInner({
                   </div>
                 )}
 
-                {/* Metadata Strip */}
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid min-w-0 items-start gap-4 md:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
+                <div className="grid min-w-0 grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3.5 md:grid-cols-1 [&>div:first-child]:col-span-2 md:[&>div:first-child]:col-span-1">
                   <div className="space-y-1.5">
                     <Label htmlFor="uq-type">{vi ? "Dạng câu hỏi" : "Question type"}</Label>
                     <Select
@@ -1329,6 +1329,7 @@ function UnifiedQuestionEditorModalInner({
                   </div>
                 </div>
 
+                <div className="min-w-0 space-y-5">
                 {/* Question Prompt + Multi-Image Zone (zone-scoped Ctrl+V paste!) */}
                 <div
                   onPaste={(event) => {
@@ -1339,7 +1340,7 @@ function UnifiedQuestionEditorModalInner({
                       promptMediaRef.current?.pasteFiles(pastedImages);
                     }
                   }}
-                  className="space-y-3 rounded-xl border border-border/80 bg-muted/10 p-3.5"
+                  className="space-y-3 border-b border-border pb-5"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1565,6 +1566,8 @@ function UnifiedQuestionEditorModalInner({
                       )}
                     </div>
                   )}
+                </div>
+                </div>
                 </div>
               </form>
             )}

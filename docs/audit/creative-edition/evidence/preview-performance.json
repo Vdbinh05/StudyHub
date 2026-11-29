@@ -1,0 +1,81 @@
+{
+  "stage": "preview",
+  "baseURL": "http://127.0.0.1:3090",
+  "browser": "159.0.8154.6",
+  "viewport": "390x844",
+  "sampleCount": 5,
+  "cpu": 4,
+  "source": "local next start",
+  "navigation": [
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 848,
+      "jsBytes": 1126636
+    },
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 640,
+      "jsBytes": 1126636
+    },
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 672,
+      "jsBytes": 1126636
+    },
+    {
+      "name": "library",
+      "cls": 0.03901554114804077,
+      "lcp": 196,
+      "jsBytes": 1030946
+    },
+    {
+      "name": "library",
+      "cls": 0.03901554114804077,
+      "lcp": 352,
+      "jsBytes": 1030946
+    },
+    {
+      "name": "library",
+      "cls": 0.03901554114804077,
+      "lcp": 204,
+      "jsBytes": 1030946
+    }
+  ],
+  "samples": {
+    "flip": [
+      77.09999999403954,
+      26.5,
+      35.70000000298023,
+      31.700000002980232,
+      29.900000005960464
+    ],
+    "filter": [
+      73,
+      95.5,
+      32.19999998807907,
+      38.6000000089407,
+      23.900000005960464
+    ]
+  },
+  "trace": {
+    "events": 59345,
+    "drawFrameEvents": 111,
+    "droppedFrameEvents": 5,
+    "layerTreeActivations": 148,
+    "layoutMs": 116.263,
+    "layoutEvents": 21,
+    "tasksOver50ms": 3,
+    "maxTaskMs": 89.655
+  },
+  "filterControl": "Four native labeled radio choices",
+  "filterSelections": [
+    "multiple_choice",
+    "all",
+    "multiple_choice",
+    "all",
+    "multiple_choice"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "stage": "baseline",
+  "viewport": "390x844",
+  "cpu": 4,
+  "cache": "disabled for landing; enabled for study",
+  "landing": [
+    {
+      "lcp": 2088,
+      "element": "IMG",
+      "cls": 0,
+      "jsTransferBytes": 203950,
+      "imageTransferBytes": 127928,
+      "requests": 22
+    },
+    {
+      "lcp": 728,
+      "element": "IMG",
+      "cls": 0,
+      "jsTransferBytes": 203950,
+      "imageTransferBytes": 127928,
+      "requests": 22
+    },
+    {
+      "lcp": 728,
+      "element": "IMG",
+      "cls": 0,
+      "jsTransferBytes": 203950,
+      "imageTransferBytes": 127928,
+      "requests": 22
+    }
+  ],
+  "layers": {
+    "landingMaxDrawn": null,
+    "flashcardMaxDrawn": null,
+    "flashcardFinalDrawn": null,
+    "updates": 0
+  }
+}

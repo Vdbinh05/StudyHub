@@ -1,0 +1,127 @@
+{
+  "runId": "e054b5a9-85cf-42ed-a961-b70d67962fd5",
+  "startedAt": "2026-11-29T17:10:12.653Z",
+  "baseURL": "http://localhost:3053",
+  "testFiles": [
+    "studyhub.spec.ts",
+    "authenticated-journey.spec.ts",
+    "v3-complete-learning.spec.ts",
+    "batch-import.spec.ts"
+  ],
+  "status": "failed",
+  "exitCode": 1,
+  "cleanup": [
+    {
+      "slot": "B",
+      "userId": "db4d9d5a-162c-4692-8270-7d70eae9e53c",
+      "removedObjects": 0,
+      "deleted": true
+    },
+    {
+      "slot": "A",
+      "userId": "b4f3ac87-38c5-4869-8f49-7cfe06dd5043",
+      "removedObjects": 0,
+      "deleted": true
+    }
+  ],
+  "errors": [],
+  "browser": {
+    "status": "failed",
+    "durationMs": 101440.987,
+    "tests": [
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 1: Core study, Folder/Set CRUD, 50-Q import, 5 modes, timed exam anti-leak + F5 reload, Settings, Sharing & 2-account RLS isolation",
+        "file": "authenticated-journey.spec.ts",
+        "line": 131,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 38717,
+        "errors": []
+      },
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 2: V2.0 Universal Custom Exam Builder (/exams/new), Multi-Subject Strategies, Presets, F5 Reload & Mixed-Subject Results",
+        "file": "authenticated-journey.spec.ts",
+        "line": 383,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 18768,
+        "errors": []
+      },
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 3: V2.0 Full Coverage / No-Repeat Cycle (10Q -> 5 + 5, ZERO overlap, 100% completion)",
+        "file": "authenticated-journey.spec.ts",
+        "line": 476,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 14732,
+        "errors": []
+      },
+      {
+        "title": "batch-import.spec.ts > StudyHub V3.3 Batch Import — Production Reachability, Security, Responsive & i18n E2E > unauthenticated /import and /sets/new redirect cleanly to /login, security APIs enforce 401/no-store, and templates stream cleanly",
+        "file": "batch-import.spec.ts",
+        "line": 178,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 3870,
+        "errors": []
+      },
+      {
+        "title": "batch-import.spec.ts > StudyHub V3.3 Live Authenticated Multi-File Batch Import & Smart Review > authenticated multi-file DOCX batch, legacy .doc error, slow-network retry, 9 Smart Review cards, Light/Dark & mobile 390px",
+        "file": "batch-import.spec.ts",
+        "line": 280,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 11412,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > HTTP security headers & production CSP hygiene are enforced on landing page",
+        "file": "studyhub.spec.ts",
+        "line": 16,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 17,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > API health and EduQuiz import template endpoints work deterministically",
+        "file": "studyhub.spec.ts",
+        "line": 42,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 15,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > public & auth pages render cleanly with semantic <h1> and zero uncaught errors",
+        "file": "studyhub.spec.ts",
+        "line": 63,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 3672,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > custom 404 page renders localized StudyHub NotFoundView instead of raw Next.js 404",
+        "file": "studyhub.spec.ts",
+        "line": 108,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 746,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > Light/Dark theme toggle, VI/EN language toggle, <title>, and skip link localization work cleanly",
+        "file": "studyhub.spec.ts",
+        "line": 121,
+        "expectedStatus": "passed",
+        "status": "failed",
+        "durationMs": 6430,
+        "errors": [
+          "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('h1')\nExpected substring: \u001b[32m\"Tự học\"\u001b[39m\nReceived string:    \u001b[31m\"Học theo nhịp của riêng bạn.\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('h1') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('h1')\u001b[22m\n\u001b[2m    14 × locator resolved to <h1 class=\"_4R0XJG_heroTitle\">…</h1>\u001b[22m\n\u001b[2m       - unexpected value \"Học theo nhịp của riêng bạn.\"\u001b[22m\n"
+        ]
+      }
+    ]
+  },
+  "finishedAt": "2026-11-29T17:11:58.633Z"
+}

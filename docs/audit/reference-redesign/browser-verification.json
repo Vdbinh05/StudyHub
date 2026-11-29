@@ -1,0 +1,268 @@
+{
+  "aggregateFromMultipleRuns": true,
+  "baseURL": "http://localhost:3053",
+  "note": "Earlier failed runs retained. Obsolete headline assertions and collapsed deck-options navigation were updated for the intentional redesign; later successful outcomes replace those assertions. No runtime application changes were made during these browser runs.",
+  "runs": [
+    {
+      "name": "core-journeys",
+      "status": "failed",
+      "source": "runs/core-journeys.json",
+      "verifiedCleanup": true
+    },
+    {
+      "name": "public-and-initial-v3",
+      "status": "failed",
+      "source": "runs/public-and-initial-v3.json",
+      "verifiedCleanup": true
+    },
+    {
+      "name": "final-v3",
+      "status": "passed",
+      "source": "runs/final-v3.json",
+      "verifiedCleanup": true
+    }
+  ],
+  "passed": 35,
+  "unresolvedFailures": [],
+  "tests": [
+    {
+      "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 1: Core study, Folder/Set CRUD, 50-Q import, 5 modes, timed exam anti-leak + F5 reload, Settings, Sharing & 2-account RLS isolation",
+      "file": "authenticated-journey.spec.ts",
+      "status": "passed",
+      "durationMs": 38717,
+      "source": "runs/core-journeys.json"
+    },
+    {
+      "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 2: V2.0 Universal Custom Exam Builder (/exams/new), Multi-Subject Strategies, Presets, F5 Reload & Mixed-Subject Results",
+      "file": "authenticated-journey.spec.ts",
+      "status": "passed",
+      "durationMs": 18768,
+      "source": "runs/core-journeys.json"
+    },
+    {
+      "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 3: V2.0 Full Coverage / No-Repeat Cycle (10Q -> 5 + 5, ZERO overlap, 100% completion)",
+      "file": "authenticated-journey.spec.ts",
+      "status": "passed",
+      "durationMs": 14732,
+      "source": "runs/core-journeys.json"
+    },
+    {
+      "title": "batch-import.spec.ts > StudyHub V3.3 Batch Import — Production Reachability, Security, Responsive & i18n E2E > unauthenticated /import and /sets/new redirect cleanly to /login, security APIs enforce 401/no-store, and templates stream cleanly",
+      "file": "batch-import.spec.ts",
+      "status": "passed",
+      "durationMs": 3870,
+      "source": "runs/core-journeys.json"
+    },
+    {
+      "title": "batch-import.spec.ts > StudyHub V3.3 Live Authenticated Multi-File Batch Import & Smart Review > authenticated multi-file DOCX batch, legacy .doc error, slow-network retry, 9 Smart Review cards, Light/Dark & mobile 390px",
+      "file": "batch-import.spec.ts",
+      "status": "passed",
+      "durationMs": 11412,
+      "source": "runs/core-journeys.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > HTTP security headers & production CSP hygiene are enforced on landing page",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 34,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > API health and EduQuiz import template endpoints work deterministically",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 12,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > public & auth pages render cleanly with semantic <h1> and zero uncaught errors",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 3702,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > custom 404 page renders localized StudyHub NotFoundView instead of raw Next.js 404",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 784,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > Light/Dark theme toggle, VI/EN language toggle, <title>, and skip link localization work cleanly",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 1629,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > protected V1 & V2 routes redirect cleanly to /login without 503 storms or raw env-var leaks (SH-026)",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 5828,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > prefers-reduced-motion renders cleanly without hiding or breaking interactive content",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 749,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport small-mobile-360 (360x800) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2417,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport mobile-390 (390x844) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2427,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport tablet-portrait-768 (768x1024) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2475,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport laptop-1024 (1024x768) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2457,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1440 (1440x900) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2450,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1920 (1920x1080) has zero horizontal overflow and accessible focus",
+      "file": "studyhub.spec.ts",
+      "status": "passed",
+      "durationMs": 2533,
+      "source": "runs/public-and-initial-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T1: PWA manifest/icons, SW no-store, /offline, ? Shortcut Help Modal & Settings Mode Preferences persistence",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 5505,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T2: Multimedia PNG/WAV uploads, Rich Text + KaTeX, Image-only Options, Image Lightbox, DOCX V3 media preview & PDF text vs scanned detection",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 11706,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T3: All 12 Question Types live exam scoring + Confidence Neutrality, Bulk Edit, Ctrl+K Search & Hard Exam Guard, 2-Account Notes/Reports & Vietnamese PDF Export",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 23014,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T4: Spell Mode, Audio Flashcards, Advanced Learn, Review Mistakes, Resume Checkpoint across F5 & Scoped Reset Progress preserving Exam History",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 14483,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T5: Visual Diagram Mode (/sets/[id]/diagrams, /diagrams/[id]/edit, /diagrams/[id]/study) + Mobile 390px & 2-Account RLS",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 12944,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T6: True Offline PWA (Download -> setOffline(true) -> Offline Study -> Refresh Offline -> setOffline(false) -> Sync Queue -> Account-Switch IDB Isolation)",
+      "file": "v3-complete-learning.spec.ts",
+      "status": "passed",
+      "durationMs": 12016,
+      "source": "runs/final-v3.json"
+    },
+    {
+      "title": "mobile question editing and multimedia duplicate review",
+      "file": "authoring-notebook.spec.ts",
+      "status": "passed",
+      "durationMs": 15621,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "statistics range updates without an RSC round trip and preserves URL context",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 3899,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "settings tabs update locally and preserve deep-link context",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 4118,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "mobile keyboard focus, Personal sheet and active exam controls remain accessible",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 8954,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "production import worker returns its analysis and saves the parsed questions",
+      "file": "import-worker-production.spec.ts",
+      "status": "passed",
+      "durationMs": 8874,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "a failed file parse can be retried without selecting or losing the file",
+      "file": "import-worker-production.spec.ts",
+      "status": "passed",
+      "durationMs": 10014,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "filter selection and folder dismissal do not wait for server navigation",
+      "file": "library-filter-responsive.spec.ts",
+      "status": "passed",
+      "durationMs": 3276,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "import and set drafts survive canceled navigation on mobile",
+      "file": "unsaved-study-work.spec.ts",
+      "status": "passed",
+      "durationMs": 22868,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "ok 1 [chromium] › tests\\e2e\\reference-redesign.spec.ts:26:3 › reference-driven redesign interaction contracts › flashcard flip and navigation follow rapid keyboard intent without animation locks (1.8s)",
+      "status": "passed",
+      "source": "after/focused-browser-results.json"
+    },
+    {
+      "title": "ok 2 [chromium] › tests\\e2e\\reference-redesign.spec.ts:53:3 › reference-driven redesign interaction contracts › both account and OS reduced-motion preferences remove the 3D flip (6.1s)",
+      "status": "passed",
+      "source": "after/focused-browser-results.json"
+    },
+    {
+      "title": "ok 3 [chromium] › tests\\e2e\\reference-redesign.spec.ts:78:3 › reference-driven redesign interaction contracts › desktop quick create and mobile personal sheet preserve keyboard focus (2.1s)",
+      "status": "passed",
+      "source": "after/focused-browser-results.json"
+    }
+  ]
+}

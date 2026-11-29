@@ -29,6 +29,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
+        "border-border border-b pb-4",
         stackActions
           ? "flex flex-col gap-3"
           : "flex flex-wrap items-start justify-between gap-x-6 gap-y-3",
@@ -37,7 +38,7 @@ export function PageHeader({
     >
       <div
         className={cn(
-          "min-w-0 space-y-1",
+          "min-w-0 space-y-2",
           !stackActions && "basis-72 flex-1",
         )}
       >
@@ -62,7 +63,7 @@ export function PageHeader({
             ))}
           </nav>
         )}
-        <h1 className="text-foreground text-2xl font-bold tracking-tight text-balance sm:text-[1.75rem]">
+        <h1 className="text-foreground font-[Spectral,Georgia,serif] text-[2.15rem] leading-[1.15] font-medium tracking-[-.045em] text-balance sm:text-[2.8rem]">
           {title}
         </h1>
         {description && (

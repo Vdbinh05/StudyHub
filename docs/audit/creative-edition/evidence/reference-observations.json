@@ -1,0 +1,4179 @@
+{
+  "browser": "159.0.8154.6",
+  "url": "https://studyhub.world",
+  "runs": [
+    {
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "steps": [
+        {
+          "label": "pointer hover, press, drag outside and release",
+          "pass": true
+        },
+        {
+          "label": "open and dismiss desktop Study menu",
+          "pass": true
+        },
+        {
+          "label": "scroll down then open FAQ",
+          "pass": true
+        },
+        {
+          "label": "theme cycle",
+          "pass": true
+        },
+        {
+          "label": "open sign-in and inspect actual form",
+          "pass": true
+        }
+      ],
+      "styles": {
+        "hero": {
+          "size": "72px",
+          "lineHeight": "72px",
+          "weight": "700"
+        },
+        "cta": {
+          "transition": "0.3s cubic-bezier(0, 0, 0.2, 1)",
+          "background": "linear-gradient(rgba(129, 123, 244, 0.95), rgb(129, 123, 244))",
+          "transform": "none",
+          "scale": "none"
+        },
+        "press": {
+          "transform": "matrix(0.981714, 0, 0, 0.981714, 0, 0)",
+          "scale": "none",
+          "transition": "transform 0.1s"
+        },
+        "mastheadHeading": {
+          "size": "20px",
+          "lineHeight": "28px",
+          "weight": "700"
+        }
+      },
+      "samples": [
+        {
+          "label": "first headline",
+          "y": 0,
+          "theme": "dark lenis",
+          "animations": [
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "CTA hover",
+          "y": 519,
+          "theme": "dark lenis lenis-scrolling",
+          "animations": [
+            {
+              "name": "backdrop-filter",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "box-shadow",
+              "target": "BUTTON",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "transform",
+              "target": "BUTTON",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "none",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(0px, -2px) rotate(0deg) skew(0deg, 0deg) skewY(0deg) scaleX(1.02) scaleY(1.02)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 60,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 120,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 180,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "nav menu",
+          "y": 0,
+          "theme": "dark lenis lenis-scrolling",
+          "animations": [
+            {
+              "name": "background-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 96.49995288445548,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "height",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "width",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 108.4865297605454,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "backdrop-filter",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "background-color",
+              "target": "BUTTON",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 150,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "color",
+              "target": "svg",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "transform",
+              "target": "svg",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "none",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(0px) rotate(180deg) skew(0deg, 0deg) skewY(0deg) scaleX(1) scaleY(1)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "scroll",
+          "y": 631,
+          "theme": "dark lenis lenis-scrolling lenis-smooth",
+          "animations": [
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 60,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 120,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 180,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 240,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 300,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 360,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 420,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "FAQ",
+          "y": 3393,
+          "theme": "dark lenis lenis-scrolling",
+          "animations": [
+            {
+              "name": "transform",
+              "target": "svg",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "none",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(0px) rotate(180deg) skew(0deg, 0deg) skewY(0deg) scaleX(1) scaleY(1)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 60,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 120,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 180,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 240,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 300,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 360,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 420,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "hero-fade-up",
+              "target": "H2",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(16px)",
+                  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+                }
+              ]
+            },
+            {
+              "name": "hero-fade-up",
+              "target": "P",
+              "timing": {
+                "delay": 100,
+                "direction": "normal",
+                "duration": 500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(16px)",
+                  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "theme",
+          "y": 0,
+          "theme": "lenis lenis-scrolling light",
+          "animations": [
+            {
+              "name": "background-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "ease",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "color",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "backdrop-filter",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-bottom-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-left-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-right-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "border-top-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "background-color",
+              "target": "NAV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "auth",
+          "y": 0,
+          "theme": "light",
+          "animations": [
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "spin",
+              "target": "svg",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "none",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "fade-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(10px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "steps": [
+        {
+          "label": "open mobile menu",
+          "pass": true
+        },
+        {
+          "label": "close mobile menu and scroll",
+          "pass": true
+        }
+      ],
+      "styles": {
+        "hero": {
+          "size": "36px",
+          "lineHeight": "45px",
+          "weight": "700"
+        },
+        "cta": {
+          "transition": "0.3s cubic-bezier(0, 0, 0.2, 1)",
+          "background": "linear-gradient(rgba(129, 123, 244, 0.95), rgb(129, 123, 244))",
+          "transform": "none",
+          "scale": "none"
+        },
+        "mastheadHeading": {
+          "size": "18px",
+          "lineHeight": "28px",
+          "weight": "700"
+        }
+      },
+      "samples": [
+        {
+          "label": "first headline",
+          "y": 0,
+          "theme": "dark lenis",
+          "animations": [
+            {
+              "name": "opacity",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 300,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "1",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "0",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "opacity",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 700,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "transform",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 700,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px, 16px) rotate(0deg) skew(0deg, 0deg) skewY(0deg) scaleX(1) scaleY(1)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(0px) rotate(0deg) skew(0deg, 0deg) skewY(0deg) scaleX(1) scaleY(1)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "skeleton-shimmer",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "ease-in-out"
+                },
+                {
+                  "offset": 1,
+                  "easing": "ease-in-out"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mobile drawer",
+          "y": 0,
+          "theme": "dark lenis",
+          "animations": [
+            {
+              "name": "background-color",
+              "target": "BUTTON",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "endDelay": 0,
+                "fill": "backwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "enter",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 150,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translate3d(0px, 0px, 0px) scale3d(1, 1, 1) rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "none",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "enter",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 500,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "1",
+                  "transform": "translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotate(0deg)",
+                  "easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "none",
+                  "easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "waapi",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 1200,
+                "easing": "ease-out",
+                "endDelay": 0,
+                "fill": "both",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": null,
+                  "opacity": "0",
+                  "easing": "linear"
+                },
+                {
+                  "offset": null,
+                  "opacity": "1",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mobile scroll",
+          "y": 0,
+          "theme": "dark lenis lenis-scrolling",
+          "animations": [
+            {
+              "name": "moveVertical",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 30000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translateY(50%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translateY(-50%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "reverse",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "moveHorizontal",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 40000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "translate(50%) translateY(10%)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-50%) translateY(-10%)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "moveInCircle",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 20000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "rotate(0deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 0.5,
+                  "transform": "rotate(180deg)",
+                  "easing": "ease"
+                },
+                {
+                  "offset": 1,
+                  "transform": "rotate(360deg)",
+                  "easing": "ease"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 60,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 120,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 180,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 240,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 300,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 360,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "stagger-in",
+              "target": "DIV",
+              "timing": {
+                "delay": 420,
+                "direction": "normal",
+                "duration": 200,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "forwards",
+                "iterationStart": 0,
+                "iterations": 1
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "opacity": "0",
+                  "transform": "translateY(12px)",
+                  "easing": "ease-out"
+                },
+                {
+                  "offset": 1,
+                  "opacity": "1",
+                  "transform": "translateY(0px)",
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            },
+            {
+              "name": "marquee-scroll",
+              "target": "DIV",
+              "timing": {
+                "delay": 0,
+                "direction": "normal",
+                "duration": 25000,
+                "easing": "linear",
+                "endDelay": 0,
+                "fill": "none",
+                "iterationStart": 0,
+                "iterations": null
+              },
+              "keys": [
+                {
+                  "offset": 0,
+                  "transform": "translate(0px)",
+                  "easing": "linear"
+                },
+                {
+                  "offset": 1,
+                  "transform": "translate(-100%)",
+                  "easing": "linear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

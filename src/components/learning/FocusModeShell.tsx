@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import styles from "./study-player.module.css";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -96,12 +97,12 @@ export function FocusModeShell({
   const CurrentModeIcon = currentModeMeta?.icon ?? BookOpen;
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-xs">
+    <div className={styles.focusCanvas}>
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
         {/* Responsive 2-row mobile layout (`<sm`, 320px–639px) + single-row desktop bar (`sm:`):
             Row 1 on mobile keeps every action >=44px & counter strictly single-line with zero horizontal clipping (`V32-035` / `RU-12`).
             Row 2 on mobile gives the set title full horizontal width so it never crushes to 1 letter. */}
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-2 py-1.5 sm:h-14 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-0">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-2 py-1.5 sm:h-[4.5rem] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-0">
           {/* Mobile Row 1 / Desktop Left+Right wrapper using `sm:contents` so desktop stays a clean 3-part row */}
           <div className="flex w-full min-w-0 items-center justify-between gap-1.5 sm:contents">
             {/* Left: Back button + optional Direct Mode Switcher */}
@@ -132,13 +133,13 @@ export function FocusModeShell({
                   <DropdownMenuTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       className="min-h-11 min-w-11 shrink-0 gap-1 px-2 text-xs font-medium sm:min-h-9 sm:min-w-0 sm:px-2.5"
                       aria-label={lText(
                         locale,
-                        `Chuyển chế độ học (đang ở ${currentModeMeta.vi})`,
-                        `Switch study mode (current: ${currentModeMeta.en})`,
+                        `Chuyển chế độ học · ${currentModeMeta.vi}`,
+                        `Switch study mode · ${currentModeMeta.en}`,
                       )}
                     >
                       <CurrentModeIcon className="size-4 text-primary shrink-0 sm:size-3.5" aria-hidden="true" />
@@ -177,7 +178,7 @@ export function FocusModeShell({
             <div className="flex min-w-0 shrink-0 items-center gap-1 sm:order-3 sm:gap-2">
               {hasProgress ? (
                 <span
-                  className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground tabular-nums sm:px-2.5"
+                  className="shrink-0 whitespace-nowrap px-2 py-1 text-xs font-medium text-muted-foreground tabular-nums sm:px-2.5"
                   aria-label={lText(
                     locale,
                     `Tiến độ ${progressCurrent} trên ${progressTotal}`,
@@ -197,8 +198,8 @@ export function FocusModeShell({
           </div>
 
           {/* Title & Subtitle: full-width secondary line on mobile (`<sm`), inline center on desktop (`sm:`) */}
-          <div className="flex min-w-0 items-center justify-between gap-2 border-t border-border/50 pt-1 sm:order-2 sm:block sm:flex-1 sm:border-t-0 sm:pt-0">
-            <h1 className="min-w-0 truncate text-xs font-semibold text-foreground sm:text-base">
+          <div className="flex min-w-0 items-center justify-between gap-2 border-t border-border py-2 pl-2.5 sm:order-2 sm:block sm:flex-1 sm:border-t-0 sm:py-0 sm:pl-3">
+            <h1 className={cn("min-w-0 truncate", styles.focusTitle)}>
               {title}
             </h1>
             {currentModeMeta ? (
@@ -226,7 +227,7 @@ export function FocusModeShell({
       <BodyTag
         {...(asMain ? { id: "main-content" } : {})}
         className={cn(
-          "mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 sm:px-4 py-5 sm:py-6",
+          "mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 sm:px-4 py-5 sm:py-8",
           className,
         )}
       >

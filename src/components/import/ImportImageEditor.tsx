@@ -589,7 +589,7 @@ export function ImportImageEditor({
       />
 
       {items.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
           {items.map((item, idx) => {
             const isBroken = item.status === "broken";
             const isFloating =
@@ -602,7 +602,7 @@ export function ImportImageEditor({
               <div
                 key={item.id}
                 className={cn(
-                  "flex w-full min-w-0 max-w-full flex-col gap-1.5 rounded-lg border p-2 text-xs sm:w-auto sm:min-w-[176px] sm:max-w-[240px]",
+                  "flex min-w-0 flex-col gap-2 rounded-lg border p-2.5 text-xs",
                   isBroken
                     ? "border-destructive/50 bg-destructive-subtle/40"
                     : isFloating
@@ -610,7 +610,7 @@ export function ImportImageEditor({
                       : "border-border bg-muted/30",
                 )}
               >
-                <div className="flex items-start gap-2 min-w-0">
+                <div className={cn("flex min-w-0 gap-2", compact ? "items-start" : "flex-col")}>
                   {!isImageBrokenRender && thumbSrc ? (
                     <button
                       type="button"
@@ -620,7 +620,7 @@ export function ImportImageEditor({
                           ? `Phóng to ảnh ${item.fileName}`
                           : `Zoom image ${item.fileName}`
                       }
-                      className="group relative flex min-h-11 min-w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className={cn("group relative flex min-h-11 min-w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !compact && "w-full")}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -636,7 +636,7 @@ export function ImportImageEditor({
                         }
                         className={cn(
                           "object-contain bg-background",
-                          compact ? "h-14 w-20" : "h-16 w-24",
+                          compact ? "h-14 w-20" : "h-28 w-full",
                         )}
                       />
                       <span
@@ -650,7 +650,7 @@ export function ImportImageEditor({
                     <div
                       className={cn(
                         "flex shrink-0 flex-col items-center justify-center rounded-md border border-destructive/30 bg-background/80 text-destructive",
-                        compact ? "h-14 w-20" : "h-16 w-24",
+                        compact ? "h-14 w-20" : "h-28 w-full",
                       )}
                     >
                       <ImageOff className="size-5" aria-hidden="true" />

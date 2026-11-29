@@ -1,0 +1,700 @@
+{
+  "baselineRelease": "dpl_5wN1RW7rpRLXYWbpuMdeZxAKNibT",
+  "before": {
+    "browser": "local production Chromium, 390×844, same live fixture content; five timed Playwright activations per control",
+    "clickMs": {
+      "filter": [
+        56,
+        56,
+        78,
+        57,
+        73
+      ],
+      "range": [
+        55,
+        45,
+        52,
+        57,
+        51
+      ]
+    },
+    "pages": 26,
+    "errors": [],
+    "horizontalOverflow": {},
+    "routes": [
+      {
+        "name": "landing",
+        "cls": 0,
+        "lcp": 192,
+        "overflow": 0,
+        "scripts": 857977
+      },
+      {
+        "name": "login",
+        "cls": 0.0028027783136145403,
+        "lcp": 72,
+        "overflow": 0,
+        "scripts": 801582
+      },
+      {
+        "name": "login-mobile",
+        "cls": 0.0025452984157865004,
+        "lcp": 24,
+        "overflow": 0,
+        "scripts": 801582
+      },
+      {
+        "name": "dashboard",
+        "cls": 0.00015254663119427297,
+        "lcp": 536,
+        "overflow": 0,
+        "scripts": 1611721
+      },
+      {
+        "name": "library",
+        "cls": 0.02807435733078275,
+        "lcp": 580,
+        "overflow": 0,
+        "scripts": 1611721
+      },
+      {
+        "name": "folder",
+        "cls": 0.00015254663119427297,
+        "lcp": 644,
+        "overflow": 0,
+        "scripts": 1640082
+      },
+      {
+        "name": "set",
+        "cls": 0.00018290597002529148,
+        "lcp": 596,
+        "overflow": 0,
+        "scripts": 1811347
+      },
+      {
+        "name": "create",
+        "cls": 0.00015254663119427297,
+        "lcp": 184,
+        "overflow": 0,
+        "scripts": 1656383
+      },
+      {
+        "name": "import",
+        "cls": 0.00015254663119427297,
+        "lcp": 168,
+        "overflow": 0,
+        "scripts": 1669374
+      },
+      {
+        "name": "wizard",
+        "cls": 0.00015254663119427297,
+        "lcp": 432,
+        "overflow": 0,
+        "scripts": 1879296
+      },
+      {
+        "name": "editor",
+        "cls": 0.00029905336063421636,
+        "lcp": 524,
+        "overflow": 0,
+        "scripts": 2171992
+      },
+      {
+        "name": "flashcards",
+        "cls": 0,
+        "lcp": 488,
+        "overflow": 0,
+        "scripts": 1126178
+      },
+      {
+        "name": "practice",
+        "cls": 0.002218629034850823,
+        "lcp": 500,
+        "overflow": 0,
+        "scripts": 1201284
+      },
+      {
+        "name": "exam-builder",
+        "cls": 0.00017100192097479423,
+        "lcp": 192,
+        "overflow": 0,
+        "scripts": 1611721
+      },
+      {
+        "name": "statistics",
+        "cls": 0.00015254663119427297,
+        "lcp": 484,
+        "overflow": 0,
+        "scripts": 1638106
+      },
+      {
+        "name": "settings",
+        "cls": 0.00015254663119427297,
+        "lcp": 300,
+        "overflow": 0,
+        "scripts": 2061984
+      },
+      {
+        "name": "dashboard-mobile",
+        "cls": 0.00015648046240350995,
+        "lcp": 448,
+        "overflow": 0,
+        "scripts": 1028863
+      },
+      {
+        "name": "library-mobile",
+        "cls": 0.0638052685019285,
+        "lcp": 156,
+        "overflow": 0,
+        "scripts": 1028863
+      },
+      {
+        "name": "set-mobile",
+        "cls": 0.00015648046240350995,
+        "lcp": 436,
+        "overflow": 0,
+        "scripts": 1252235
+      },
+      {
+        "name": "import-mobile",
+        "cls": 0.0323942853161991,
+        "lcp": 156,
+        "overflow": 0,
+        "scripts": 1086516
+      },
+      {
+        "name": "editor-mobile",
+        "cls": 0.008867725343096516,
+        "lcp": 424,
+        "overflow": 0,
+        "scripts": 1679632
+      },
+      {
+        "name": "flashcards-mobile",
+        "cls": 0,
+        "lcp": 424,
+        "overflow": 0,
+        "scripts": 1126178
+      },
+      {
+        "name": "exam",
+        "cls": 0,
+        "lcp": 412,
+        "overflow": 0,
+        "scripts": 1154163
+      },
+      {
+        "name": "results",
+        "cls": 0.0007393388578103566,
+        "lcp": 424,
+        "overflow": 0,
+        "scripts": 1148401
+      },
+      {
+        "name": "library-dark-en",
+        "cls": 0.06453861116354483,
+        "lcp": 136,
+        "overflow": 0,
+        "scripts": 1028863
+      },
+      {
+        "name": "settings-dark-en",
+        "cls": 0.001872779626414609,
+        "lcp": 168,
+        "overflow": 0,
+        "scripts": 2061984
+      }
+    ]
+  },
+  "after": {
+    "browser": "local production Chromium, 390×844, same live fixture content; five timed Playwright activations per control",
+    "clickMs": {
+      "filter": [
+        65,
+        74,
+        83,
+        73,
+        76
+      ],
+      "range": [
+        52,
+        57,
+        48,
+        38,
+        47
+      ]
+    },
+    "pages": 26,
+    "errors": [],
+    "horizontalOverflow": {},
+    "routes": [
+      {
+        "name": "landing",
+        "cls": 0.0011161506558641974,
+        "lcp": 196,
+        "overflow": 0,
+        "scripts": 630577
+      },
+      {
+        "name": "login",
+        "cls": 0.0008247948414994855,
+        "lcp": 44,
+        "overflow": 0,
+        "scripts": 815998
+      },
+      {
+        "name": "login-mobile",
+        "cls": 0.015386566350998864,
+        "lcp": 36,
+        "overflow": 0,
+        "scripts": 815998
+      },
+      {
+        "name": "dashboard",
+        "cls": 0.2442184067965535,
+        "lcp": 492,
+        "overflow": 0,
+        "scripts": 1613176
+      },
+      {
+        "name": "library",
+        "cls": 0.0354275965979724,
+        "lcp": 220,
+        "overflow": 0,
+        "scripts": 1613176
+      },
+      {
+        "name": "folder",
+        "cls": 0.0004996633605538409,
+        "lcp": 456,
+        "overflow": 0,
+        "scripts": 1639885
+      },
+      {
+        "name": "set",
+        "cls": 0.010077725508576068,
+        "lcp": 508,
+        "overflow": 0,
+        "scripts": 1781595
+      },
+      {
+        "name": "create",
+        "cls": 0.0005055644638417353,
+        "lcp": 168,
+        "overflow": 0,
+        "scripts": 1658493
+      },
+      {
+        "name": "import",
+        "cls": 0.0006695905269418725,
+        "lcp": 164,
+        "overflow": 0,
+        "scripts": 1648946
+      },
+      {
+        "name": "wizard",
+        "cls": 0.0005440311133616255,
+        "lcp": 468,
+        "overflow": 0,
+        "scripts": 1880770
+      },
+      {
+        "name": "editor",
+        "cls": 0.0005420828108924897,
+        "lcp": 488,
+        "overflow": 0,
+        "scripts": 2175461
+      },
+      {
+        "name": "flashcards",
+        "cls": 4.5438957475994514e-05,
+        "lcp": 580,
+        "overflow": 0,
+        "scripts": 1127408
+      },
+      {
+        "name": "practice",
+        "cls": 0.06618806765207047,
+        "lcp": 456,
+        "overflow": 0,
+        "scripts": 1202780
+      },
+      {
+        "name": "exam-builder",
+        "cls": 0.0008691163114068931,
+        "lcp": 184,
+        "overflow": 0,
+        "scripts": 1613176
+      },
+      {
+        "name": "statistics",
+        "cls": 0.00041960767371827844,
+        "lcp": 476,
+        "overflow": 0,
+        "scripts": 1639896
+      },
+      {
+        "name": "settings",
+        "cls": 0.00045831652145490395,
+        "lcp": 204,
+        "overflow": 0,
+        "scripts": 2064303
+      },
+      {
+        "name": "dashboard-mobile",
+        "cls": 0.0009342213326007491,
+        "lcp": 460,
+        "overflow": 0,
+        "scripts": 1030314
+      },
+      {
+        "name": "library-mobile",
+        "cls": 0.05620407444930914,
+        "lcp": 460,
+        "overflow": 0,
+        "scripts": 1030314
+      },
+      {
+        "name": "set-mobile",
+        "cls": 0.0009119400006565614,
+        "lcp": 448,
+        "overflow": 0,
+        "scripts": 1252456
+      },
+      {
+        "name": "import-mobile",
+        "cls": 0.0013418473218342942,
+        "lcp": 156,
+        "overflow": 0,
+        "scripts": 1089830
+      },
+      {
+        "name": "editor-mobile",
+        "cls": 0.0009975557486844296,
+        "lcp": 416,
+        "overflow": 0,
+        "scripts": 1683097
+      },
+      {
+        "name": "flashcards-mobile",
+        "cls": 0,
+        "lcp": 412,
+        "overflow": 0,
+        "scripts": 1127408
+      },
+      {
+        "name": "exam",
+        "cls": 0.00421149569865906,
+        "lcp": 452,
+        "overflow": 0,
+        "scripts": 1155290
+      },
+      {
+        "name": "results",
+        "cls": 0.0008107039421510631,
+        "lcp": 456,
+        "overflow": 0,
+        "scripts": 1150672
+      },
+      {
+        "name": "library-dark-en",
+        "cls": 0.046918975259226565,
+        "lcp": 584,
+        "overflow": 0,
+        "scripts": 1030314
+      },
+      {
+        "name": "settings-dark-en",
+        "cls": 0.0019647449216070815,
+        "lcp": 196,
+        "overflow": 0,
+        "scripts": 2064303
+      }
+    ]
+  },
+  "afterScope": "26-route sweep made before the final dashboard title/count wrapping fix; see dedicated final-build trace below.",
+  "dashboardCLS": {
+    "firstRedesign": [
+      0.2442184067965535,
+      0.2442184067965535,
+      0.2442184067965535
+    ],
+    "finalBuild": [
+      0.0004146415386016804,
+      0.0004146415386016804,
+      0.0007761921028377915
+    ]
+  },
+  "libraryLCPCandidates": {
+    "before": [
+      {
+        "paints": [
+          {
+            "ms": 544,
+            "size": 14514,
+            "tag": "P",
+            "text": "Quản lý bộ câu hỏi trắc nghiệm, flashcard và thư mục ôn tập."
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 799
+          },
+          {
+            "path": "/api/sets",
+            "end": 914.6999999880791
+          }
+        ],
+        "ttfb": 444.59999999403954
+      },
+      {
+        "paints": [
+          {
+            "ms": 420,
+            "size": 14514,
+            "tag": "P",
+            "text": "Quản lý bộ câu hỏi trắc nghiệm, flashcard và thư mục ôn tập."
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 881.8000000119209
+          },
+          {
+            "path": "/api/sets",
+            "end": 623.7000000029802
+          }
+        ],
+        "ttfb": 354.90000000596046
+      },
+      {
+        "paints": [
+          {
+            "ms": 340,
+            "size": 14514,
+            "tag": "P",
+            "text": "Quản lý bộ câu hỏi trắc nghiệm, flashcard và thư mục ôn tập."
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 594.7000000029802
+          },
+          {
+            "path": "/api/sets",
+            "end": 539.7999999970198
+          }
+        ],
+        "ttfb": 311.29999999701977
+      }
+    ],
+    "after": [
+      {
+        "paints": [
+          {
+            "ms": 184,
+            "size": 8470,
+            "tag": "H1",
+            "text": "Thư viện học phần"
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 627
+          },
+          {
+            "path": "/api/sets",
+            "end": 720.5
+          }
+        ],
+        "ttfb": 142.5
+      },
+      {
+        "paints": [
+          {
+            "ms": 168,
+            "size": 8470,
+            "tag": "H1",
+            "text": "Thư viện học phần"
+          },
+          {
+            "ms": 568,
+            "size": 9380,
+            "tag": "P",
+            "text": "Cấu trúc tế bào, màng sinh chất và chuyển hóa năng lượng."
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 576.7999999970198
+          },
+          {
+            "path": "/api/sets",
+            "end": 547.5
+          }
+        ],
+        "ttfb": 129.59999999403954
+      },
+      {
+        "paints": [
+          {
+            "ms": 224,
+            "size": 8470,
+            "tag": "H1",
+            "text": "Thư viện học phần"
+          }
+        ],
+        "apis": [
+          {
+            "path": "/api/folders",
+            "end": 3946.7999999970198
+          },
+          {
+            "path": "/api/sets",
+            "end": 4713.29999999702
+          }
+        ],
+        "ttfb": 199.09999999403954
+      }
+    ]
+  },
+  "axeMobileVI": [
+    {
+      "name": "landing",
+      "findings": []
+    },
+    {
+      "name": "login",
+      "findings": []
+    },
+    {
+      "name": "dashboard",
+      "findings": []
+    },
+    {
+      "name": "library",
+      "findings": []
+    },
+    {
+      "name": "folder",
+      "findings": []
+    },
+    {
+      "name": "set",
+      "findings": []
+    },
+    {
+      "name": "create",
+      "findings": []
+    },
+    {
+      "name": "import",
+      "findings": []
+    },
+    {
+      "name": "wizard",
+      "findings": []
+    },
+    {
+      "name": "editor",
+      "findings": []
+    },
+    {
+      "name": "flash",
+      "findings": []
+    },
+    {
+      "name": "practice",
+      "findings": []
+    },
+    {
+      "name": "builder",
+      "findings": []
+    },
+    {
+      "name": "statistics",
+      "findings": []
+    },
+    {
+      "name": "settings",
+      "findings": []
+    }
+  ],
+  "mobileWorkflowActivations": [
+    {
+      "task": "library to folder, set, flashcards",
+      "activations": 3
+    },
+    {
+      "task": "complete six flashcards, flip and rate each",
+      "activations": 12
+    },
+    {
+      "task": "complete eight practice questions",
+      "activations": 16
+    }
+  ],
+  "bundledAssets": {
+    "assets": 263,
+    "jsChunks": 191,
+    "totalJsBytes": 7410357,
+    "secretMatches": 0
+  },
+  "finalResponsiveSweep": {
+    "widths": [
+      320,
+      360,
+      375,
+      390,
+      430,
+      768,
+      1024,
+      1440
+    ],
+    "locales": [
+      "en",
+      "vi"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "captures": 40,
+    "overflowingPages": 0,
+    "errors": [],
+    "networkErrors": [],
+    "interactions": [
+      {
+        "name": "library-type-filter-visible-selection",
+        "durationMs": 78
+      },
+      {
+        "name": "statistics-range-url-update",
+        "durationMs": 21
+      }
+    ]
+  },
+  "release": {
+    "deployment": "dpl_FWxR1UjWjueHEzPoBah8hoVcHfMF",
+    "status": "READY",
+    "verifiedURL": "https://studyhub.bynh.id.vn",
+    "passedProductionSmokeTests": 15,
+    "additionalSmoke": {
+      "baseURL": "https://studyhub.bynh.id.vn",
+      "verified": [
+        "Production photograph SHA-256 matches workspace",
+        "New landing heading and expandable study mode index",
+        "Authenticated study cover renders with Spectral and a live flashcard action",
+        "Mobile Library Study opens a real deck and flips its card"
+      ],
+      "fixtureCleaned": true
+    },
+    "localBrowserCases": 33,
+    "unitIntegrationTests": 630
+  }
+}

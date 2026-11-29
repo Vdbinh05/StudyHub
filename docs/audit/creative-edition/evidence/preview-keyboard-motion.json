@@ -1,0 +1,54 @@
+{
+  "baseURL": "http://127.0.0.1:3091",
+  "steps": [
+    {
+      "name": "system flashcard activation",
+      "pass": true,
+      "effects": [],
+      "keyboardFocusPreserved": true
+    },
+    {
+      "name": "account flashcard activation",
+      "pass": true,
+      "effects": [],
+      "keyboardFocusPreserved": true
+    },
+    {
+      "name": "Enter opens mobile personal sheet and desktop quick-create menu, Escape restores trigger focus",
+      "pass": true
+    },
+    {
+      "name": "ordinary flashcard activation",
+      "pass": true,
+      "effects": [
+        {
+          "duration": 205,
+          "keys": [
+            "translate(16px)",
+            "none"
+          ]
+        },
+        {
+          "duration": 300,
+          "keys": [
+            "none",
+            "perspective(1050px) rotateY(18deg) scale(0.985)",
+            "none"
+          ]
+        }
+      ],
+      "keyboardFocusPreserved": true
+    },
+    {
+      "name": "360px reduced public hero, keyboard skip link",
+      "pass": true,
+      "focus": {
+        "tag": "A",
+        "href": "#main-content",
+        "name": "Chuyển đến nội dung chính"
+      },
+      "activeHeroAnimations": []
+    }
+  ],
+  "errors": []
+}

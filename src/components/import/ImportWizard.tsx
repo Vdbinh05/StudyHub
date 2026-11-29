@@ -20,6 +20,16 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -57,6 +67,7 @@ import {
   VERCEL_SAFE_DIRECT_PAYLOAD_BYTES,
 } from "@/lib/media/direct-upload";
 import { invalidateStudySetCaches } from "@/lib/query-keys";
+import { useUnsavedNavigation } from "@/lib/ui/use-unsaved-navigation";
 import { cn } from "@/lib/utils";
 import type {
   AnswerRule,
@@ -392,6 +403,10 @@ export function ImportWizard({
   // Step 3 commit progress state
   const [commitProgress, setCommitProgress] =
     React.useState<CommitProgressState>(IDLE_COMMIT_PROGRESS);
+  const hasUnsavedWork =
+    commitProgress.status !== "completed" &&
+    (isCommitting || isParsing || rawText.trim().length > 0 || queuedFiles.length > 0 || questions.length > 0);
+  const navigationGuard = useUnsavedNavigation(hasUnsavedWork);
 
   // Refs for lifecycle, concurrency, and race guards
   const batchIdRef = React.useRef<string>(crypto.randomUUID());
@@ -2039,7 +2054,7 @@ export function ImportWizard({
   );
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-5">
+    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5">
       {/* Top Breadcrumb & Heading */}
       <div className="min-w-0">
         <Link
@@ -2049,17 +2064,18 @@ export function ImportWizard({
           <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{studySetTitle}</span>
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="text-foreground font-[Spectral,Georgia,serif] text-3xl leading-tight tracking-tight sm:text-5xl">
           {vi ? "Nhập câu hỏi vào học phần" : "Import Questions"}
         </h1>
       </div>
 
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-[12rem_minmax(0,1fr)]">
       {/* Responsive 3-Step Progress Indicator */}
       <nav
         aria-label={vi ? "Tiến trình nhập dữ liệu" : "Import progress"}
-        className="w-full min-w-0"
+        className="w-full min-w-0 xl:sticky xl:top-24"
       >
-        <div className="space-y-2 rounded-xl border border-border bg-card p-3 sm:hidden">
+        <div className="border-border bg-card space-y-2 rounded-xl border p-3 sm:hidden">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-primary tabular-nums">
               {vi ? `Bước ${step} / 3` : `Step ${step} / 3`}
@@ -2071,18 +2087,19 @@ export function ImportWizard({
           <div
             className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
             role="progressbar"
+            aria-label={vi ? "Tiến trình nhập dữ liệu" : "Import progress"}
             aria-valuenow={step}
             aria-valuemin={1}
             aria-valuemax={3}
           >
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-200"
+              className="h-full rounded-full bg-primary"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
-        <ol className="hidden grid-cols-3 gap-2 sm:grid">
+        <ol className="border-border bg-card hidden grid-cols-3 gap-1 border-y border-t-primary p-2 sm:grid xl:grid-cols-1 xl:gap-2 xl:border-t-[3px] xl:px-0 xl:py-4">
           {steps.map((s) => {
             const isActive = step === s.step;
             const isCompleted = step > s.step;
@@ -2099,9 +2116,9 @@ export function ImportWizard({
                   disabled={!canGoBack}
                   onClick={() => canGoBack && setStep(s.step)}
                   className={cn(
-                    "flex min-h-[44px] w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex min-h-[44px] w-full min-w-0 items-center gap-2.5 rounded-md border px-3 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive &&
-                      "border-primary/50 bg-primary/5 font-semibold text-foreground",
+                      "border-primary/20 bg-primary-subtle font-semibold text-primary-subtle-foreground",
                     isCompleted &&
                       canGoBack &&
                       "border-border bg-card text-primary hover:bg-muted/60",
@@ -2110,7 +2127,7 @@ export function ImportWizard({
                       "border-border bg-card text-muted-foreground",
                     !isActive &&
                       !isCompleted &&
-                      "cursor-not-allowed border-border/60 bg-muted/20 text-muted-foreground",
+                      "border-transparent text-muted-foreground",
                   )}
                 >
                   <span
@@ -2118,7 +2135,7 @@ export function ImportWizard({
                       "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
                       isCompleted &&
                         "border-primary bg-primary text-primary-foreground",
-                      isActive && "border-primary bg-primary/10 text-primary",
+                      isActive && "border-primary bg-primary text-primary-foreground",
                       !isActive &&
                         !isCompleted &&
                         "border-border bg-muted text-muted-foreground",
@@ -2130,7 +2147,7 @@ export function ImportWizard({
                       s.step
                     )}
                   </span>
-                  <span className="min-w-0 truncate">{s.title}</span>
+                  <span className="min-w-0">{s.title}</span>
                 </button>
               </li>
             );
@@ -2172,7 +2189,7 @@ export function ImportWizard({
 
       {/* Step 2: Smart Review Preview & Confirm */}
       {step === 2 && (
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {sourceMode === "file" && (
             <input
               ref={step2AddInputRef}
@@ -2194,7 +2211,7 @@ export function ImportWizard({
           )}
 
           {/* Compact Top Readiness & Action Banner */}
-          <Card>
+          <Card className="notebook-sheet border-l-4 border-l-primary py-0">
             <CardContent className="space-y-3.5 p-4 sm:p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1.5">
@@ -2612,6 +2629,52 @@ export function ImportWizard({
           onImportAnother={handleImportAnother}
         />
       )}
+
+      </div>
+
+      <AlertDialog
+        open={navigationGuard.pendingHref !== null}
+        onOpenChange={(open) => {
+          if (!open) navigationGuard.cancelNavigation();
+        }}
+      >
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            navigationGuard.restoreFocus();
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {isCommitting
+                ? vi ? "Rời trang khi đang nhập?" : "Leave while importing?"
+                : vi ? "Rời trang và bỏ bản nhập?" : "Discard this import and leave?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {isCommitting
+                ? vi
+                  ? "Quá trình nhập chưa hoàn tất. Rời trang có thể làm gián đoạn phần còn lại; các câu đã lưu vẫn được giữ."
+                  : "The import is still saving. Leaving may interrupt the remaining items; questions already saved will be kept."
+                : vi
+                  ? "Các tệp, nội dung và chỉnh sửa trong bản xem trước chưa được lưu. Rời trang sẽ bỏ bản nhập này."
+                  : "Your files, pasted content, and preview edits have not been saved. Leaving will discard this import."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel autoFocus>
+              {isCommitting
+                ? vi ? "Ở lại trang" : "Stay on page"
+                : vi ? "Tiếp tục chỉnh sửa" : "Keep editing"}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={navigationGuard.confirmNavigation}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {vi ? "Rời trang" : "Leave page"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

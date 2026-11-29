@@ -1,0 +1,511 @@
+{
+  "stage": "before",
+  "baseURL": "http://localhost:3050",
+  "browser": "159.0.8154.6",
+  "timestamp": "2026-11-29T16:54:29.571Z",
+  "environment": "Chromium desktop emulation, local production Next.js build, unthrottled unless specified; lab measurements, not field CWV.",
+  "captures": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "dashboard-1440-light-vi.png",
+      "metrics": {
+        "lcp": 660,
+        "cls": 0.0004146415386016804,
+        "longTasks": [],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 314130,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "library-1440-light-vi.png",
+      "metrics": {
+        "lcp": 228,
+        "cls": 0.023303601911463693,
+        "longTasks": [],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "study-set-1440-light-vi.png",
+      "metrics": {
+        "lcp": 628,
+        "cls": 0.010028751502017425,
+        "longTasks": [],
+        "jsDecodedBytes": 1781540,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "flashcards-1440-light-vi.png",
+      "metrics": {
+        "lcp": 612,
+        "cls": 0.000045438957475994514,
+        "longTasks": [],
+        "jsDecodedBytes": 1127408,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "import-1440-light-vi.png",
+      "metrics": {
+        "lcp": 212,
+        "cls": 0.0006695905269418725,
+        "longTasks": [],
+        "jsDecodedBytes": 1648891,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "editor-1440-light-vi.png",
+      "metrics": {
+        "lcp": 572,
+        "cls": 0.0005420828108924897,
+        "longTasks": [
+          58
+        ],
+        "jsDecodedBytes": 2175406,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "exam-builder",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "exam-builder-1440-light-vi.png",
+      "metrics": {
+        "lcp": 252,
+        "cls": 0.001006494140625,
+        "longTasks": [
+          52
+        ],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "file": "settings-1440-light-vi.png",
+      "metrics": {
+        "lcp": 356,
+        "cls": 0.00045831652145490395,
+        "longTasks": [
+          68
+        ],
+        "jsDecodedBytes": 2064248,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "dashboard-390-light-vi.png",
+      "metrics": {
+        "lcp": 420,
+        "cls": 0.0009342213326007491,
+        "longTasks": [],
+        "jsDecodedBytes": 1030259,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "library-390-light-vi.png",
+      "metrics": {
+        "lcp": 164,
+        "cls": 0.05898527016780902,
+        "longTasks": [],
+        "jsDecodedBytes": 1030259,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "study-set-390-light-vi.png",
+      "metrics": {
+        "lcp": 460,
+        "cls": 0.0009119400006565614,
+        "longTasks": [],
+        "jsDecodedBytes": 1252401,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "flashcards-390-light-vi.png",
+      "metrics": {
+        "lcp": 464,
+        "cls": 0,
+        "longTasks": [],
+        "jsDecodedBytes": 1127408,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "import-390-light-vi.png",
+      "metrics": {
+        "lcp": 168,
+        "cls": 0.0013418473218342942,
+        "longTasks": [],
+        "jsDecodedBytes": 1089775,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "editor-390-light-vi.png",
+      "metrics": {
+        "lcp": 456,
+        "cls": 0.0009975557486844296,
+        "longTasks": [],
+        "jsDecodedBytes": 1683042,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "exam-builder",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "exam-builder-390-light-vi.png",
+      "metrics": {
+        "lcp": 204,
+        "cls": 0.0011815441171812322,
+        "longTasks": [],
+        "jsDecodedBytes": 1149641,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "file": "settings-390-light-vi.png",
+      "metrics": {
+        "lcp": 272,
+        "cls": 0.0005106492528158708,
+        "longTasks": [
+          61
+        ],
+        "jsDecodedBytes": 1481386,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "dashboard-1440-dark-en.png",
+      "metrics": {
+        "lcp": 648,
+        "cls": 0.0006945571041237998,
+        "longTasks": [
+          60
+        ],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 389846,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "library-1440-dark-en.png",
+      "metrics": {
+        "lcp": 244,
+        "cls": 0.020204855987172067,
+        "longTasks": [
+          59
+        ],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "study-set-1440-dark-en.png",
+      "metrics": {
+        "lcp": 528,
+        "cls": 0.0007919185936696245,
+        "longTasks": [
+          63
+        ],
+        "jsDecodedBytes": 1781540,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "flashcards-1440-dark-en.png",
+      "metrics": {
+        "lcp": 500,
+        "cls": 0.00004683213305898491,
+        "longTasks": [],
+        "jsDecodedBytes": 1127408,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "import-1440-dark-en.png",
+      "metrics": {
+        "lcp": 192,
+        "cls": 0.0010821299779235254,
+        "longTasks": [],
+        "jsDecodedBytes": 1648891,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "editor-1440-dark-en.png",
+      "metrics": {
+        "lcp": 516,
+        "cls": 0.0006625601476766118,
+        "longTasks": [],
+        "jsDecodedBytes": 2175406,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "exam-builder",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "exam-builder-1440-dark-en.png",
+      "metrics": {
+        "lcp": 168,
+        "cls": 0.0016502518600233626,
+        "longTasks": [
+          53
+        ],
+        "jsDecodedBytes": 1613121,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "file": "settings-1440-dark-en.png",
+      "metrics": {
+        "lcp": 264,
+        "cls": 0.0007249315468535666,
+        "longTasks": [],
+        "jsDecodedBytes": 2064248,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "dashboard-390-dark-en.png",
+      "metrics": {
+        "lcp": 420,
+        "cls": 0.001094670319797226,
+        "longTasks": [],
+        "jsDecodedBytes": 1030259,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "library-390-dark-en.png",
+      "metrics": {
+        "lcp": 616,
+        "cls": 0.046918975259226565,
+        "longTasks": [],
+        "jsDecodedBytes": 1030259,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "study-set-390-dark-en.png",
+      "metrics": {
+        "lcp": 544,
+        "cls": 0.0010008363058573912,
+        "longTasks": [],
+        "jsDecodedBytes": 1252401,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "flashcards-390-dark-en.png",
+      "metrics": {
+        "lcp": 484,
+        "cls": 0.000016951270187102716,
+        "longTasks": [],
+        "jsDecodedBytes": 1127408,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "import-390-dark-en.png",
+      "metrics": {
+        "lcp": 160,
+        "cls": 0.0016570605644397717,
+        "longTasks": [],
+        "jsDecodedBytes": 1089775,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "editor-390-dark-en.png",
+      "metrics": {
+        "lcp": 528,
+        "cls": 0.0011106339582473037,
+        "longTasks": [],
+        "jsDecodedBytes": 1683042,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "exam-builder",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "exam-builder-390-dark-en.png",
+      "metrics": {
+        "lcp": 196,
+        "cls": 0.018048303623930853,
+        "longTasks": [
+          51
+        ],
+        "jsDecodedBytes": 1149641,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "file": "settings-390-dark-en.png",
+      "metrics": {
+        "lcp": 248,
+        "cls": 0.0023300863736372755,
+        "longTasks": [
+          58
+        ],
+        "jsDecodedBytes": 1481386,
+        "jsTransferBytes": 0,
+        "overflow": 0
+      }
+    }
+  ],
+  "errors": [],
+  "interactions": []
+}

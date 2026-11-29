@@ -1,0 +1,48 @@
+{
+  "stage": "baseline",
+  "sourceCommit": "1fda1ae",
+  "jsChunks": 182,
+  "totalJsBytes": 7149678.0,
+  "largestChunks": [
+    {
+      "name": "3gnmaj3ipu8j_.js",
+      "Length": 477567
+    },
+    {
+      "name": "35pjer013o2q4.js",
+      "Length": 474684
+    },
+    {
+      "name": "18smp4bpe1be3.js",
+      "Length": 266400
+    },
+    {
+      "name": "0bafbvo1daef1.js",
+      "Length": 261003
+    },
+    {
+      "name": "0wtjefxa0d2ks.js",
+      "Length": 234665
+    },
+    {
+      "name": "2qpm-7sdsjomj.js",
+      "Length": 161067
+    },
+    {
+      "name": "198evho4xwjs2.js",
+      "Length": 159923
+    },
+    {
+      "name": "05jo0z0y3tbji.js",
+      "Length": 127934
+    },
+    {
+      "name": "0cz1d0mv5g_q7.js",
+      "Length": 112594
+    },
+    {
+      "name": "3zhi9zfl3ifcz.js",
+      "Length": 106345
+    }
+  ]
+}

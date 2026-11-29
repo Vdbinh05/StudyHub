@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import styles from "@/components/learning/study-player.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  ArrowDown,
   CheckCircle2,
   Clock,
   FileDown,
@@ -685,10 +687,11 @@ export function ExamResultsClient({
     >
       <div className="mx-auto w-full max-w-5xl space-y-6">
         {/* Hero Score Summary (True Weighted Overall Accuracy) */}
-        <Card>
-          <CardContent className="space-y-6 py-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="space-y-2">
+        <Card className="overflow-hidden py-0">
+          <CardContent className="grid gap-0 px-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <div className={styles.resultPlate}>
+                <p className={styles.plateLabel}>{lText(locale, "Kết quả bài thi", "Exam results")}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {attempt.passed ? (
                     <Badge variant="success" className="px-3 py-1 text-sm">
@@ -720,26 +723,73 @@ export function ExamResultsClient({
                   ) : null}
                 </div>
 
-                <h2 className="text-3xl font-bold tracking-tight tabular-nums">
+                <h2 className={styles.resultScore}>
                   {Number(attempt.score_percent).toFixed(2)}%{" "}
-                  <span className="inline-block whitespace-nowrap text-base font-normal text-muted-foreground">
+                  <span className={styles.resultDetail}>
                     ({attempt.correct_count} / {attempt.total_questions}{" "}
                     {lText(locale, "câu đúng", "correct")})
                   </span>
                 </h2>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {lText(locale, "Thời gian làm bài:", "Time spent:")}{" "}
-                  {formatDuration(attempt.time_spent_seconds)} · ~{avgSecPerQ}
-                  {lText(locale, " giây/câu", "s/question")}
-                </p>
+                <div className={styles.scoreLine} aria-hidden="true">
+                  <span style={{ transform: `scaleX(${Number(attempt.score_percent) / 100})` }} />
+                </div>
               </div>
 
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 p-5 sm:grid-cols-4 sm:px-8">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-success-subtle-foreground">
+                  <CheckCircle2 className="size-4" aria-hidden="true" />
+                  {t("study.correct")}
+                </div>
+                <p className="mt-1 text-2xl font-bold tabular-nums">
+                  {attempt.correct_count}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-destructive-subtle-foreground">
+                  <XCircle className="size-4" aria-hidden="true" />
+                  {t("study.incorrect")}
+                </div>
+                <p className="mt-1 text-2xl font-bold tabular-nums">
+                  {attempt.wrong_count}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <HelpCircle className="size-4" aria-hidden="true" />
+                  {t("exam.unanswered")}
+                </div>
+                <p className="mt-1 text-2xl font-bold tabular-nums">
+                  {attempt.unanswered_count}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Clock className="size-4" aria-hidden="true" />
+                  {t("study.timeSpent")}
+                </div>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums">
+                  {formatDuration(attempt.time_spent_seconds)}
+                </p>
+                <p className="text-xs text-muted-foreground">~{avgSecPerQ}{lText(locale, " giây/câu", "s/question")}</p>
+              </div>
+            </div>
+            </div>
               {/* Action Buttons (independent loading spinners + accurate labels — RU-16!) */}
-              <div className="flex flex-wrap gap-2">
+              <div className="grid min-w-0 content-start gap-2 border-t border-border bg-secondary/60 p-5 sm:grid-cols-2 sm:p-8 lg:grid-cols-1 lg:border-t-0 lg:border-l">
+                <h3 className="notebook-title mb-1 text-2xl sm:col-span-2 lg:col-span-1">{lText(locale, "Ôn tập sau bài thi", "After the exam")}</h3>
+                {attempt.show_review_after_submit !== false ? (
+                  <Button variant="outline" className="min-h-11 justify-start" asChild>
+                    <a href="#exam-answer-review">
+                      <ArrowDown className="size-4" aria-hidden="true" />
+                      {t("exam.reviewAnswers")}
+                    </a>
+                  </Button>
+                ) : null}
                 {attempt.coverage_cycle_id ? (
                   <Button
                     type="button"
-                    className="min-h-11 sm:min-h-10"
+                    className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left"
                     disabled={
                       isContinuingCoverage ||
                       isCreatingMistakeExam ||
@@ -764,7 +814,7 @@ export function ExamResultsClient({
                   <Button
                     type="button"
                     variant={attempt.coverage_cycle_id ? "outline" : "default"}
-                    className="min-h-11 sm:min-h-10"
+                    className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left"
                     disabled={
                       isCreatingMistakeExam ||
                       isRetakingSameExam ||
@@ -798,7 +848,7 @@ export function ExamResultsClient({
                 ) : null}
 
                 {weakestSubject?.study_set_id ? (
-                  <Button variant="secondary" className="min-h-11 sm:min-h-10" asChild>
+                  <Button variant="secondary" className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left" asChild>
                     <Link
                       href={`/practice?setId=${weakestSubject.study_set_id}`}
                     >
@@ -808,398 +858,50 @@ export function ExamResultsClient({
                   </Button>
                 ) : null}
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 sm:min-h-10"
-                  disabled={
-                    isRetakingSameExam ||
-                    isCreatingMistakeExam ||
-                    isContinuingCoverage
-                  }
-                  onClick={() => void handleRetakeSameExam()}
-                >
-                  {isRetakingSameExam ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <RotateCcw className="size-4" aria-hidden="true" />
-                  )}
-                  {lText(locale, "Làm lại chính xác đề này", "Retake Exact Exam")}
-                </Button>
-
-                <Button variant="outline" className="min-h-11 sm:min-h-10" asChild>
-                  <Link href={`/exams/new?cloneAttemptId=${attempt.id}`}>
-                    <Shuffle className="size-4" aria-hidden="true" />
-                    {lText(locale, "Tạo đề ngẫu nhiên mới", "Generate New Random Exam")}
-                  </Link>
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 sm:min-h-10"
-                  onClick={() => setPdfDialogOpen(true)}
-                >
-                  <FileDown className="size-4" aria-hidden="true" />
-                  {lText(locale, "Xuất PDF", "Export PDF")}
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-border bg-success-subtle/60 p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-success-subtle-foreground">
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                  {t("study.correct")}
-                </div>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
-                  {attempt.correct_count}
-                </p>
-              </div>
-              <div className="rounded-lg border border-border bg-destructive-subtle/60 p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-destructive-subtle-foreground">
-                  <XCircle className="size-4" aria-hidden="true" />
-                  {t("study.incorrect")}
-                </div>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
-                  {attempt.wrong_count}
-                </p>
-              </div>
-              <div className="rounded-lg border border-border bg-secondary/60 p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <HelpCircle className="size-4" aria-hidden="true" />
-                  {t("exam.unanswered")}
-                </div>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
-                  {attempt.unanswered_count}
-                </p>
-              </div>
-              <div className="rounded-lg border border-border bg-card p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <Clock className="size-4" aria-hidden="true" />
-                  {t("study.timeSpent")}
-                </div>
-                <p className="mt-1 font-mono text-2xl font-bold tabular-nums">
-                  {formatDuration(attempt.time_spent_seconds)}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Post-Exam Metacognitive Confidence Calibration (Strictly Informational — NEVER Changes Score) */}
-        {confidenceSummary.totalTagged > 0 ? (
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Gauge className="size-4 text-primary" aria-hidden="true" />
-                  {lText(
-                    locale,
-                    "Phân tích mức độ tự tin (Metacognition)",
-                    "Confidence Calibration Summary",
-                  )}
-                </CardTitle>
-                <span className="text-xs text-muted-foreground">
-                  {lText(
-                    locale,
-                    "Chỉ dùng để tối ưu ôn tập — không ảnh hưởng điểm bài thi",
-                    "Study analytics only — never alters exam score",
-                  )}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-border bg-secondary/40 p-3">
-                <p className="text-xs text-muted-foreground">
-                  {lText(locale, "Chắc chắn (Đúng)", "Certain Accuracy")}
-                </p>
-                <p className="mt-1 text-lg font-bold tabular-nums">
-                  {confidenceSummary.certain.correct}/{confidenceSummary.certain.total}{" "}
-                  <span className="text-xs font-normal text-muted-foreground">
-                    ({confidenceSummary.certain.accuracyPercent.toFixed(0)}%)
-                  </span>
-                </p>
-              </div>
-              <div className="rounded-lg border border-warning/50 bg-warning-subtle/50 p-3">
-                <p className="flex items-center gap-1 text-xs font-medium text-warning-subtle-foreground">
-                  <ShieldAlert className="size-3.5" aria-hidden="true" />
-                  {lText(locale, "Sai tự tin cao", "Misconceptions")}
-                </p>
-                <p className="mt-1 text-lg font-bold tabular-nums">
-                  {confidenceSummary.misconceptionCount}
-                </p>
-              </div>
-              <div className="rounded-lg border border-border bg-secondary/40 p-3">
-                <p className="text-xs text-muted-foreground">
-                  {lText(locale, "Phân vân (Đúng)", "Unsure Accuracy")}
-                </p>
-                <p className="mt-1 text-lg font-bold tabular-nums">
-                  {confidenceSummary.unsure.correct}/{confidenceSummary.unsure.total}
-                </p>
-              </div>
-              <div className="rounded-lg border border-primary/30 bg-accent/40 p-3">
-                <p className="text-xs text-muted-foreground">
-                  {lText(locale, "Đoán mò mà đúng", "Guessing Hits")}
-                </p>
-                <p className="mt-1 text-lg font-bold tabular-nums">
-                  {confidenceSummary.guessingHitCount}/{confidenceSummary.guessing.total}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {/* Per-Subject, Per-Chapter & Per-Tag Accuracy Breakdowns */}
-        <Card>
-          <Tabs
-            value={breakdownTab}
-            onValueChange={(v) =>
-              setBreakdownTab(v as "subject" | "chapter" | "tag")
-            }
-          >
-            <CardHeader className="pb-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <CardTitle className="text-base">
-                  {lText(
-                    locale,
-                    "Phân tích độ chính xác chi tiết",
-                    "Detailed Accuracy Breakdown",
-                  )}
-                </CardTitle>
-
-                <div className="overflow-x-auto">
-                  <TabsList className="inline-flex h-auto w-max flex-nowrap p-1">
-                    <TabsTrigger value="subject" className="min-h-11 sm:min-h-9">
-                      {lText(locale, "Theo môn học", "By Subject")} (
-                      {subjectBreakdown.length})
-                    </TabsTrigger>
-                    <TabsTrigger value="chapter" className="min-h-11 sm:min-h-9">
-                      {lText(locale, "Theo chương", "By Chapter")} (
-                      {chapterBreakdown.length})
-                    </TabsTrigger>
-                    {tagBreakdown.length > 0 ? (
-                      <TabsTrigger value="tag" className="min-h-11 sm:min-h-9">
-                        {lText(locale, "Theo thẻ", "By Tag")} (
-                        {tagBreakdown.length})
-                      </TabsTrigger>
-                    ) : null}
-                  </TabsList>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <TabsContent value="subject" className="mt-0">
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-label={lText(
-                    locale,
-                    "Bảng độ chính xác theo môn học",
-                    "Per-subject accuracy breakdown",
-                  )}
-                  className="overflow-x-auto"
-                >
-                  <Table>
-                    <caption className="sr-only">
-                      {lText(
-                        locale,
-                        "Độ chính xác theo từng môn học và tổng điểm trọng số",
-                        "Accuracy breakdown by subject with weighted overall score",
+                <details className="border-t border-border sm:col-span-2 lg:col-span-1">
+                  <summary className="cursor-pointer py-3 text-sm font-medium">
+                    {lText(locale, "Làm lại bài thi hoặc xuất PDF", "Retake an exam or export PDF")}
+                  </summary>
+                  <div className="grid gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left"
+                      disabled={
+                        isRetakingSameExam ||
+                        isCreatingMistakeExam ||
+                        isContinuingCoverage
+                      }
+                      onClick={() => void handleRetakeSameExam()}
+                    >
+                      {isRetakingSameExam ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <RotateCcw className="size-4" aria-hidden="true" />
                       )}
-                    </caption>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead scope="col">
-                          {lText(locale, "Môn học", "Subject")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {lText(locale, "Đúng / Tổng", "Correct / Total")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {t("study.incorrect")}
-                        </TableHead>
-                        <TableHead scope="col" className="w-44 text-right">
-                          {t("study.accuracy")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {lText(locale, "Hành động", "Action")}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {subjectBreakdown.map((row) => (
-                        <TableRow
-                          key={row.study_set_id ?? row.subject_title}
-                        >
-                          <TableCell className="font-medium">
-                            {row.subject_title}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums font-semibold">
-                            {row.correct} / {row.total}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums text-destructive-subtle-foreground">
-                            {row.wrong}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Progress
-                                value={row.accuracy_percent}
-                                className="h-2 w-20"
-                                aria-label={`${row.subject_title}: ${row.accuracy_percent}%`}
-                              />
-                              <span className="w-14 text-xs font-semibold tabular-nums">
-                                {row.accuracy_percent.toFixed(2)}%
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {row.study_set_id ? (
-                              <Button variant="ghost" size="sm" asChild>
-                                <Link href={`/practice?setId=${row.study_set_id}`}>
-                                  {lText(locale, "Luyện môn này", "Practice")}
-                                </Link>
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </TabsContent>
+                      {lText(locale, "Làm lại chính xác đề này", "Retake Exact Exam")}
+                    </Button>
 
-              <TabsContent value="chapter" className="mt-0">
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-label={lText(
-                    locale,
-                    "Bảng độ chính xác theo chương",
-                    "Per-chapter accuracy breakdown",
-                  )}
-                  className="overflow-x-auto"
-                >
-                  <Table>
-                    <caption className="sr-only">
-                      {lText(
-                        locale,
-                        "Bảng độ chính xác theo chương",
-                        "Chapter accuracy table",
-                      )}
-                    </caption>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead scope="col">
-                          {lText(locale, "Chương", "Chapter")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {t("study.correct")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {t("study.incorrect")}
-                        </TableHead>
-                        <TableHead scope="col" className="text-right">
-                          {t("exam.unanswered")}
-                        </TableHead>
-                        <TableHead scope="col" className="w-40 text-right">
-                          {t("study.accuracy")}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {chapterBreakdown.map((row) => (
-                        <TableRow key={`${row.study_set_id ?? ""}-${row.chapter}`}>
-                          <TableCell className="font-medium">
-                            {row.chapter}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums text-success-subtle-foreground">
-                            {row.correct}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums text-destructive-subtle-foreground">
-                            {row.wrong}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums text-muted-foreground">
-                            {row.unanswered}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Progress
-                                value={row.accuracy_percent}
-                                className="h-2 w-20"
-                                aria-label={`${row.chapter}: ${row.accuracy_percent}%`}
-                              />
-                              <span className="w-12 text-xs font-semibold tabular-nums">
-                                {Math.round(row.accuracy_percent)}%
-                              </span>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </TabsContent>
+                    <Button variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left" asChild>
+                      <Link href={`/exams/new?cloneAttemptId=${attempt.id}`}>
+                        <Shuffle className="size-4" aria-hidden="true" />
+                        {lText(locale, "Tạo đề ngẫu nhiên mới", "Generate New Random Exam")}
+                      </Link>
+                    </Button>
 
-              {tagBreakdown.length > 0 ? (
-                <TabsContent value="tag" className="mt-0">
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-label={lText(
-                      locale,
-                      "Bảng độ chính xác theo thẻ",
-                      "Per-tag accuracy breakdown",
-                    )}
-                    className="overflow-x-auto"
-                  >
-                    <Table>
-                      <caption className="sr-only">
-                        {lText(locale, "Bảng độ chính xác theo thẻ", "Tag accuracy table")}
-                      </caption>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead scope="col">{lText(locale, "Thẻ", "Tag")}</TableHead>
-                          <TableHead scope="col" className="text-right">
-                            {lText(locale, "Đúng / Tổng", "Correct / Total")}
-                          </TableHead>
-                          <TableHead scope="col" className="w-44 text-right">
-                            {t("study.accuracy")}
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {tagBreakdown.map((row) => (
-                          <TableRow key={row.tag_id}>
-                            <TableCell className="font-medium">
-                              #{row.tag_name}
-                            </TableCell>
-                            <TableCell className="text-right tabular-nums">
-                              {row.correct} / {row.total}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                <Progress
-                                  value={row.accuracy_percent}
-                                  className="h-2 w-20"
-                                  aria-label={`#${row.tag_name}: ${row.accuracy_percent.toFixed(1)}%`}
-                                />
-                                <span className="w-14 text-xs font-semibold tabular-nums">
-                                  {row.accuracy_percent.toFixed(1)}%
-                                </span>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left"
+                      onClick={() => setPdfDialogOpen(true)}
+                    >
+                      <FileDown className="size-4" aria-hidden="true" />
+                      {lText(locale, "Xuất PDF", "Export PDF")}
+                    </Button>
                   </div>
-                </TabsContent>
-              ) : null}
-            </CardContent>
-          </Tabs>
+                </details>
+              </div>
+          </CardContent>
         </Card>
 
         {/* Virtualized 500–1,000Q Question-by-Question Review */}
@@ -1217,7 +919,7 @@ export function ExamResultsClient({
           <div className="space-y-4">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-lg font-semibold">
+                <h2 id="exam-answer-review" tabIndex={-1} className="notebook-title scroll-mt-28 text-2xl">
                   {t("exam.reviewAnswers")} ({filteredQuestions.length})
                 </h2>
 
@@ -1660,6 +1362,321 @@ export function ExamResultsClient({
             )}
           </div>
         )}
+
+        {/* Post-Exam Metacognitive Confidence Calibration (Strictly Informational — NEVER Changes Score) */}
+        {confidenceSummary.totalTagged > 0 ? (
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Gauge className="size-4 text-primary" aria-hidden="true" />
+                  {lText(
+                    locale,
+                    "Phân tích mức độ tự tin (Metacognition)",
+                    "Confidence Calibration Summary",
+                  )}
+                </CardTitle>
+                <span className="text-xs text-muted-foreground">
+                  {lText(
+                    locale,
+                    "Chỉ dùng để tối ưu ôn tập — không ảnh hưởng điểm bài thi",
+                    "Study analytics only — never alters exam score",
+                  )}
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg border border-border bg-secondary/40 p-3">
+                <p className="text-xs text-muted-foreground">
+                  {lText(locale, "Chắc chắn (Đúng)", "Certain Accuracy")}
+                </p>
+                <p className="mt-1 text-lg font-bold tabular-nums">
+                  {confidenceSummary.certain.correct}/{confidenceSummary.certain.total}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({confidenceSummary.certain.accuracyPercent.toFixed(0)}%)
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-lg border border-warning/50 bg-warning-subtle/50 p-3">
+                <p className="flex items-center gap-1 text-xs font-medium text-warning-subtle-foreground">
+                  <ShieldAlert className="size-3.5" aria-hidden="true" />
+                  {lText(locale, "Sai tự tin cao", "Misconceptions")}
+                </p>
+                <p className="mt-1 text-lg font-bold tabular-nums">
+                  {confidenceSummary.misconceptionCount}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-secondary/40 p-3">
+                <p className="text-xs text-muted-foreground">
+                  {lText(locale, "Phân vân (Đúng)", "Unsure Accuracy")}
+                </p>
+                <p className="mt-1 text-lg font-bold tabular-nums">
+                  {confidenceSummary.unsure.correct}/{confidenceSummary.unsure.total}
+                </p>
+              </div>
+              <div className="rounded-lg border border-primary/30 bg-accent/40 p-3">
+                <p className="text-xs text-muted-foreground">
+                  {lText(locale, "Đoán mò mà đúng", "Guessing Hits")}
+                </p>
+                <p className="mt-1 text-lg font-bold tabular-nums">
+                  {confidenceSummary.guessingHitCount}/{confidenceSummary.guessing.total}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {/* Per-Subject, Per-Chapter & Per-Tag Accuracy Breakdowns */}
+        <Card>
+          <Tabs
+            value={breakdownTab}
+            onValueChange={(v) =>
+              setBreakdownTab(v as "subject" | "chapter" | "tag")
+            }
+          >
+            <CardHeader className="pb-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <CardTitle className="text-base">
+                  {lText(
+                    locale,
+                    "Phân tích độ chính xác chi tiết",
+                    "Detailed Accuracy Breakdown",
+                  )}
+                </CardTitle>
+
+                <div className="overflow-x-auto">
+                  <TabsList className="inline-flex h-auto w-max flex-nowrap p-1">
+                    <TabsTrigger value="subject" className="min-h-11 sm:min-h-9">
+                      {lText(locale, "Theo môn học", "By Subject")} (
+                      {subjectBreakdown.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="chapter" className="min-h-11 sm:min-h-9">
+                      {lText(locale, "Theo chương", "By Chapter")} (
+                      {chapterBreakdown.length})
+                    </TabsTrigger>
+                    {tagBreakdown.length > 0 ? (
+                      <TabsTrigger value="tag" className="min-h-11 sm:min-h-9">
+                        {lText(locale, "Theo thẻ", "By Tag")} (
+                        {tagBreakdown.length})
+                      </TabsTrigger>
+                    ) : null}
+                  </TabsList>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <TabsContent value="subject" className="mt-0">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label={lText(
+                    locale,
+                    "Bảng độ chính xác theo môn học",
+                    "Per-subject accuracy breakdown",
+                  )}
+                  className="overflow-x-auto"
+                >
+                  <Table>
+                    <caption className="sr-only">
+                      {lText(
+                        locale,
+                        "Độ chính xác theo từng môn học và tổng điểm trọng số",
+                        "Accuracy breakdown by subject with weighted overall score",
+                      )}
+                    </caption>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead scope="col">
+                          {lText(locale, "Môn học", "Subject")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {lText(locale, "Đúng / Tổng", "Correct / Total")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {t("study.incorrect")}
+                        </TableHead>
+                        <TableHead scope="col" className="w-44 text-right">
+                          {t("study.accuracy")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {lText(locale, "Hành động", "Action")}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {subjectBreakdown.map((row) => (
+                        <TableRow
+                          key={row.study_set_id ?? row.subject_title}
+                        >
+                          <TableCell className="font-medium">
+                            {row.subject_title}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums font-semibold">
+                            {row.correct} / {row.total}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-destructive-subtle-foreground">
+                            {row.wrong}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Progress
+                                value={row.accuracy_percent}
+                                className="h-2 w-20"
+                                aria-label={`${row.subject_title}: ${row.accuracy_percent}%`}
+                              />
+                              <span className="w-14 text-xs font-semibold tabular-nums">
+                                {row.accuracy_percent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {row.study_set_id ? (
+                              <Button variant="ghost" size="sm" asChild>
+                                <Link href={`/practice?setId=${row.study_set_id}`}>
+                                  {lText(locale, "Luyện môn này", "Practice")}
+                                </Link>
+                              </Button>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="chapter" className="mt-0">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label={lText(
+                    locale,
+                    "Bảng độ chính xác theo chương",
+                    "Per-chapter accuracy breakdown",
+                  )}
+                  className="overflow-x-auto"
+                >
+                  <Table>
+                    <caption className="sr-only">
+                      {lText(
+                        locale,
+                        "Bảng độ chính xác theo chương",
+                        "Chapter accuracy table",
+                      )}
+                    </caption>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead scope="col">
+                          {lText(locale, "Chương", "Chapter")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {t("study.correct")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {t("study.incorrect")}
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          {t("exam.unanswered")}
+                        </TableHead>
+                        <TableHead scope="col" className="w-40 text-right">
+                          {t("study.accuracy")}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {chapterBreakdown.map((row) => (
+                        <TableRow key={`${row.study_set_id ?? ""}-${row.chapter}`}>
+                          <TableCell className="font-medium">
+                            {row.chapter}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-success-subtle-foreground">
+                            {row.correct}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-destructive-subtle-foreground">
+                            {row.wrong}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-muted-foreground">
+                            {row.unanswered}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Progress
+                                value={row.accuracy_percent}
+                                className="h-2 w-20"
+                                aria-label={`${row.chapter}: ${row.accuracy_percent}%`}
+                              />
+                              <span className="w-12 text-xs font-semibold tabular-nums">
+                                {Math.round(row.accuracy_percent)}%
+                              </span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </TabsContent>
+
+              {tagBreakdown.length > 0 ? (
+                <TabsContent value="tag" className="mt-0">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label={lText(
+                      locale,
+                      "Bảng độ chính xác theo thẻ",
+                      "Per-tag accuracy breakdown",
+                    )}
+                    className="overflow-x-auto"
+                  >
+                    <Table>
+                      <caption className="sr-only">
+                        {lText(locale, "Bảng độ chính xác theo thẻ", "Tag accuracy table")}
+                      </caption>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">{lText(locale, "Thẻ", "Tag")}</TableHead>
+                          <TableHead scope="col" className="text-right">
+                            {lText(locale, "Đúng / Tổng", "Correct / Total")}
+                          </TableHead>
+                          <TableHead scope="col" className="w-44 text-right">
+                            {t("study.accuracy")}
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {tagBreakdown.map((row) => (
+                          <TableRow key={row.tag_id}>
+                            <TableCell className="font-medium">
+                              #{row.tag_name}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {row.correct} / {row.total}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <Progress
+                                  value={row.accuracy_percent}
+                                  className="h-2 w-20"
+                                  aria-label={`#${row.tag_name}: ${row.accuracy_percent.toFixed(1)}%`}
+                                />
+                                <span className="w-14 text-xs font-semibold tabular-nums">
+                                  {row.accuracy_percent.toFixed(1)}%
+                                </span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </TabsContent>
+              ) : null}
+            </CardContent>
+          </Tabs>
+        </Card>
       </div>
 
       {/* Export Exam Snapshot to Vietnamese UTF-8 PDF Dialog */}

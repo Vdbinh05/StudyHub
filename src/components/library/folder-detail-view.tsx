@@ -12,6 +12,7 @@ import {
   Folder as FolderIcon,
   FolderMinus,
   FolderPlus,
+  Play,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -35,9 +36,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -233,7 +232,7 @@ export function FolderDetailView({ folderId }: { folderId: string }) {
 
       {subFolders.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-foreground text-sm font-semibold">
+          <h2 className="notebook-title text-xl sm:text-2xl">
             {vi ? "Thư mục con" : "Subfolders"} ({subFolders.length})
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -261,7 +260,7 @@ export function FolderDetailView({ folderId }: { folderId: string }) {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-foreground text-sm font-semibold">
+        <h2 className="notebook-title text-xl sm:text-2xl">
           {vi ? "Học phần trong thư mục" : "Study sets in folder"} ({sets.length})
         </h2>
 
@@ -284,42 +283,29 @@ export function FolderDetailView({ folderId }: { folderId: string }) {
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="border-border bg-card divide-border divide-y rounded-lg border">
             {sets.map((set) => (
-              <Card key={set.id} className="justify-between gap-2 py-4">
-                <CardHeader className="px-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <Badge variant="secondary">
-                      {set.question_count} {vi ? "câu" : "items"}
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={
-                        vi
-                          ? `Đưa "${set.title}" ra khỏi thư mục`
-                          : `Remove "${set.title}" from folder`
-                      }
-                      onClick={() => removeFromFolderMutation.mutate(set.id)}
-                    >
-                      <FolderMinus className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <CardTitle className="text-base">
-                    <Link
-                      href={`/sets/${set.id}`}
-                      className="hover:text-primary line-clamp-2 transition-colors"
-                    >
-                      {set.title}
-                    </Link>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="px-4">
-                  <p className="text-muted-foreground text-xs">
-                    {formatRelativeTime(set.updated_at, locale)}
+              <div key={set.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0 flex-1 basis-52 space-y-1">
+                  <h3 className="text-base font-semibold">
+                    <Link href={`/sets/${set.id}`} className="hover:text-primary line-clamp-2">{set.title}</Link>
+                  </h3>
+                  <p className="text-muted-foreground flex flex-wrap gap-x-2 text-sm">
+                    <span>{set.question_count} {vi ? "câu hỏi" : "questions"}</span>
+                    <span>· {formatRelativeTime(set.updated_at, locale)}</span>
                   </p>
-                </CardContent>
-              </Card>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`} aria-label={`${vi ? "Học ngay" : "Study"} ${set.title}`}>
+                      <Play aria-hidden="true" />{vi ? "Học ngay" : "Study"}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label={vi ? `Đưa "${set.title}" ra khỏi thư mục` : `Remove "${set.title}" from folder`} onClick={() => removeFromFolderMutation.mutate(set.id)}>
+                    <FolderMinus aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
         )}

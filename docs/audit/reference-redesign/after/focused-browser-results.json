@@ -1,0 +1,22 @@
+{
+  "baseURL": "http://localhost:3053",
+  "command": "QA_DESIGN_ENGINEERING=1 PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://localhost:3053 node --env-file=.env.local node_modules/@playwright/test/cli.js test reference-redesign.spec.ts --workers=1",
+  "exitCode": 0,
+  "passed": 3,
+  "failed": 0,
+  "durationSeconds": 15.8,
+  "results": [
+    {
+      "status": "passed",
+      "reporterLine": "ok 1 [chromium] › tests\\e2e\\reference-redesign.spec.ts:26:3 › reference-driven redesign interaction contracts › flashcard flip and navigation follow rapid keyboard intent without animation locks (1.8s)"
+    },
+    {
+      "status": "passed",
+      "reporterLine": "ok 2 [chromium] › tests\\e2e\\reference-redesign.spec.ts:53:3 › reference-driven redesign interaction contracts › both account and OS reduced-motion preferences remove the 3D flip (6.1s)"
+    },
+    {
+      "status": "passed",
+      "reporterLine": "ok 3 [chromium] › tests\\e2e\\reference-redesign.spec.ts:78:3 › reference-driven redesign interaction contracts › desktop quick create and mobile personal sheet preserve keyboard focus (2.1s)"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Running 3 tests using 1 worker
+  ok 1 [chromium] › tests\e2e\reference-redesign.spec.ts:26:3 › reference-driven redesign interaction contracts › flashcard flip and navigation follow rapid keyboard intent without animation locks (1.8s)
+  ok 2 [chromium] › tests\e2e\reference-redesign.spec.ts:53:3 › reference-driven redesign interaction contracts › both account and OS reduced-motion preferences remove the 3D flip (6.1s)
+  ok 3 [chromium] › tests\e2e\reference-redesign.spec.ts:78:3 › reference-driven redesign interaction contracts › desktop quick create and mobile personal sheet preserve keyboard focus (2.1s)
+  3 passed (15.8s)

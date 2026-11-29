@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-29",
+  "sourceBaseCommit": "1fda1ae",
+  "sourceDelivery": "Existing linked Vercel project, CLI source upload; working-tree changes retained for review",
+  "deploymentId": "dpl_5wN1RW7rpRLXYWbpuMdeZxAKNibT",
+  "deploymentStatus": "READY",
+  "runtimeRegion": "hnd1",
+  "productionUrl": "https://studyhub.bynh.id.vn",
+  "aliasUrl": "https://studyhub-three-mauve.vercel.app",
+  "gates": {
+    "typecheckExit": 0,
+    "lintExit": 0,
+    "unitIntegrationExit": 0,
+    "unitIntegrationFiles": 79,
+    "unitIntegrationPassed": 622,
+    "buildExit": 0,
+    "generatedStaticPages": 67,
+    "existingBrowserPassed": 24,
+    "existingBrowserSkipped": 0,
+    "finalFocusedBrowserPassed": 7,
+    "beforeCaptures": 84,
+    "afterCaptures": 84,
+    "productionSmokeExit": 0,
+    "productionSmokePassed": 15,
+    "staticAssetsScannedForActualSecret": 259,
+    "actualSecretMatches": 0,
+    "remainingTaskFixtureAccounts": 0
+  },
+  "limits": [
+    "Lab observations and Chromium QA, not field INP/p75 or full cross-browser/assistive-technology certification",
+    "Draft guard covers ordinary links and document unload; SPA Back/Forward/programmatic navigation is not intercepted"
+  ]
+}

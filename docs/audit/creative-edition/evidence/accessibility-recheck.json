@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:3089",
+  "checks": [
+    {
+      "name": "landing",
+      "violations": [],
+      "passed": 24
+    },
+    {
+      "name": "dashboard",
+      "violations": [],
+      "passed": 26
+    },
+    {
+      "name": "library",
+      "violations": [],
+      "passed": 25
+    },
+    {
+      "name": "flashcards",
+      "violations": [],
+      "passed": 25
+    }
+  ]
+}

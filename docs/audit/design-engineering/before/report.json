@@ -1,0 +1,1616 @@
+{
+  "stage": "baseline",
+  "timestamp": "2026-11-29T11:02:21.310Z",
+  "environment": "Local Chromium lab against Next.js production build; warm browser cache within each theme/language context. Not field Core Web Vitals or INP.",
+  "disposableAccountDeleted": true,
+  "captures": [
+    {
+      "route": "/",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 220,
+        "cls": 0,
+        "domContentLoadedMs": 100.59999999403954,
+        "loadMs": 254.79999999701977,
+        "jsTransferBytes": 284538,
+        "jsDecodedBytes": 858381,
+        "resourceCount": 34,
+        "longTasks": 1,
+        "maxLongTaskMs": 74
+      },
+      "screenshot": "landing-1440-light-vi.png"
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 44,
+        "cls": 0.0025452984157865004,
+        "domContentLoadedMs": 32.30000001192093,
+        "loadMs": 34.80000001192093,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 801870,
+        "resourceCount": 27,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "login-390-light-vi.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 1144,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 455.40000000596046,
+        "loadMs": 749.7999999970198,
+        "jsTransferBytes": 313948,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 39,
+        "longTasks": 2,
+        "maxLongTaskMs": 250
+      },
+      "screenshot": "dashboard-390-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 156,
+        "cls": 0.0648933462111513,
+        "domContentLoadedMs": 120.69999998807907,
+        "loadMs": 161.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-390-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 472,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 143.20000000298023,
+        "loadMs": 169.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-390-light-vi.png"
+    },
+    {
+      "route": "/import",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 152,
+        "cls": 0.028844994672457942,
+        "domContentLoadedMs": 122.69999998807907,
+        "loadMs": 150.69999998807907,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1089176,
+        "resourceCount": 47,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-390-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 420,
+        "cls": 0.008889063587969722,
+        "domContentLoadedMs": 119.40000000596046,
+        "loadMs": 162.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1681571,
+        "resourceCount": 58,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-390-light-vi.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 204,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 138.90000000596046,
+        "loadMs": 158,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1481326,
+        "resourceCount": 48,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-390-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 288,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 122,
+        "loadMs": 273.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 2,
+        "maxLongTaskMs": 128
+      },
+      "screenshot": "exam-builder-390-light-vi.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 390,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 396,
+        "cls": 0,
+        "domContentLoadedMs": 110.70000000298023,
+        "loadMs": 122,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-390-light-vi.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 380,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 124.09999999403954,
+        "loadMs": 134.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 63,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "dashboard-1440-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 340,
+        "cls": 0.026895601751382458,
+        "domContentLoadedMs": 112.70000000298023,
+        "loadMs": 118,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-1440-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 436,
+        "cls": 0.00032361201533564815,
+        "domContentLoadedMs": 134.59999999403954,
+        "loadMs": 143.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1783702,
+        "resourceCount": 74,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-1440-light-vi.png"
+    },
+    {
+      "route": "/import",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 784,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 664,
+        "loadMs": 664.5999999940395,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1648337,
+        "resourceCount": 70,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-1440-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 984,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 649.3999999910593,
+        "loadMs": 672,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2173980,
+        "resourceCount": 79,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-1440-light-vi.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 164,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 104.40000000596046,
+        "loadMs": 116.6000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2064233,
+        "resourceCount": 72,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-1440-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 160,
+        "cls": 0.00017626768931112825,
+        "domContentLoadedMs": 138.20000000298023,
+        "loadMs": 150.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-1440-light-vi.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 1440,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 384,
+        "cls": 0,
+        "domContentLoadedMs": 112.3999999910593,
+        "loadMs": 122.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-1440-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 320,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 164,
+        "cls": 0.05501311880910132,
+        "domContentLoadedMs": 126.70000000298023,
+        "loadMs": 139.90000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 2,
+        "maxLongTaskMs": 97
+      },
+      "screenshot": "library-320-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 320,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 816,
+        "cls": 0.00017723377731856878,
+        "domContentLoadedMs": 146.40000000596046,
+        "loadMs": 163.90000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 1,
+        "maxLongTaskMs": 75
+      },
+      "screenshot": "study-set-320-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 320,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 132,
+        "cls": 0.00017723377731856878,
+        "domContentLoadedMs": 115.79999999701977,
+        "loadMs": 130.69999998807907,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-320-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 360,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 684,
+        "cls": 0.06448785716603152,
+        "domContentLoadedMs": 390.80000001192093,
+        "loadMs": 392.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 3,
+        "maxLongTaskMs": 84
+      },
+      "screenshot": "library-360-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 360,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 408,
+        "cls": 0.00015754113539428335,
+        "domContentLoadedMs": 124,
+        "loadMs": 133.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-360-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 360,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 132,
+        "cls": 0.00015754113539428335,
+        "domContentLoadedMs": 115.69999998807907,
+        "loadMs": 128.19999998807907,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-360-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 375,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 168,
+        "cls": 0.06929466993104377,
+        "domContentLoadedMs": 136.40000000596046,
+        "loadMs": 148.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-375-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 375,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 368,
+        "cls": 0.000151239489978512,
+        "domContentLoadedMs": 118.5,
+        "loadMs": 123.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-375-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 375,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 140,
+        "cls": 0.000151239489978512,
+        "domContentLoadedMs": 117.40000000596046,
+        "loadMs": 123.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-375-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 430,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 140,
+        "cls": 0.07855653955828526,
+        "domContentLoadedMs": 120.5,
+        "loadMs": 126.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-430-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 430,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 364,
+        "cls": 0.00016127743218120741,
+        "domContentLoadedMs": 113.8999999910593,
+        "loadMs": 118.8999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-430-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 430,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 396,
+        "cls": 0.00016127743218120741,
+        "domContentLoadedMs": 379.59999999403954,
+        "loadMs": 379.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-430-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 768,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 152,
+        "cls": 0.05260605709876544,
+        "domContentLoadedMs": 129.69999998807907,
+        "loadMs": 136.69999998807907,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-768-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 768,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 380,
+        "cls": 0.0004973988474151234,
+        "domContentLoadedMs": 101.6000000089407,
+        "loadMs": 107.30000001192093,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-768-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 768,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 192,
+        "cls": 0,
+        "domContentLoadedMs": 150,
+        "loadMs": 159.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-768-light-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 1024,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 140,
+        "cls": 0.039446817106670806,
+        "domContentLoadedMs": 119.20000000298023,
+        "loadMs": 124.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-1024-light-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 1024,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 648,
+        "cls": 0.0006140104929606119,
+        "domContentLoadedMs": 175.8999999910593,
+        "loadMs": 189.69999998807907,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1783702,
+        "resourceCount": 74,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-1024-light-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 1024,
+      "theme": "light",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 156,
+        "cls": 0.0003226313326093886,
+        "domContentLoadedMs": 122.79999999701977,
+        "loadMs": 131.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-1024-light-vi.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 456,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 141.90000000596046,
+        "loadMs": 178.29999999701977,
+        "jsTransferBytes": 313948,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 39,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "dashboard-390-dark-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 156,
+        "cls": 0.0648933462111513,
+        "domContentLoadedMs": 123.90000000596046,
+        "loadMs": 164.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-390-dark-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 444,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 119.59999999403954,
+        "loadMs": 151.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-390-dark-vi.png"
+    },
+    {
+      "route": "/import",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 160,
+        "cls": 0.028844994672457942,
+        "domContentLoadedMs": 132.70000000298023,
+        "loadMs": 157.8999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1089176,
+        "resourceCount": 47,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-390-dark-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 612,
+        "cls": 0.008889063587969722,
+        "domContentLoadedMs": 126.70000000298023,
+        "loadMs": 196.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1681571,
+        "resourceCount": 58,
+        "longTasks": 2,
+        "maxLongTaskMs": 287
+      },
+      "screenshot": "editor-390-dark-vi.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 804,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 568,
+        "loadMs": 616.6000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1481326,
+        "resourceCount": 48,
+        "longTasks": 3,
+        "maxLongTaskMs": 121
+      },
+      "screenshot": "settings-390-dark-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 820,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 705.8000000119209,
+        "loadMs": 708.6000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 1,
+        "maxLongTaskMs": 67
+      },
+      "screenshot": "exam-builder-390-dark-vi.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 390,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 1308,
+        "cls": 0,
+        "domContentLoadedMs": 650.2000000029802,
+        "loadMs": 690.4000000059605,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 1,
+        "maxLongTaskMs": 130
+      },
+      "screenshot": "flashcards-390-dark-vi.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 1344,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 530,
+        "loadMs": 531.3999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 63,
+        "longTasks": 1,
+        "maxLongTaskMs": 53
+      },
+      "screenshot": "dashboard-1440-dark-vi.png"
+    },
+    {
+      "route": "/library",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 888,
+        "cls": 0.036316557255497685,
+        "domContentLoadedMs": 154.20000000298023,
+        "loadMs": 175.90000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 2,
+        "maxLongTaskMs": 187
+      },
+      "screenshot": "library-1440-dark-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 424,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 132.70000000298023,
+        "loadMs": 140.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1783702,
+        "resourceCount": 74,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-1440-dark-vi.png"
+    },
+    {
+      "route": "/import",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 152,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 126.79999999701977,
+        "loadMs": 133.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1648337,
+        "resourceCount": 70,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-1440-dark-vi.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 384,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 116.5,
+        "loadMs": 130.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2173980,
+        "resourceCount": 79,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-1440-dark-vi.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 164,
+        "cls": 0.000157812399530607,
+        "domContentLoadedMs": 110.1000000089407,
+        "loadMs": 122.90000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2064233,
+        "resourceCount": 72,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-1440-dark-vi.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 160,
+        "cls": 0.0003183876738790295,
+        "domContentLoadedMs": 121.09999999403954,
+        "loadMs": 129.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 4,
+        "maxLongTaskMs": 190
+      },
+      "screenshot": "exam-builder-1440-dark-vi.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "vi",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 752,
+        "cls": 0,
+        "domContentLoadedMs": 141.5,
+        "loadMs": 161.70000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 1,
+        "maxLongTaskMs": 61
+      },
+      "screenshot": "flashcards-1440-dark-vi.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 488,
+        "cls": 0.0003629929087771315,
+        "domContentLoadedMs": 150.20000000298023,
+        "loadMs": 216.20000000298023,
+        "jsTransferBytes": 313948,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 39,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "dashboard-390-light-en.png"
+    },
+    {
+      "route": "/library",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 172,
+        "cls": 0.27825402306276237,
+        "domContentLoadedMs": 165.59999999403954,
+        "loadMs": 179.29999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "library-390-light-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 416,
+        "cls": 0.00036394252006687717,
+        "domContentLoadedMs": 132,
+        "loadMs": 178.59999999403954,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-390-light-en.png"
+    },
+    {
+      "route": "/import",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 148,
+        "cls": 0.03358357075640335,
+        "domContentLoadedMs": 132.90000000596046,
+        "loadMs": 177.59999999403954,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1089176,
+        "resourceCount": 47,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-390-light-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 424,
+        "cls": 0.009075187400759884,
+        "domContentLoadedMs": 117.59999999403954,
+        "loadMs": 173.59999999403954,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1681571,
+        "resourceCount": 58,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-390-light-en.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 208,
+        "cls": 0.002167133323787277,
+        "domContentLoadedMs": 124.5,
+        "loadMs": 217.3999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1481326,
+        "resourceCount": 48,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-390-light-en.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 1296,
+        "cls": 0.0001778187072767159,
+        "domContentLoadedMs": 1044.7000000029802,
+        "loadMs": 1056.4000000059605,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 3,
+        "maxLongTaskMs": 170
+      },
+      "screenshot": "exam-builder-390-light-en.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 412,
+        "cls": 0.000018010724573796638,
+        "domContentLoadedMs": 144.8999999910593,
+        "loadMs": 178.20000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-390-light-en.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 800,
+        "cls": 0.00045400154521926437,
+        "domContentLoadedMs": 125.79999999701977,
+        "loadMs": 138.29999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 63,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "dashboard-1440-light-en.png"
+    },
+    {
+      "route": "/library",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 772,
+        "cls": 0.02905519055025077,
+        "domContentLoadedMs": 122.3999999910593,
+        "loadMs": 133.09999999403954,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 1,
+        "maxLongTaskMs": 54
+      },
+      "screenshot": "library-1440-light-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 412,
+        "cls": 0.0007164952156475051,
+        "domContentLoadedMs": 121.1000000089407,
+        "loadMs": 129.90000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1783702,
+        "resourceCount": 74,
+        "longTasks": 2,
+        "maxLongTaskMs": 58
+      },
+      "screenshot": "study-set-1440-light-en.png"
+    },
+    {
+      "route": "/import",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 516,
+        "cls": 0.0005938625759548611,
+        "domContentLoadedMs": 473.19999998807907,
+        "loadMs": 485.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1648337,
+        "resourceCount": 70,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-1440-light-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 432,
+        "cls": 0.00045400154521926437,
+        "domContentLoadedMs": 126.5,
+        "loadMs": 137.3999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2173980,
+        "resourceCount": 79,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-1440-light-en.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 196,
+        "cls": 0.001961890050315072,
+        "domContentLoadedMs": 120.8999999910593,
+        "loadMs": 131.29999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2064233,
+        "resourceCount": 72,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-1440-light-en.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 832,
+        "cls": 0.0016512902781796557,
+        "domContentLoadedMs": 151.79999999701977,
+        "loadMs": 176.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 4,
+        "maxLongTaskMs": 658
+      },
+      "screenshot": "exam-builder-1440-light-en.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 388,
+        "cls": 0.00033582587850437243,
+        "domContentLoadedMs": 129.6000000089407,
+        "loadMs": 139.79999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-1440-light-en.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 480,
+        "cls": 0.0003629929087771315,
+        "domContentLoadedMs": 125,
+        "loadMs": 190.79999999701977,
+        "jsTransferBytes": 313948,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 39,
+        "longTasks": 1,
+        "maxLongTaskMs": 54
+      },
+      "screenshot": "dashboard-390-dark-en.png"
+    },
+    {
+      "route": "/library",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 212,
+        "cls": 0.27791114252064997,
+        "domContentLoadedMs": 168.29999999701977,
+        "loadMs": 225.70000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1031052,
+        "resourceCount": 40,
+        "longTasks": 4,
+        "maxLongTaskMs": 61
+      },
+      "screenshot": "library-390-dark-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 388,
+        "cls": 0.00036394252006687717,
+        "domContentLoadedMs": 106.09999999403954,
+        "loadMs": 166.8999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1254518,
+        "resourceCount": 52,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "study-set-390-dark-en.png"
+    },
+    {
+      "route": "/import",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 440,
+        "cls": 0.03582644812279599,
+        "domContentLoadedMs": 367.70000000298023,
+        "loadMs": 507.29999999701977,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1089176,
+        "resourceCount": 47,
+        "longTasks": 1,
+        "maxLongTaskMs": 57
+      },
+      "screenshot": "import-390-dark-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 704,
+        "cls": 0.009075187400759884,
+        "domContentLoadedMs": 119.8999999910593,
+        "loadMs": 405.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1681571,
+        "resourceCount": 58,
+        "longTasks": 3,
+        "maxLongTaskMs": 77
+      },
+      "screenshot": "editor-390-dark-en.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 224,
+        "cls": 0.0003651330775047673,
+        "domContentLoadedMs": 141.29999999701977,
+        "loadMs": 195.1000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1481326,
+        "resourceCount": 48,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-390-dark-en.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 360,
+        "cls": 0.0020114716508386424,
+        "domContentLoadedMs": 293.5,
+        "loadMs": 407.1000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1150312,
+        "resourceCount": 45,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-390-dark-en.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 576,
+        "cls": 0,
+        "domContentLoadedMs": 169.29999999701977,
+        "loadMs": 218.70000000298023,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-390-dark-en.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 616,
+        "cls": 0.00045400154521926437,
+        "domContentLoadedMs": 131.40000000596046,
+        "loadMs": 139.1000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 63,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "dashboard-1440-dark-en.png"
+    },
+    {
+      "route": "/library",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 4112,
+        "cls": 0.03759121284641846,
+        "domContentLoadedMs": 866.1000000089407,
+        "loadMs": 866.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 1,
+        "maxLongTaskMs": 57
+      },
+      "screenshot": "library-1440-dark-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 3364,
+        "cls": 0.0007164952156475051,
+        "domContentLoadedMs": 362.1000000089407,
+        "loadMs": 377.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1783702,
+        "resourceCount": 74,
+        "longTasks": 2,
+        "maxLongTaskMs": 161
+      },
+      "screenshot": "study-set-1440-dark-en.png"
+    },
+    {
+      "route": "/import",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 204,
+        "cls": 0.0005938625759548611,
+        "domContentLoadedMs": 167.90000000596046,
+        "loadMs": 176.6000000089407,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1648337,
+        "resourceCount": 70,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "import-1440-dark-en.png"
+    },
+    {
+      "route": "/sets/{choiceSet}/edit",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 940,
+        "cls": 0.00045400154521926437,
+        "domContentLoadedMs": 127.09999999403954,
+        "loadMs": 143.5,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2173980,
+        "resourceCount": 79,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "editor-1440-dark-en.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 236,
+        "cls": 0.001961890050315072,
+        "domContentLoadedMs": 158.69999998807907,
+        "loadMs": 167.8999999910593,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 2064233,
+        "resourceCount": 72,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "settings-1440-dark-en.png"
+    },
+    {
+      "route": "/exams/new",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 184,
+        "cls": 0.0016512902781796557,
+        "domContentLoadedMs": 151,
+        "loadMs": 158.40000000596046,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1613959,
+        "resourceCount": 64,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "exam-builder-1440-dark-en.png"
+    },
+    {
+      "route": "/sets/{flashcardSet}/flashcards",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "horizontalOverflowPx": 0,
+      "metrics": {
+        "lcpMs": 836,
+        "cls": 0.00033582587850437243,
+        "domContentLoadedMs": 130.6000000089407,
+        "loadMs": 144,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1126536,
+        "resourceCount": 43,
+        "longTasks": 0,
+        "maxLongTaskMs": 0
+      },
+      "screenshot": "flashcards-1440-dark-en.png"
+    }
+  ],
+  "interactions": [
+    {
+      "name": "library-type-filter-visible-selection",
+      "durationMs": 242
+    },
+    {
+      "name": "statistics-range-url-update",
+      "durationMs": 130
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

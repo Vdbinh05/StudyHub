@@ -71,7 +71,7 @@ export function ConfidenceSelector({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-secondary/30 px-3 py-2.5",
+        "border-t border-border py-3",
         className,
       )}
     >
@@ -95,7 +95,7 @@ export function ConfidenceSelector({
       </div>
 
       <div
-        role="radiogroup"
+        role="group"
         aria-label={lText(locale, "Chọn mức độ tự tin", "Select confidence level")}
         className={cn(
           "mt-2 grid grid-cols-3 gap-2",
@@ -112,11 +112,7 @@ export function ConfidenceSelector({
                 : ShieldAlert;
 
           const selectedTone =
-            opt.level === "certain"
-              ? "border-success bg-success-subtle text-success-subtle-foreground ring-1 ring-success/40"
-              : opt.level === "unsure"
-                ? "border-warning bg-warning-subtle text-warning-subtle-foreground ring-1 ring-warning/40"
-                : "border-primary bg-accent text-accent-foreground ring-1 ring-primary/40";
+            "border-primary bg-primary-subtle text-primary-subtle-foreground ring-1 ring-primary/30";
 
           const shortcutLabel =
             keyboardMode === "letters_and_numbers"
@@ -129,20 +125,19 @@ export function ConfidenceSelector({
             <button
               key={opt.level}
               type="button"
-              role="radio"
-              aria-checked={selected}
+              aria-pressed={selected}
               disabled={disabled}
               title={lText(locale, opt.viDesc, opt.enDesc)}
               onClick={() => onChange(selected ? null : opt.level)}
               className={cn(
-                "flex min-h-10 items-center justify-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+                "sh-control flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
                 selected
                   ? selectedTone
                   : "border-border bg-card text-foreground hover:bg-muted/60",
               )}
             >
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
+              <span className="min-w-0 text-center leading-snug">
                 {lText(locale, opt.viShort, opt.enShort)}
               </span>
               {shortcutLabel && !compact ? (

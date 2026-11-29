@@ -1,0 +1,228 @@
+{
+  "stage": "before",
+  "baseURL": "http://localhost:3050",
+  "browser": "159.0.8154.6",
+  "environment": "390x844 Chromium emulation; local production build; same disposable data; 5 samples/interaction; warm cache; programmatic native DOM click to second animation frame (paint opportunity), not INP or hardware input latency.",
+  "samples": [
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 1,
+      "durationMs": 20.099999994039536
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 2,
+      "durationMs": 30.299999997019768
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 3,
+      "durationMs": 32.099999994039536
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 4,
+      "durationMs": 32.599999994039536
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 5,
+      "durationMs": 31.399999991059303
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 1,
+      "durationMs": 33.70000000298023
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 2,
+      "durationMs": 25.899999991059303
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 3,
+      "durationMs": 25.299999997019768
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 4,
+      "durationMs": 30
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 5,
+      "durationMs": 28.5
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 1,
+      "durationMs": 36.29999999701977
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 2,
+      "durationMs": 35.099999994039536
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 3,
+      "durationMs": 33
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 4,
+      "durationMs": 28.200000002980232
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 5,
+      "durationMs": 28.5
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 1,
+      "durationMs": 74.29999999701977
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 2,
+      "durationMs": 41.5
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 3,
+      "durationMs": 33.900000005960464
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 4,
+      "durationMs": 49
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 5,
+      "durationMs": 59.900000005960464
+    }
+  ],
+  "navigations": [
+    {
+      "name": "library",
+      "sample": 1,
+      "lcp": 640,
+      "cls": 0.05620407444930914,
+      "longTasks": [],
+      "jsDecodedBytes": 1030259
+    },
+    {
+      "name": "library",
+      "sample": 2,
+      "lcp": 476,
+      "cls": 0.05898527016780902,
+      "longTasks": [],
+      "jsDecodedBytes": 1030259
+    },
+    {
+      "name": "library",
+      "sample": 3,
+      "lcp": 136,
+      "cls": 0.05620407444930914,
+      "longTasks": [],
+      "jsDecodedBytes": 1030259
+    },
+    {
+      "name": "library",
+      "sample": 4,
+      "lcp": 376,
+      "cls": 0.05620407444930914,
+      "longTasks": [],
+      "jsDecodedBytes": 1030259
+    },
+    {
+      "name": "library",
+      "sample": 5,
+      "lcp": 376,
+      "cls": 0.05620407444930914,
+      "longTasks": [],
+      "jsDecodedBytes": 1030259
+    },
+    {
+      "name": "flashcards",
+      "sample": 1,
+      "lcp": 420,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1127408
+    },
+    {
+      "name": "flashcards",
+      "sample": 2,
+      "lcp": 440,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1127408
+    },
+    {
+      "name": "flashcards",
+      "sample": 3,
+      "lcp": 400,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1127408
+    },
+    {
+      "name": "flashcards",
+      "sample": 4,
+      "lcp": 368,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1127408
+    },
+    {
+      "name": "flashcards",
+      "sample": 5,
+      "lcp": 400,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1127408
+    }
+  ],
+  "traceSummary": {
+    "cpu1": {
+      "longTasks": 0,
+      "maxTaskMs": 18.602,
+      "layoutEvents": 36,
+      "layoutTimeMs": 21.195999999999994,
+      "events": 41637,
+      "scope": "Renderer main threads across route loads plus interactions"
+    },
+    "cpu4": {
+      "longTasks": 7,
+      "maxTaskMs": 141.048,
+      "layoutEvents": 39,
+      "layoutTimeMs": 117.08199999999995,
+      "events": 47603,
+      "scope": "Renderer main threads across route loads plus interactions"
+    }
+  }
+}

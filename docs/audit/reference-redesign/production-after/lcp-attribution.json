@@ -1,0 +1,100 @@
+{
+  "purpose": "Follow-up attribution for initial post-deploy desktop library LCP increase; retained separately, never replaces initial three samples.",
+  "baseURL": "https://studyhub.bynh.id.vn",
+  "browser": "159.0.8154.6",
+  "samples": [
+    {
+      "sample": 1,
+      "lcp": {
+        "startTime": 788,
+        "renderTime": 788,
+        "loadTime": 0,
+        "tag": "P",
+        "text": "Cấu trúc tế bào, màng sinh chất và chuyển hóa năng lượng."
+      },
+      "ttfbMs": 408.79999999701977,
+      "api": [
+        {
+          "path": "/api/profile",
+          "startTime": 489.09999999403954,
+          "duration": 219.09999999403954,
+          "responseStart": 707.6999999880791
+        },
+        {
+          "path": "/api/folders",
+          "startTime": 499.5,
+          "duration": 283.09999999403954,
+          "responseStart": 781.8999999910593
+        },
+        {
+          "path": "/api/sets",
+          "startTime": 499.79999999701977,
+          "duration": 219.3999999910593,
+          "responseStart": 719
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "lcp": {
+        "startTime": 1200,
+        "renderTime": 1200,
+        "loadTime": 0,
+        "tag": "P",
+        "text": "Cấu trúc tế bào, màng sinh chất và chuyển hóa năng lượng."
+      },
+      "ttfbMs": 417.29999999701977,
+      "api": [
+        {
+          "path": "/api/profile",
+          "startTime": 863.6000000089407,
+          "duration": 294.79999999701977,
+          "responseStart": 1158.2000000029802
+        },
+        {
+          "path": "/api/folders",
+          "startTime": 871,
+          "duration": 279.29999999701977,
+          "responseStart": 1150
+        },
+        {
+          "path": "/api/sets",
+          "startTime": 871.4000000059605,
+          "duration": 302.79999999701977,
+          "responseStart": 1173.7999999970198
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "lcp": {
+        "startTime": 608,
+        "renderTime": 608,
+        "loadTime": 0,
+        "tag": "P",
+        "text": "Cấu trúc tế bào, màng sinh chất và chuyển hóa năng lượng."
+      },
+      "ttfbMs": 314.6000000089407,
+      "api": [
+        {
+          "path": "/api/profile",
+          "startTime": 365.5,
+          "duration": 273.79999999701977,
+          "responseStart": 638.7999999970198
+        },
+        {
+          "path": "/api/folders",
+          "startTime": 373,
+          "duration": 228.40000000596046,
+          "responseStart": 601.2000000029802
+        },
+        {
+          "path": "/api/sets",
+          "startTime": 373.29999999701977,
+          "duration": 221.80000001192093,
+          "responseStart": 594.2999999970198
+        }
+      ]
+    }
+  ]
+}

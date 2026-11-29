@@ -1266,43 +1266,30 @@ export function CustomExamBuilderClient({
         embedded ? "pb-24" : "pb-40",
       )}
     >
-      {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
+      <header className="space-y-3">
+        <Link href="/exams" prefetch={false} className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-primary hover:underline">
+          <Layers className="size-4" aria-hidden="true" />
+          {lText(locale, "Trung tâm Đề thi", "Exam Hub")}
+        </Link>
+        <div className="space-y-2">
           {embedded ? (
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="notebook-title text-3xl leading-tight text-foreground sm:text-4xl">
               {lText(locale, "Tạo đề thi thử", "Custom Exam Builder")}
             </h2>
           ) : (
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="notebook-title text-4xl leading-tight text-foreground sm:text-5xl">
               {lText(locale, "Tạo đề thi thử", "Custom Exam Builder")}
             </h1>
           )}
           <p className="text-sm text-muted-foreground">
-            {lText(
-              locale,
-              "Chọn học phần, nhập số câu và bắt đầu thi thử ngay. Mọi tùy chọn chuyên sâu nằm gọn trong Cài đặt nâng cao.",
-              "Pick study sets, choose question count, and start right away. All advanced controls live inside Advanced Settings.",
-            )}
+            {lText(locale, "Chọn học phần và số câu cho bài thi của bạn.", "Choose the study sets and question count for your exam.")}
           </p>
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-10 shrink-0"
-          asChild
-        >
-          <Link href="/exams" prefetch={false}>
-            <Layers className="size-4" aria-hidden="true" />
-            {lText(locale, "Trung tâm Đề thi", "Exam Hub")}
-          </Link>
-        </Button>
-      </div>
+      </header>
 
       {/* Zero-Clipping Responsive Sub-Navigation Tabs (fits cleanly on 360px/390px!) */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1 sm:inline-flex sm:w-auto">
+        <TabsList className="grid h-auto w-full grid-cols-3 gap-0 rounded-none border-b border-border bg-transparent p-0 sm:flex sm:justify-start [&>button]:rounded-none [&>button]:data-[state=active]:bg-transparent [&>button]:data-[state=active]:shadow-none sm:[&>button]:flex-none">
           <TabsTrigger
             value="builder"
             className="min-h-10 gap-1.5 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:whitespace-nowrap sm:px-3 sm:text-sm"
@@ -1327,16 +1314,16 @@ export function CustomExamBuilderClient({
         </TabsList>
 
         {/* TAB 1: 3-STEP CUSTOM BUILDER */}
-        <TabsContent value="builder" className="mt-5 min-w-0">
+        <TabsContent value="builder" className="mt-2 min-w-0">
           {/* Main 2-Column Builder Workspace (min-w-0 grid-cols-1 prevents mobile track widening CLS!) */}
           <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
             {/* LEFT COLUMN: Clean 2-Card Core Flow + Collapsible Advanced Settings */}
             <div className="min-w-0 space-y-5">
               {/* STEP 1: Pick Study Sets & Folders */}
-              <Card className="min-w-0 overflow-hidden">
+              <Card className="notebook-sheet min-w-0 gap-3 overflow-hidden border-t-4 border-t-primary">
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-base">
+                    <CardTitle className="notebook-title text-xl sm:text-2xl">
                       {lText(
                         locale,
                         "Bước 1 · Chọn học phần",
@@ -1422,8 +1409,8 @@ export function CustomExamBuilderClient({
                       onChange={(e) => setSourceSearch(e.target.value)}
                       placeholder={lText(
                         locale,
-                        "Tìm theo tên thư mục, học phần hoặc môn học...",
-                        "Filter folders, study sets, or subjects...",
+                        "Tìm thư mục, học phần, môn học…",
+                        "Search folders, sets, or subjects…",
                       )}
                       aria-label={lText(locale, "Tìm nguồn câu hỏi", "Filter question sources")}
                       className="pl-9 min-h-10"
@@ -1481,7 +1468,7 @@ export function CustomExamBuilderClient({
                   ) : (
                     <div
                       key="sources-loaded"
-                      className="h-[240px] min-w-0 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border p-3 sm:h-[280px]"
+                      className="h-[240px] min-w-0 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain border-y border-border py-3 sm:h-[280px]"
                     >
                       {/* Folders Section */}
                       {visibleFolders.length > 0 ? (
@@ -1533,7 +1520,7 @@ export function CustomExamBuilderClient({
                                       className="size-4 shrink-0 text-primary"
                                       aria-hidden="true"
                                     />
-                                    <span className="min-w-0 flex-1 truncate font-medium">
+                                    <span className="min-w-0 flex-1 break-words font-medium">
                                       {folder.name}
                                     </span>
                                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -1580,7 +1567,7 @@ export function CustomExamBuilderClient({
                             <label
                               key={s.id}
                               className={cn(
-                                "flex min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-secondary/40",
+                                "flex min-w-0 cursor-pointer items-center gap-2.5 min-h-11 rounded-md px-1.5 py-2 text-sm hover:bg-secondary/60",
                                 (directChecked || coveredByFolder) && "bg-accent/30",
                               )}
                             >
@@ -1588,7 +1575,7 @@ export function CustomExamBuilderClient({
                                 checked={directChecked || coveredByFolder}
                                 onCheckedChange={() => toggleSet(s.id)}
                               />
-                              <span className="min-w-0 flex-1 truncate font-medium">
+                              <span className="min-w-0 flex-1 break-words font-medium">
                                 {s.title}
                               </span>
                               {coveredByFolder ? (
@@ -1659,7 +1646,7 @@ export function CustomExamBuilderClient({
               {/* STEP 2: Question Count, Full Coverage Toggle & Contextual Multi-Subject Allocation */}
               <Card className="min-w-0">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">
+                  <CardTitle className="notebook-title text-xl sm:text-2xl">
                     {lText(
                       locale,
                       "Bước 2 · Chọn số câu hỏi",
@@ -2597,7 +2584,7 @@ export function CustomExamBuilderClient({
               <Card className="min-w-0">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base">
+                    <CardTitle className="notebook-title text-xl sm:text-2xl">
                       {lText(
                         locale,
                         "Bước 3 · Bắt đầu thi thử",

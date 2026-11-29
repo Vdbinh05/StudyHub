@@ -3,7 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -44,7 +44,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -84,6 +83,7 @@ import { useIntentPrefetch } from "@/lib/ui/use-intent-prefetch";
 import { cn } from "@/lib/utils";
 import type { Folder, StudySet, StudySetType } from "@/types/domain";
 import { FolderDialog, getFolderDotClass } from "./folder-dialog";
+import styles from "@/components/library/material-workspace.module.css";
 
 const ShareDialog = dynamic(
   () => import("@/components/social/share-dialog").then((m) => m.ShareDialog),
@@ -93,17 +93,46 @@ const ShareDialog = dynamic(
 type SortOption = "updated_desc" | "created_desc" | "title_asc" | "last_studied_desc";
 const PAGE_SIZE = 48;
 
+const LIBRARY_QUERY_CHANGE = "studyhub:library-query-change";
+
+function subscribeToLibraryQuery(notify: () => void): () => void {
+  window.addEventListener(LIBRARY_QUERY_CHANGE, notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    window.removeEventListener(LIBRARY_QUERY_CHANGE, notify);
+    window.removeEventListener("popstate", notify);
+  };
+}
+
+function getLibrarySetType(): string | null {
+  return new URLSearchParams(window.location.search).get("type");
+}
+
+// These controls only change client query state. Native history keeps Next's
+// useSearchParams in sync without waiting for an authenticated RSC round-trip.
+function replaceLibraryQuery(update: (params: URLSearchParams) => void): void {
+  const url = new URL(window.location.href);
+  update(url.searchParams);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  window.dispatchEvent(new Event(LIBRARY_QUERY_CHANGE));
+}
+
 function LibraryViewInner() {
   const { locale, t } = useI18n();
   const vi = locale === "vi";
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const configured = isSupabaseConfiguredClient();
   const prefetchRoute = useIntentPrefetch();
 
   const urlSearch = searchParams.get("search") ?? "";
-  const rawUrlType = searchParams.get("type");
+  // The radio and data query can read the new URL before Next publishes its
+  // transition. Other App Router navigations still rerender via useSearchParams.
+  const rawUrlType = React.useSyncExternalStore(
+    subscribeToLibraryQuery,
+    getLibrarySetType,
+    () => searchParams.get("type"),
+  );
   const typeFilter: "all" | StudySetType =
     rawUrlType === "multiple_choice" ||
     rawUrlType === "flashcards" ||
@@ -153,9 +182,7 @@ function LibraryViewInner() {
     if (!open) {
       setEditingFolder(null);
       if (urlCreate === "folder") {
-        const next = new URLSearchParams(searchParams.toString());
-        next.delete("create");
-        router.replace(`/library${next.toString() ? `?${next}` : ""}`);
+        replaceLibraryQuery((params) => params.delete("create"));
       }
     }
   };
@@ -391,11 +418,11 @@ function LibraryViewInner() {
             : t("library.title");
 
   return (
-    <div className="space-y-5">
+    <div className={styles.workspace}>
       {/* Full-width mobile-safe header (prevents UX31-06 title crushing at 360px/390px) */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className={styles.heading}>
         <div className="min-w-0 space-y-1">
-          <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+          <h1 className={styles.title}>
             {pageTitle}
           </h1>
           <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">
@@ -404,30 +431,19 @@ function LibraryViewInner() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="sm" className="min-h-11 sm:min-h-8">
+          <Button asChild className="min-h-11">
             <Link href="/sets/new" prefetch={false}>
               <Plus className="size-4" aria-hidden="true" />
               <span>{t("library.newSet")}</span>
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-8">
+          <Button asChild variant="outline" className="min-h-11">
             <Link href="/import" prefetch={false}>
               <Upload className="size-4" aria-hidden="true" />
               <span>{t("library.importSet")}</span>
             </Link>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 sm:min-h-8"
-            onClick={() => {
-              setEditingFolder(null);
-              setFolderDialogOpen(true);
-            }}
-          >
-            <FolderPlus className="size-4" aria-hidden="true" />
-            <span>{t("library.newFolder")}</span>
-          </Button>
+
         </div>
       </div>
 
@@ -462,125 +478,42 @@ function LibraryViewInner() {
         </div>
       )}
 
-      {/* Search & Filter Controls — single canonical search bar on /library */}
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-        <search className="relative w-full lg:max-w-sm">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t("library.searchPlaceholder")}
-            aria-label={t("library.searchPlaceholder")}
-            className="pl-9"
-          />
-        </search>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={typeFilter}
-            onValueChange={(val) => {
-              const next = val as "all" | StudySetType;
-              const params = new URLSearchParams(searchParams.toString());
-              if (next === "all") params.delete("type");
-              else params.set("type", next);
-              setPage(1);
-              router.replace(`/library${params.toString() ? `?${params}` : ""}`);
-            }}
-          >
-            <SelectTrigger className="min-w-36 flex-1 sm:w-40 sm:flex-none" aria-label={t("common.filter")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("library.allSets")}</SelectItem>
-              <SelectItem value="multiple_choice">{t("library.typeMultipleChoice")}</SelectItem>
-              <SelectItem value="flashcards">{t("library.typeFlashcards")}</SelectItem>
-              <SelectItem value="mixed">{t("library.typeMixed")}</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={sortBy}
-            onValueChange={(v) => {
-              setSortBy(v as SortOption);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="min-w-40 flex-1 sm:w-44 sm:flex-none" aria-label={t("common.sort")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="updated_desc">
-                {vi ? "Cập nhật gần nhất" : "Recently updated"}
-              </SelectItem>
-              <SelectItem value="last_studied_desc">
-                {vi ? "Học gần nhất" : "Recently studied"}
-              </SelectItem>
-              <SelectItem value="created_desc">
-                {vi ? "Mới tạo nhất" : "Newest first"}
-              </SelectItem>
-              <SelectItem value="title_asc">
-                {vi ? "Tên A → Z" : "Title A → Z"}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button
-            variant={favoritesOnly ? "secondary" : "outline"}
-            size="sm"
-            className="min-h-11 sm:min-h-8"
-            onClick={() => {
-              setFavoritesOnly((prev) => !prev);
-              setPage(1);
-            }}
-            aria-pressed={favoritesOnly}
-          >
-            <Star
-              className={cn("size-4", favoritesOnly && "fill-warning text-warning")}
-              aria-hidden="true"
-            />
-            <span>{t("library.favorites")}</span>
-          </Button>
-
-          <Button
-            variant={showArchived ? "secondary" : "outline"}
-            size="sm"
-            className="min-h-11 sm:min-h-8"
-            onClick={() => {
-              setShowArchived((prev) => !prev);
-              setPage(1);
-            }}
-            aria-pressed={showArchived}
-          >
-            <Archive className="size-4" aria-hidden="true" />
-            <span>{t("library.archived")}</span>
-          </Button>
-        </div>
-      </div>
-
+      <div className={styles.shelves}>
       {/* Folders Section */}
-      {rootFolders.length > 0 && (
-        <section aria-labelledby="folders-heading" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="folders-heading" className="text-foreground text-sm font-semibold">
-              {t("nav.folders")} ({rootFolders.length})
+      {configured && (
+        <section aria-labelledby="folders-heading" className={styles.folderRail}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="folders-heading" className="text-sm font-semibold">
+              {t("nav.folders")} {rootFolders.length > 0 && `(${rootFolders.length})`}
             </h2>
-            <Link
-              href="/folders"
-              prefetch={false}
-              className="text-primary text-xs font-medium hover:underline"
-            >
-              {vi ? "Quản lý thư mục" : "Manage folders"}
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="min-h-11 min-w-11 px-2 sm:min-h-8"
+                aria-label={t("library.newFolder")}
+                onClick={() => {
+                  setEditingFolder(null);
+                  setFolderDialogOpen(true);
+                }}
+              >
+                <FolderPlus className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("library.newFolder")}</span>
+              </Button>
+              <Link
+                href="/folders"
+                prefetch={false}
+                className="text-primary inline-flex min-h-11 items-center text-xs font-medium hover:underline sm:min-h-8"
+              >
+                {vi ? "Quản lý thư mục" : "Manage folders"}
+              </Link>
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={styles.collections}>
             {rootFolders.map((folder) => (
               <div
                 key={folder.id}
-                className="border-border bg-card hover:border-primary/40 flex items-center justify-between gap-2 rounded-xl border p-3.5 transition-colors"
+                className={styles.collection}
               >
                 <Link
                   href={`/folders/${folder.id}`}
@@ -589,12 +522,12 @@ function LibraryViewInner() {
                 >
                   <span
                     className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-lg text-white",
-                      getFolderDotClass(folder.color),
+                      "relative flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground",
                     )}
                     aria-hidden="true"
                   >
                     <FolderIcon className="size-4" aria-hidden="true" />
+                    <span className={cn("absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-card", getFolderDotClass(folder.color))} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-foreground truncate text-sm font-semibold">
@@ -650,9 +583,9 @@ function LibraryViewInner() {
       )}
 
       {/* Study Sets Grid */}
-      <section aria-labelledby="sets-heading" className="space-y-3">
+      <section aria-labelledby="sets-heading" className={styles.catalogue}>
         <div className="flex items-center justify-between gap-2">
-          <h2 id="sets-heading" className="text-foreground text-sm font-semibold">
+          <h2 id="sets-heading" className="text-lg font-semibold tracking-tight">
             {t("library.mySets")}
             {configured && Boolean(setsQuery.data) && !setsQuery.error && (
               <span className="text-muted-foreground ml-1.5 font-mono text-xs font-normal tabular-nums">
@@ -661,6 +594,104 @@ function LibraryViewInner() {
             )}
           </h2>
         </div>
+
+      {/* Search & Filter Controls — single canonical search bar on /library */}
+      <div className={styles.toolbar}>
+        <fieldset className={styles.typeFilter}>
+          <legend className="sr-only">{t("common.filter")}</legend>
+          {(["all", "multiple_choice", "flashcards", "mixed"] as const).map((type) => (
+            <label key={type} className={styles.typeChoice}>
+              <input
+                type="radio"
+                name="library-set-type"
+                value={type}
+                checked={typeFilter === type}
+                onChange={() => {
+                  setPage(1);
+                  replaceLibraryQuery((params) => {
+                    if (type === "all") params.delete("type");
+                    else params.set("type", type);
+                  });
+                }}
+              />
+              <span>{type === "all" ? t("library.allSets") : getTypeLabel(type)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <search className="relative w-full flex-1 sm:min-w-56">
+          <Search
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t("library.searchPlaceholder")}
+            aria-label={t("library.searchPlaceholder")}
+            className="pl-9"
+          />
+        </search>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={sortBy}
+            onValueChange={(v) => {
+              setSortBy(v as SortOption);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="min-w-40 flex-1 sm:w-44 sm:flex-none" aria-label={t("common.sort")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="updated_desc">
+                {vi ? "Cập nhật gần nhất" : "Recently updated"}
+              </SelectItem>
+              <SelectItem value="last_studied_desc">
+                {vi ? "Học gần nhất" : "Recently studied"}
+              </SelectItem>
+              <SelectItem value="created_desc">
+                {vi ? "Mới tạo nhất" : "Newest first"}
+              </SelectItem>
+              <SelectItem value="title_asc">
+                {vi ? "Tên A → Z" : "Title A → Z"}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Button
+            variant={favoritesOnly ? "secondary" : "outline"}
+            size="sm"
+            className="min-h-11 sm:min-h-8"
+            onClick={() => {
+              setFavoritesOnly((prev) => !prev);
+              setPage(1);
+            }}
+            aria-pressed={favoritesOnly}
+          >
+            <Star
+              className={cn("size-4", favoritesOnly && "fill-primary text-primary")}
+              aria-hidden="true"
+            />
+            <span>{t("library.favorites")}</span>
+          </Button>
+
+          <Button
+            variant={showArchived ? "secondary" : "outline"}
+            size="sm"
+            className="min-h-11 sm:min-h-8"
+            onClick={() => {
+              setShowArchived((prev) => !prev);
+              setPage(1);
+            }}
+            aria-pressed={showArchived}
+          >
+            <Archive className="size-4" aria-hidden="true" />
+            <span>{t("library.archived")}</span>
+          </Button>
+        </div>
+      </div>
 
         {!configured ? (
           <EmptyState
@@ -671,9 +702,9 @@ function LibraryViewInner() {
         ) : setsQuery.isLoading ||
           (setsQuery.isFetching && !setsQuery.data) ||
           (!setsQuery.data && !setsQuery.error) ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          <div className={styles.grid} aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-44 rounded-xl" />
+              <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
         ) : setsQuery.error ? (
@@ -731,7 +762,7 @@ function LibraryViewInner() {
           />
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={styles.grid}>
               {sets.map((set, idx) => {
                 const isFav = Boolean(set.is_favorite);
                 const primaryHref =
@@ -745,148 +776,20 @@ function LibraryViewInner() {
                   <Card
                     key={set.id}
                     className={cn(
-                      "justify-between gap-3 py-4",
+                      styles.set,
                       idx >= 3 && "cv-auto",
                     )}
                   >
-                    <CardHeader className="gap-2 px-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="secondary">{getTypeLabel(set.set_type)}</Badge>
-                          <Badge variant="outline">{getVisibilityLabel(set.visibility)}</Badge>
+                    <div aria-hidden="true" className={styles.setMark} data-type={set.set_type}>
+                      {set.set_type === "flashcards" ? <Layers className="size-5" /> : <BookOpen className="size-5" />}
+                    </div>
+                    <CardHeader className={styles.setHeading}>
+                      <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                          <span>{getTypeLabel(set.set_type)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{getVisibilityLabel(set.visibility)}</span>
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-0.5">
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
-                            aria-pressed={isFav}
-                            aria-label={
-                              isFav
-                                ? `${t("library.unfavoriteSet")}: ${set.title}`
-                                : `${t("library.favoriteSet")}: ${set.title}`
-                            }
-                            onClick={() =>
-                              favoriteSetMutation.mutate({
-                                setId: set.id,
-                                favorite: !isFav,
-                              })
-                            }
-                          >
-                            <Star
-                              className={cn(
-                                "size-4",
-                                isFav
-                                  ? "fill-warning text-warning"
-                                  : "text-muted-foreground",
-                              )}
-                              aria-hidden="true"
-                            />
-                          </Button>
-
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
-                                aria-label={`${t("common.actions")} ${set.title}`}
-                              >
-                                <MoreHorizontal className="size-4" aria-hidden="true" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-52">
-                              <DropdownMenuItem asChild>
-                                <Link href={`/exams/new?setId=${set.id}`} prefetch={false}>
-                                  <FileCheck2 className="size-4" aria-hidden="true" />
-                                  <span>{t("library.customExamCta")}</span>
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem asChild>
-                                <Link href={`/sets/${set.id}/edit`} prefetch={false}>
-                                  <Edit3 className="size-4" aria-hidden="true" />
-                                  <span>{t("common.edit")}</span>
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem asChild>
-                                <Link href={`/sets/${set.id}/import`} prefetch={false}>
-                                  <Upload className="size-4" aria-hidden="true" />
-                                  <span>{t("library.importSet")}</span>
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setSharingSet(set)}>
-                                <Share2 className="size-4" aria-hidden="true" />
-                                <span>{t("friends.shareSet")}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => duplicateSetMutation.mutate(set.id)}
-                              >
-                                <Copy className="size-4" aria-hidden="true" />
-                                <span>{t("library.duplicateSet")}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setMovingSet(set);
-                                  setMoveTargetFolderId(set.folder_id ?? "none");
-                                }}
-                              >
-                                <FolderInput className="size-4" aria-hidden="true" />
-                                <span>{vi ? "Chuyển thư mục" : "Move to folder"}</span>
-                              </DropdownMenuItem>
-
-                              <DropdownMenuSub>
-                                <DropdownMenuSubTrigger>
-                                  <Download className="mr-2 size-4" aria-hidden="true" />
-                                  <span>{t("library.exportSet")}</span>
-                                </DropdownMenuSubTrigger>
-                                <DropdownMenuSubContent>
-                                  {(["json", "xlsx", "csv", "txt"] as const).map((fmt) => (
-                                    <DropdownMenuItem key={fmt} asChild>
-                                      <a
-                                        href={`/api/sets/${set.id}/export?format=${fmt}`}
-                                        download
-                                      >
-                                        {fmt.toUpperCase()}
-                                      </a>
-                                    </DropdownMenuItem>
-                                  ))}
-                                </DropdownMenuSubContent>
-                              </DropdownMenuSub>
-
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  archiveSetMutation.mutate({
-                                    setId: set.id,
-                                    archived: !set.is_archived,
-                                  })
-                                }
-                              >
-                                <Archive className="size-4" aria-hidden="true" />
-                                <span>
-                                  {set.is_archived
-                                    ? vi
-                                      ? "Khôi phục"
-                                      : "Unarchive"
-                                    : vi
-                                      ? "Lưu trữ"
-                                      : "Archive"}
-                                </span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                variant="destructive"
-                                onClick={() => setDeletingSet(set)}
-                              >
-                                <Trash2 className="size-4" aria-hidden="true" />
-                                <span>{t("common.delete")}</span>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </div>
-
-                      <CardTitle className="text-base">
+                      <CardTitle className={styles.setTitle}>
                         <Link
                           href={primaryHref}
                           prefetch={false}
@@ -898,10 +801,138 @@ function LibraryViewInner() {
                         </Link>
                       </CardTitle>
                     </CardHeader>
+                    <div className={styles.setActions}>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
+                        aria-pressed={isFav}
+                        aria-label={
+                          isFav
+                            ? `${t("library.unfavoriteSet")}: ${set.title}`
+                            : `${t("library.favoriteSet")}: ${set.title}`
+                        }
+                        onClick={() =>
+                          favoriteSetMutation.mutate({
+                            setId: set.id,
+                            favorite: !isFav,
+                          })
+                        }
+                      >
+                        <Star
+                          className={cn(
+                            "size-4",
+                            isFav
+                              ? "fill-primary text-primary"
+                              : "text-muted-foreground",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </Button>
 
-                    <CardContent className="space-y-2 px-4">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
+                            aria-label={`${t("common.actions")} ${set.title}`}
+                          >
+                            <MoreHorizontal className="size-4" aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-52">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/exams/new?setId=${set.id}`} prefetch={false}>
+                              <FileCheck2 className="size-4" aria-hidden="true" />
+                              <span>{t("library.customExamCta")}</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/sets/${set.id}/edit`} prefetch={false}>
+                              <Edit3 className="size-4" aria-hidden="true" />
+                              <span>{t("common.edit")}</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/sets/${set.id}/import`} prefetch={false}>
+                              <Upload className="size-4" aria-hidden="true" />
+                              <span>{t("library.importSet")}</span>
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setSharingSet(set)}>
+                            <Share2 className="size-4" aria-hidden="true" />
+                            <span>{t("friends.shareSet")}</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => duplicateSetMutation.mutate(set.id)}
+                          >
+                            <Copy className="size-4" aria-hidden="true" />
+                            <span>{t("library.duplicateSet")}</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setMovingSet(set);
+                              setMoveTargetFolderId(set.folder_id ?? "none");
+                            }}
+                          >
+                            <FolderInput className="size-4" aria-hidden="true" />
+                            <span>{vi ? "Chuyển thư mục" : "Move to folder"}</span>
+                          </DropdownMenuItem>
+
+                          <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>
+                              <Download className="mr-2 size-4" aria-hidden="true" />
+                              <span>{t("library.exportSet")}</span>
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent>
+                              {(["json", "xlsx", "csv", "txt"] as const).map((fmt) => (
+                                <DropdownMenuItem key={fmt} asChild>
+                                  <a
+                                    href={`/api/sets/${set.id}/export?format=${fmt}`}
+                                    download
+                                  >
+                                    {fmt.toUpperCase()}
+                                  </a>
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuSub>
+
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={() =>
+                              archiveSetMutation.mutate({
+                                setId: set.id,
+                                archived: !set.is_archived,
+                              })
+                            }
+                          >
+                            <Archive className="size-4" aria-hidden="true" />
+                            <span>
+                              {set.is_archived
+                                ? vi
+                                  ? "Khôi phục"
+                                  : "Unarchive"
+                                : vi
+                                  ? "Lưu trữ"
+                                  : "Archive"}
+                            </span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setDeletingSet(set)}
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                            <span>{t("common.delete")}</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    <CardContent className={styles.setBody}>
                       {set.description && (
-                        <p className="text-muted-foreground line-clamp-2 text-xs leading-relaxed">
+                        <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
                           {set.description}
                         </p>
                       )}
@@ -914,7 +945,7 @@ function LibraryViewInner() {
                       </div>
                     </CardContent>
 
-                    <CardFooter className="gap-2 border-t px-4 pt-3">
+                    <CardFooter className={styles.setFooter}>
                       {urlAction === "import" ? (
                         <Button size="sm" asChild className="min-h-11 w-full sm:min-h-8">
                           <Link href={`/sets/${set.id}/import`} prefetch={false}>
@@ -933,7 +964,7 @@ function LibraryViewInner() {
                         <>
                           <Button
                             size="sm"
-                            variant="default"
+                            variant="outline"
                             asChild
                             className="min-h-11 flex-1 sm:min-h-8"
                           >
@@ -943,15 +974,14 @@ function LibraryViewInner() {
                               onMouseEnter={() => prefetchRoute(`/sets/${set.id}`)}
                               onFocus={() => prefetchRoute(`/sets/${set.id}`)}
                             >
-                              <Play className="size-3.5" aria-hidden="true" />
                               <span>{vi ? "Mở học phần" : "Open"}</span>
                             </Link>
                           </Button>
                           <Button
                             size="sm"
-                            variant="outline"
+                            variant="default"
                             asChild
-                            className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
+                            className="min-h-11 flex-1 sm:min-h-8"
                           >
                             <Link
                               href={`/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`}
@@ -966,9 +996,10 @@ function LibraryViewInner() {
                                   `/sets/${set.id}/${set.set_type === "flashcards" ? "flashcards" : "practice"}`,
                                 )
                               }
-                              aria-label={`${t("study.startStudy")} ${set.title}`}
+                              aria-label={`${vi ? "Học ngay" : "Study"} ${set.title}`}
                             >
-                              <Layers className="size-3.5" aria-hidden="true" />
+                              <Play className="size-3.5" aria-hidden="true" />
+                              <span>{vi ? "Học ngay" : "Study"}</span>
                             </Link>
                           </Button>
                         </>
@@ -1009,6 +1040,8 @@ function LibraryViewInner() {
           </>
         )}
       </section>
+
+      </div>
 
       {/* Dialogs */}
       <FolderDialog

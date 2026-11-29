@@ -20,6 +20,7 @@ import {
   Printer,
   Save,
   Search,
+  SlidersHorizontal,
   Settings,
   Trash2,
   Upload,
@@ -200,7 +201,7 @@ const QuestionEditorVirtualRow = React.memo(function QuestionEditorVirtualRow({
 
   const rowContent = (
     <>
-      <p className="text-foreground line-clamp-1 text-sm font-medium">
+      <p className="text-foreground line-clamp-2 text-sm font-semibold">
         {q.prompt || (vi ? "(Câu hỏi hình ảnh)" : "(Image question)")}
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -268,11 +269,11 @@ const QuestionEditorVirtualRow = React.memo(function QuestionEditorVirtualRow({
         width: "100%",
         transform: `translateY(${vRowStart}px)`,
       }}
-      className="pb-2"
+      className="border-b border-border last:border-0"
     >
-      <div className="border-border bg-background hover:border-primary/40 flex items-center gap-2 rounded-lg border px-2.5 py-2.5 transition-colors sm:gap-3 sm:px-3.5 sm:py-3">
+      <div className="group/row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-2 px-2 py-2 hover:bg-muted/40 sm:flex sm:gap-3 sm:px-4 sm:py-3">
         {canEdit && (
-          <div className="flex min-h-11 min-w-11 shrink-0 items-center justify-center sm:min-h-8 sm:min-w-8">
+          <div className="col-start-1 row-start-1 flex h-8 shrink-0 items-center justify-center sm:min-w-8">
             <Checkbox
               checked={checked}
               aria-label={`${vi ? "Chọn câu" : "Select question"} #${globalNum}`}
@@ -280,22 +281,22 @@ const QuestionEditorVirtualRow = React.memo(function QuestionEditorVirtualRow({
             />
           </div>
         )}
-        <span className="text-muted-foreground w-9 shrink-0 font-mono text-xs tabular-nums sm:w-10">
+        <span className="col-start-1 row-start-2 shrink-0 self-start text-center font-mono text-xs text-primary tabular-nums sm:w-9 sm:self-center">
           #{globalNum}
         </span>
         {canEdit ? (
           <button
             type="button"
             onClick={() => onEdit(q)}
-            className="min-w-0 flex-1 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="col-start-2 row-start-1 row-span-2 min-w-0 flex-1 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {rowContent}
           </button>
         ) : (
-          <div className="min-w-0 flex-1 py-0.5 text-left">{rowContent}</div>
+          <div className="col-start-2 row-start-1 row-span-2 min-w-0 flex-1 py-0.5 text-left">{rowContent}</div>
         )}
         {canEdit && (
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="col-start-3 row-start-1 row-span-2 flex shrink-0 flex-col items-center gap-0.5 sm:flex-row">
             <Button
               type="button"
               variant="ghost"
@@ -338,6 +339,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
   const queryClient = useQueryClient();
   const configured = isSupabaseConfiguredClient();
 
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [chapterFilter, setChapterFilter] = React.useState("all");
@@ -853,6 +855,14 @@ export function QuestionEditorView({ setId }: { setId: string }) {
         actions={
           canEdit ? (
             <>
+              <Button
+                size="sm"
+                className="min-h-11 sm:min-h-9"
+                onClick={openCreateQuestionModal}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>{vi ? "Thêm câu hỏi" : "Add question"}</span>
+              </Button>
               <PdfExportDialog
                 studySetId={setId}
                 defaultTitle={setQuery.data.title}
@@ -864,14 +874,6 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   <Upload className="size-4" aria-hidden="true" />
                   <span>{t("library.importSet")}</span>
                 </Link>
-              </Button>
-              <Button
-                size="sm"
-                className="min-h-11 sm:min-h-9"
-                onClick={openCreateQuestionModal}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                <span>{vi ? "Thêm câu hỏi" : "Add question"}</span>
               </Button>
             </>
           ) : (
@@ -913,29 +915,30 @@ export function QuestionEditorView({ setId }: { setId: string }) {
       )}
 
       <Tabs defaultValue="questions">
-        <TabsList>
-          <TabsTrigger value="questions" className="min-h-11 sm:min-h-9">
-            {vi ? "Danh sách câu hỏi" : "Questions"} ({totalCount.toLocaleString()})
+        <TabsList className="w-full sm:w-fit">
+          <TabsTrigger value="questions" className="min-h-11 min-w-0 px-2 sm:min-h-9 sm:px-3">
+            {vi ? "Câu hỏi" : "Questions"} ({totalCount.toLocaleString()})
           </TabsTrigger>
           {canEdit && (
             <>
-              <TabsTrigger value="reports" className="min-h-11 sm:min-h-9">
-                <Flag className="size-3.5" aria-hidden="true" />
+              <TabsTrigger value="reports" className="min-h-11 min-w-0 px-2 sm:min-h-9 sm:px-3">
+                <Flag className="hidden size-3.5 sm:block" aria-hidden="true" />
                 <span>{vi ? "Báo cáo lỗi" : "Reports"}</span>
               </TabsTrigger>
-              <TabsTrigger value="settings" className="min-h-11 sm:min-h-9">
-                <Settings className="size-3.5" aria-hidden="true" />
-                <span>{vi ? "Thông tin học phần" : "Set Settings"}</span>
+              <TabsTrigger value="settings" className="min-h-11 min-w-0 px-2 sm:min-h-9 sm:px-3">
+                <Settings className="hidden size-3.5 sm:block" aria-hidden="true" />
+                <span>{vi ? "Cài đặt" : "Settings"}</span>
               </TabsTrigger>
             </>
           )}
         </TabsList>
 
         {/* Questions Tab */}
-        <TabsContent value="questions" className="mt-4 space-y-4">
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <search className="relative min-w-56 flex-1 sm:max-w-xs">
+        <TabsContent value="questions" className="mt-4">
+          <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-3 lg:border-t-[3px] lg:border-primary lg:pt-4">
+              <div className="flex items-center gap-2 lg:block">
+              <div role="search" className="relative min-w-0 flex-1">
                 <Search
                   className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
                   aria-hidden="true"
@@ -950,8 +953,16 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   aria-label={vi ? "Tìm câu hỏi hoặc số câu" : "Search questions or number"}
                   className="pl-9"
                 />
-              </search>
+              </div>
 
+                <Button type="button" variant="outline" className="lg:hidden" aria-expanded={mobileFiltersOpen} aria-controls="editor-filters" onClick={() => setMobileFiltersOpen((open) => !open)}>
+                  <SlidersHorizontal className="size-4" aria-hidden="true" />
+                  {vi ? "Bộ lọc" : "Filters"}
+                </Button>
+              </div>
+              <div id="editor-filters" className={cn("space-y-4 border-y border-border py-4 lg:block", !mobileFiltersOpen && "hidden")}>
+                <h2 className="text-sm font-semibold">{vi ? "Bộ lọc" : "Filters"}</h2>
+                <div className="grid gap-2">
               {/* Chapter filter (SH-033) */}
               {availableChapters.length > 0 && (
                 <Select
@@ -962,7 +973,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   }}
                 >
                   <SelectTrigger
-                    className="w-44"
+                    className="w-full"
                     aria-label={vi ? "Lọc theo chương" : "Filter by chapter"}
                   >
                     <SelectValue />
@@ -989,7 +1000,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                 }}
               >
                 <SelectTrigger
-                  className="w-36"
+                  className="w-full"
                   aria-label={vi ? "Lọc theo độ khó" : "Filter by difficulty"}
                 >
                   <SelectValue />
@@ -1013,7 +1024,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                 }}
               >
                 <SelectTrigger
-                  className="w-40"
+                  className="w-full"
                   aria-label={vi ? "Lọc theo dạng câu" : "Filter by question type"}
                 >
                   <SelectValue />
@@ -1040,7 +1051,7 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   }}
                 >
                   <SelectTrigger
-                    className="w-40"
+                    className="w-full"
                     aria-label={vi ? "Lọc theo thẻ" : "Filter by tag"}
                   >
                     <SelectValue />
@@ -1077,8 +1088,45 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   {t("common.reset")}
                 </Button>
               )}
+                </div>
+                <h3 className="border-t border-border pt-3 text-sm font-semibold">{vi ? "Hình ảnh" : "Images"}</h3>
+            <div
+              role="group"
+              aria-label={vi ? "Lọc câu hỏi theo hình ảnh" : "Filter questions by media"}
+              className="grid gap-1"
+            >
+              {MEDIA_FILTER_OPTIONS.map((opt) => {
+                const active = mediaFilter === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setMediaFilter(opt.value);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "inline-flex min-h-10 items-center justify-start gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active
+                        ? "border-primary/40 bg-primary-subtle text-primary-subtle-foreground"
+                        : "border-transparent bg-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    )}
+                  >
+                    {opt.value === "has_images" && (
+                      <ImageIcon className="size-3" aria-hidden="true" />
+                    )}
+                    <span>{vi ? opt.vi : opt.en}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+              </div>
+            </div>
+            <div className="min-w-0 space-y-3 border-t-[3px] border-foreground bg-card px-3 py-4 sm:px-5">
               {canEdit && questions.length > 0 && (
-                <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     type="button"
                     size="sm"
@@ -1121,41 +1169,6 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   </Button>
                 </div>
               )}
-            </div>
-
-            {/* 5 Lightweight Media Review Filter Pills (V32-053) */}
-            <div
-              role="group"
-              aria-label={vi ? "Lọc câu hỏi theo hình ảnh" : "Filter questions by media"}
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {MEDIA_FILTER_OPTIONS.map((opt) => {
-                const active = mediaFilter === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setMediaFilter(opt.value);
-                      setPage(1);
-                    }}
-                    className={cn(
-                      "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                    )}
-                  >
-                    {opt.value === "has_images" && (
-                      <ImageIcon className="size-3" aria-hidden="true" />
-                    )}
-                    <span>{vi ? opt.vi : opt.en}</span>
-                  </button>
-                );
-              })}
-            </div>
-
             {canEdit && selectedIds.size > 0 && (
               <div className="border-primary/30 bg-accent flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2">
                 <span className="text-accent-foreground font-mono text-xs font-semibold tabular-nums">
@@ -1165,13 +1178,17 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   value={bulkChapter}
                   onChange={(e) => setBulkChapter(e.target.value)}
                   placeholder={vi ? "Gán chương..." : "Assign chapter..."}
+                  aria-label={vi ? "Gán chương cho câu đã chọn" : "Assign chapter to selected questions"}
                   className="bg-card h-8 w-36 text-xs"
                 />
                 <Select
                   value={bulkDifficulty}
                   onValueChange={(v) => setBulkDifficulty(v as "keep" | DifficultyLevel)}
                 >
-                  <SelectTrigger className="bg-card h-8 w-32 text-xs">
+                  <SelectTrigger
+                    className="bg-card h-8 w-32 text-xs"
+                    aria-label={vi ? "Độ khó cho câu đã chọn" : "Difficulty for selected questions"}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1185,11 +1202,15 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                   value={bulkAddTags}
                   onChange={(e) => setBulkAddTags(e.target.value)}
                   placeholder={vi ? "+ Thêm thẻ (a, b)" : "+ Add tags (a, b)"}
+                  aria-label={vi ? "Thêm thẻ cho câu đã chọn" : "Add tags to selected questions"}
                   className="bg-card h-8 w-36 text-xs"
                 />
                 {availableTags.length > 0 && (
                   <Select value={bulkRemoveTagId} onValueChange={setBulkRemoveTagId}>
-                    <SelectTrigger className="bg-card h-8 w-36 text-xs">
+                    <SelectTrigger
+                      className="bg-card h-8 w-36 text-xs"
+                      aria-label={vi ? "Gỡ thẻ khỏi câu đã chọn" : "Remove tag from selected questions"}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1244,7 +1265,6 @@ export function QuestionEditorView({ setId }: { setId: string }) {
                 </Button>
               </div>
             )}
-          </div>
 
           {questionsQuery.isLoading ? (
             <Skeleton className="h-80 w-full rounded-xl" />
@@ -1299,11 +1319,11 @@ export function QuestionEditorView({ setId }: { setId: string }) {
               }
             />
           ) : (
-            <Card>
+            <Card className="gap-0 overflow-hidden rounded-2xl py-0">
               <CardContent className="p-0">
                 <div
                   ref={listParentRef}
-                  className="max-h-[620px] overflow-y-auto p-3"
+                  className="max-h-[70dvh] overflow-y-auto"
                 >
                   <div
                     style={{
@@ -1370,6 +1390,8 @@ export function QuestionEditorView({ setId }: { setId: string }) {
               </CardContent>
             </Card>
           )}
+            </div>
+          </div>
         </TabsContent>
 
         {/* Reports Inbox Tab (editors & owner only) */}

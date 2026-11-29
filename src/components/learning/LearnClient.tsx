@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import styles from "./study-player.module.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,6 @@ import {
   ChevronDown,
   Clock,
   Crosshair,
-  Layers,
   Pencil,
   RotateCcw,
   Settings2,
@@ -1694,20 +1694,23 @@ export function LearnClient({ setId }: LearnClientProps) {
         ) : currentCard && currentQuestion ? (
           <div
             key={`${currentQuestion.id}-st${currentCard.stage}-${learnState?.totalAttempts ?? 0}`}
+            className={styles.studyArrival}
           >
-            <Card>
-                <CardContent className="space-y-5 p-5 sm:p-6">
+            <Card className={styles.questionPaper}>
+                <CardContent className="space-y-5 p-4 sm:p-8">
                   {/* Stage Badge & Question Context */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="default" className="gap-1">
-                        <Layers className="size-3" aria-hidden="true" />
+                      <span className={styles.stage}>
+                        <span className={styles.stageBars} aria-hidden="true">
+                          {([1, 2, 3, 4, 5] as const).map((level) => <i key={level} data-reached={currentCard.stage >= level} />)}
+                        </span>
                         {lText(
                           locale,
                           LEARN_STAGE_LABELS[currentCard.stage].vi,
                           LEARN_STAGE_LABELS[currentCard.stage].en,
                         )}
-                      </Badge>
+                      </span>
                       {currentQuestion.chapter ? (
                         <Badge variant="outline">{currentQuestion.chapter}</Badge>
                       ) : null}
@@ -1747,7 +1750,7 @@ export function LearnClient({ setId }: LearnClientProps) {
                           className={cn(
                             "size-4",
                             isStarred
-                              ? "fill-warning text-warning"
+                              ? "fill-primary text-primary"
                               : "text-muted-foreground",
                           )}
                           aria-hidden="true"
@@ -1807,7 +1810,7 @@ export function LearnClient({ setId }: LearnClientProps) {
                     <SafeRichText
                       rich={currentQuestion.prompt_rich}
                       fallbackText={currentQuestion.prompt}
-                      className="text-base font-medium leading-relaxed sm:text-lg"
+                      className={styles.questionStem}
                     />
                     {currentCard.activity !== "hotspot" &&
                     currentCard.activity !== "diagram_identify" ? (

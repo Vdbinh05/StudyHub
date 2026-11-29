@@ -1,0 +1,729 @@
+{
+  "stage": "preview",
+  "browser": "159.0.8154.6",
+  "url": "http://127.0.0.1:3074",
+  "checks": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Xin chào, Minh An",
+        "Mục tiêu hàng ngày",
+        "Học phần của bạn"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thư viện học phần",
+        "Thư mục (1)",
+        "Của tôi(2)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Sinh học tế bào — Ôn tập chương 1",
+        "Bắt đầu học",
+        "Ngân hàng câu hỏi(8)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "practice",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Bào quan nào cung cấp phần lớn ATP cho tế bào?",
+        "Danh sách câu hỏi"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "adaptive",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Chỉnh sửa: Sinh học tế bào — Ôn tập chương 1",
+        "Bộ lọc"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Nhập câu hỏi từ tài liệu",
+        "Tài liệu nguồn",
+        "Nhập vào học phần"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "exam",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Câu 1/ 3",
+        "Danh sách câu hỏi"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "results",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "0.00% (0 / 3 câu đúng)",
+        "Xem lại bài làm (3)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "statistics",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thống kê học tập"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Cài đặt"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "auth",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Mỗi ngày, một chút hiểu sâu hơn.",
+        "Đăng nhập StudyHub"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Học theo nhịp của riêng bạn.",
+        "Có nhiều cách để ghi nhớ.",
+        "Từ trang tài liệu đến buổi ôn tập.",
+        "Học ngoại tuyến"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Welcome back, Minh An",
+        "Daily goal",
+        "Your Study Sets"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Study Library",
+        "Folders (1)",
+        "My sets(2)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Sinh học tế bào — Ôn tập chương 1",
+        "Start studying",
+        "Question Bank(8)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "practice",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Bào quan nào cung cấp phần lớn ATP cho tế bào?"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "adaptive",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Edit: Sinh học tế bào — Ôn tập chương 1"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Import Questions",
+        "Source material",
+        "Import destination"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "exam",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Question 1/ 3"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "results",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "0.00% (0 / 3 correct)",
+        "Review answers (3)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "statistics",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Study Statistics"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Settings"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "auth",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "A little more understanding, every day.",
+        "Sign in to StudyHub"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "overflow": 0,
+      "dark": true,
+      "headings": [
+        "Make learning your own.",
+        "More than one way to remember.",
+        "From class notes to your next study session.",
+        "Study offline"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "dashboard",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Xin chào, Minh An",
+        "Mục tiêu hàng ngày",
+        "Học phần của bạn"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "library",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thư viện học phần",
+        "Thư mục (1)",
+        "Của tôi(2)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "study-set",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Sinh học tế bào — Ôn tập chương 1",
+        "Bắt đầu học",
+        "Ngân hàng câu hỏi(8)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "practice",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Bào quan nào cung cấp phần lớn ATP cho tế bào?"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "adaptive",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "editor",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Chỉnh sửa: Sinh học tế bào — Ôn tập chương 1"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "import",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Nhập câu hỏi từ tài liệu",
+        "Tài liệu nguồn",
+        "Nhập vào học phần"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "exam",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Câu 1/ 3"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "results",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "0.00% (0 / 3 câu đúng)",
+        "Xem lại bài làm (3)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "statistics",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thống kê học tập"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "settings",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Cài đặt"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "flashcards",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "auth",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Mỗi ngày, một chút hiểu sâu hơn.",
+        "Đăng nhập StudyHub"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "landing",
+      "width": 360,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Học theo nhịp của riêng bạn.",
+        "Có nhiều cách để ghi nhớ.",
+        "Từ trang tài liệu đến buổi ôn tập.",
+        "Học ngoại tuyến"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    }
+  ],
+  "errors": [],
+  "accessibility": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".h-10"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "rulesPassed": 26,
+      "manualRules": 1
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".hover\\:bg-secondary\\/60"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "rulesPassed": 25,
+      "manualRules": 1
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                "#radix-_r_0_"
+              ],
+              "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ],
+      "rulesPassed": 25,
+      "manualRules": 2
+    },
+    {
+      "name": "auth",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "violations": [],
+      "rulesPassed": 28,
+      "manualRules": 1
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "div:nth-child(1) > h3"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.05 (foreground color: #a8afba, background color: #f5f7fb, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "._4R0XJG_formatGrid > div:nth-child(1) > .mt-2.leading-relaxed.text-sm"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.65 (foreground color: #bcc3cc, background color: #f5f7fb, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "div:nth-child(2) > h3"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.05 (foreground color: #a8afba, background color: #f5f7fb, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "._4R0XJG_formatGrid > div:nth-child(2) > .mt-2.leading-relaxed.text-sm"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.65 (foreground color: #bcc3cc, background color: #f5f7fb, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "div:nth-child(3) > h3"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.05 (foreground color: #a8afba, background color: #f5f7fb, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "rulesPassed": 23,
+      "manualRules": 1
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "violations": [],
+      "rulesPassed": 26,
+      "manualRules": 1
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "theme": "dark",
+      "lang": "en",
+      "violations": [],
+      "rulesPassed": 24,
+      "manualRules": 2
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -626,7 +626,7 @@ export function WriteClient({ setId }: WriteClientProps) {
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-border bg-success-subtle/60 p-4">
+              <div className="rounded-lg border border-border bg-background p-4">
                 <p className="text-xs text-success-subtle-foreground">
                   {t("study.correct")}
                 </p>
@@ -634,7 +634,7 @@ export function WriteClient({ setId }: WriteClientProps) {
                   {correctIds.size}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-destructive-subtle/60 p-4">
+              <div className="rounded-lg border border-border bg-background p-4">
                 <p className="text-xs text-destructive-subtle-foreground">
                   {t("study.incorrect")}
                 </p>
@@ -667,16 +667,14 @@ export function WriteClient({ setId }: WriteClientProps) {
         </Card>
       ) : currentQuestion ? (
         <div className="mx-auto w-full max-w-3xl space-y-4">
-          <AnimatePresence mode="wait">
             <motion.div
               key={currentQuestion.id}
-              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+              initial={prefersReducedMotion ? false : { y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
-              transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: [0.2, 0, 0, 1] }}
             >
-              <Card>
-                <CardContent className="space-y-5 py-6">
+              <Card className="notebook-sheet border-t-4 border-t-primary py-0">
+                <CardContent className="space-y-5 p-4 sm:p-8">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="outline" className="tabular-nums">
@@ -711,7 +709,7 @@ export function WriteClient({ setId }: WriteClientProps) {
                         className={cn(
                           "size-4",
                           bundle.starredIds.has(currentQuestion.id)
-                            ? "fill-warning text-warning"
+                            ? "fill-primary text-primary"
                             : "text-muted-foreground",
                         )}
                         aria-hidden="true"
@@ -720,10 +718,11 @@ export function WriteClient({ setId }: WriteClientProps) {
                   </div>
 
                   <div className="space-y-3">
-                    <h2 className="text-lg font-medium leading-relaxed">
+                    <h2>
                       <SafeRichText
                         rich={currentQuestion.prompt_rich}
                         fallbackText={currentQuestion.prompt}
+                        className="notebook-title text-2xl leading-snug sm:text-3xl"
                       />
                     </h2>
                     <MediaGallery
@@ -982,7 +981,6 @@ export function WriteClient({ setId }: WriteClientProps) {
                 </CardContent>
               </Card>
             </motion.div>
-          </AnimatePresence>
         </div>
       ) : null}
 

@@ -1195,12 +1195,12 @@ export function CustomPracticeClient() {
         {/* Page Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">
+            <div className="space-y-2">
+              <h1 className="notebook-title text-4xl leading-tight sm:text-5xl">
                 {lText(
                   locale,
-                  "Luyện tập trắc nghiệm tùy chỉnh",
-                  "Custom Subset Practice",
+                  "Luyện tập tùy chỉnh",
+                  "Custom practice",
                 )}
               </h1>
               <Badge variant="secondary" className="gap-1">
@@ -1211,8 +1211,8 @@ export function CustomPracticeClient() {
             <p className="mt-1 text-sm text-muted-foreground">
               {lText(
                 locale,
-                "Chọn 1 hoặc nhiều học phần, lọc theo câu chưa làm / câu sai / câu gắn sao và luyện tập phản hồi tức thì cùng SM-2.",
-                "Pick one or multiple subjects, filter by unseen / mistakes / starred questions, and practice with instant feedback and SM-2 tracking.",
+                "Chọn học phần và nhóm câu hỏi bạn muốn luyện.",
+                "Choose the sets and questions you want to practise.",
               )}
             </p>
           </div>
@@ -1227,7 +1227,7 @@ export function CustomPracticeClient() {
 
         {/* Quick Launch Strip when sources already have eligible questions */}
         {sources.length > 0 && totalEligible > 0 ? (
-          <Card className="border-primary/25 bg-accent/30">
+          <Card className="notebook-sheet border-l-4 border-l-primary py-0">
             <CardContent className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Zap className="size-4 text-primary" aria-hidden="true" />
@@ -2161,8 +2161,8 @@ export function CustomPracticeClient() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-4">
           <div key={q.id}>
-            <Card>
-                <CardContent className="space-y-5 p-5 sm:p-6">
+            <Card className="notebook-sheet border-t-4 border-t-primary py-0">
+                <CardContent className="space-y-5 p-4 sm:p-8">
                   {/* Context metadata badges */}
                   <div className="flex flex-wrap items-center gap-2">
                     {q.source_subject_title ? (
@@ -2185,12 +2185,11 @@ export function CustomPracticeClient() {
 
                   {/* Question Prompt (RichText + KaTeX + Zoomable Lightbox + Audio) */}
                   <div className="space-y-3">
-                    <div className="text-base font-medium leading-relaxed sm:text-lg">
-                      <SafeRichText
-                        rich={q.prompt_rich}
-                        fallbackText={q.prompt}
-                      />
-                    </div>
+                    <SafeRichText
+                      rich={q.prompt_rich}
+                      fallbackText={q.prompt}
+                      className="notebook-title text-2xl leading-snug sm:text-3xl"
+                    />
                     {q.question_type !== "image_hotspot" &&
                     promptMediaItems.length > 0 ? (
                       <MediaGallery items={promptMediaItems} />

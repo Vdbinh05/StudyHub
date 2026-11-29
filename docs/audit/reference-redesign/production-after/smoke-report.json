@@ -1,0 +1,376 @@
+{
+  "baseURL": "https://studyhub.bynh.id.vn",
+  "expectedDeploymentId": "dpl_51uvbmYADZRvFHDHo68eZEvTGucw",
+  "browser": "159.0.8154.6",
+  "timestamp": "2026-11-29T17:27:44.324Z",
+  "checks": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "locale": "vi",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "locale": "vi",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "locale": "en",
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "study-set",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "editor",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "import",
+      "width": 390,
+      "locale": "en",
+      "theme": "dark",
+      "overflow": 0
+    }
+  ],
+  "interactions": [
+    {
+      "name": "Public language/theme controls and refresh persistence",
+      "passed": true
+    },
+    {
+      "name": "Quick create, personal sheet, rapid flip/navigation, refresh preferences",
+      "locale": "vi",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "Quick create, personal sheet, rapid flip/navigation, refresh preferences",
+      "locale": "vi",
+      "theme": "dark",
+      "passed": true
+    },
+    {
+      "name": "Quick create, personal sheet, rapid flip/navigation, refresh preferences",
+      "locale": "en",
+      "theme": "light",
+      "passed": true
+    },
+    {
+      "name": "Quick create, personal sheet, rapid flip/navigation, refresh preferences",
+      "locale": "en",
+      "theme": "dark",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

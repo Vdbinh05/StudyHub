@@ -1,0 +1,307 @@
+{
+  "method": "390x844 CPU 4x, warm options and JavaScript, option click -> dispatch return, first and second animation frame. Public production and local production-mode preview on same machine; endpoints differ. 12 selections per implementation.",
+  "runs": [
+    {
+      "stage": "production",
+      "baseURL": "https://studyhub.bynh.id.vn",
+      "measurements": [
+        {
+          "dispatchMs": 4.799999997019768,
+          "firstFrameMs": 48.79999999701977,
+          "secondFrameMs": 65.5,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 21.869,
+          "layoutMs": 4.3,
+          "paintMs": 1.019,
+          "prePaintMs": 2.616,
+          "v8Ms": 28.719999999999995
+        },
+        {
+          "dispatchMs": 2.5,
+          "firstFrameMs": 38.400000005960464,
+          "secondFrameMs": 41.20000000298023,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 18.822,
+          "layoutMs": 1.028,
+          "paintMs": 0.8240000000000001,
+          "prePaintMs": 0.9790000000000001,
+          "v8Ms": 16.477
+        },
+        {
+          "dispatchMs": 1.300000011920929,
+          "firstFrameMs": 40.1000000089407,
+          "secondFrameMs": 43.70000000298023,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 17.389,
+          "layoutMs": 1.234,
+          "paintMs": 1.8259999999999998,
+          "prePaintMs": 1.194,
+          "v8Ms": 19.444000000000003
+        },
+        {
+          "dispatchMs": 1.3999999910593033,
+          "firstFrameMs": 31.299999997019768,
+          "secondFrameMs": 39,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 18.538,
+          "layoutMs": 1.205,
+          "paintMs": 0.98,
+          "prePaintMs": 1.0299999999999998,
+          "v8Ms": 16.840000000000003
+        },
+        {
+          "dispatchMs": 1.7999999970197678,
+          "firstFrameMs": 37.599999994039536,
+          "secondFrameMs": 40.20000000298023,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 14.514000000000001,
+          "layoutMs": 1.58,
+          "paintMs": 1.049,
+          "prePaintMs": 0.83,
+          "v8Ms": 18.614999999999995
+        },
+        {
+          "dispatchMs": 1.7000000029802322,
+          "firstFrameMs": 40.900000005960464,
+          "secondFrameMs": 43.6000000089407,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 23.191,
+          "layoutMs": 1.2069999999999999,
+          "paintMs": 0.837,
+          "prePaintMs": 0.623,
+          "v8Ms": 13.680000000000003
+        },
+        {
+          "dispatchMs": 1.7999999970197678,
+          "firstFrameMs": 42.69999998807907,
+          "secondFrameMs": 46.5,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 28.591,
+          "layoutMs": 1.189,
+          "paintMs": 1.218,
+          "prePaintMs": 0.829,
+          "v8Ms": 11.084000000000001
+        },
+        {
+          "dispatchMs": 5.700000002980232,
+          "firstFrameMs": 53,
+          "secondFrameMs": 55.400000005960464,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 23.253,
+          "layoutMs": 1.818,
+          "paintMs": 0.9890000000000001,
+          "prePaintMs": 0.784,
+          "v8Ms": 23.991
+        },
+        {
+          "dispatchMs": 1.7000000029802322,
+          "firstFrameMs": 44.30000001192093,
+          "secondFrameMs": 48.20000000298023,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 16.949,
+          "layoutMs": 3.1069999999999998,
+          "paintMs": 1.4429999999999998,
+          "prePaintMs": 2.6229999999999998,
+          "v8Ms": 15.605
+        },
+        {
+          "dispatchMs": 2.1000000089406967,
+          "firstFrameMs": 39.900000005960464,
+          "secondFrameMs": 44,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 23.275,
+          "layoutMs": 1.384,
+          "paintMs": 1.2449999999999999,
+          "prePaintMs": 1.998,
+          "v8Ms": 11.604000000000003
+        },
+        {
+          "dispatchMs": 1.5999999940395355,
+          "firstFrameMs": 31,
+          "secondFrameMs": 34.20000000298023,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 17.088,
+          "layoutMs": 1.4289999999999998,
+          "paintMs": 1.613,
+          "prePaintMs": 0.845,
+          "v8Ms": 10.710000000000004
+        },
+        {
+          "dispatchMs": 1.4000000059604645,
+          "firstFrameMs": 32.70000000298023,
+          "secondFrameMs": 36.20000000298023,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 18.158,
+          "layoutMs": 1.603,
+          "paintMs": 0.988,
+          "prePaintMs": 1.2049999999999998,
+          "v8Ms": 13.521000000000003
+        }
+      ]
+    },
+    {
+      "stage": "preview",
+      "baseURL": "http://127.0.0.1:3090",
+      "measurements": [
+        {
+          "dispatchMs": 28.099999994039536,
+          "firstFrameMs": 29.299999997019768,
+          "secondFrameMs": 50.5,
+          "selected": "multiple_choice",
+          "apiRequests": [
+            "/api/sets"
+          ],
+          "styleMs": 2.034,
+          "layoutMs": 7.242,
+          "paintMs": 1.381,
+          "prePaintMs": 0.591,
+          "v8Ms": 5.529
+        },
+        {
+          "dispatchMs": 14.600000008940697,
+          "firstFrameMs": 15.100000008940697,
+          "secondFrameMs": 30.80000001192093,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 1.632,
+          "layoutMs": 3.682,
+          "paintMs": 1.888,
+          "prePaintMs": 0.611,
+          "v8Ms": 6.514
+        },
+        {
+          "dispatchMs": 18,
+          "firstFrameMs": 18.399999991059303,
+          "secondFrameMs": 29.799999997019768,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 0.236,
+          "layoutMs": 2.804,
+          "paintMs": 0.86,
+          "prePaintMs": 0.412,
+          "v8Ms": 5.056
+        },
+        {
+          "dispatchMs": 13,
+          "firstFrameMs": 13.700000002980232,
+          "secondFrameMs": 28.5,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 2.012,
+          "layoutMs": 2.609,
+          "paintMs": 1.079,
+          "prePaintMs": 1.645,
+          "v8Ms": 5.364
+        },
+        {
+          "dispatchMs": 13.400000005960464,
+          "firstFrameMs": 13.599999994039536,
+          "secondFrameMs": 24.299999997019768,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 0.227,
+          "layoutMs": 1.196,
+          "paintMs": 0.8300000000000001,
+          "prePaintMs": 0.398,
+          "v8Ms": 6.483
+        },
+        {
+          "dispatchMs": 18,
+          "firstFrameMs": 18.600000008940697,
+          "secondFrameMs": 35.400000005960464,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 2.991,
+          "layoutMs": 3.058,
+          "paintMs": 1.41,
+          "prePaintMs": 1.674,
+          "v8Ms": 5.117999999999999
+        },
+        {
+          "dispatchMs": 8.5,
+          "firstFrameMs": 9.099999994039536,
+          "secondFrameMs": 19.399999991059303,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 0.387,
+          "layoutMs": 1.221,
+          "paintMs": 0.9930000000000001,
+          "prePaintMs": 0.4,
+          "v8Ms": 5.705
+        },
+        {
+          "dispatchMs": 16.900000005960464,
+          "firstFrameMs": 17.700000002980232,
+          "secondFrameMs": 44.6000000089407,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 2.419,
+          "layoutMs": 13.112,
+          "paintMs": 2.2680000000000002,
+          "prePaintMs": 1.014,
+          "v8Ms": 5.86
+        },
+        {
+          "dispatchMs": 19.200000002980232,
+          "firstFrameMs": 19.600000008940697,
+          "secondFrameMs": 33.79999999701977,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 0.385,
+          "layoutMs": 5.561,
+          "paintMs": 1.01,
+          "prePaintMs": 0.411,
+          "v8Ms": 5.107
+        },
+        {
+          "dispatchMs": 12,
+          "firstFrameMs": 12.299999997019768,
+          "secondFrameMs": 28.399999991059303,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 1.611,
+          "layoutMs": 5.441,
+          "paintMs": 1.473,
+          "prePaintMs": 0.6,
+          "v8Ms": 5.277000000000001
+        },
+        {
+          "dispatchMs": 9.700000002980232,
+          "firstFrameMs": 10.5,
+          "secondFrameMs": 26,
+          "selected": "multiple_choice",
+          "apiRequests": [],
+          "styleMs": 1.225,
+          "layoutMs": 5.456,
+          "paintMs": 0.994,
+          "prePaintMs": 0.408,
+          "v8Ms": 5.374
+        },
+        {
+          "dispatchMs": 11.200000002980232,
+          "firstFrameMs": 11.900000005960464,
+          "secondFrameMs": 27.299999997019768,
+          "selected": "all",
+          "apiRequests": [],
+          "styleMs": 2.023,
+          "layoutMs": 4.066,
+          "paintMs": 1.613,
+          "prePaintMs": 0.598,
+          "v8Ms": 5.304
+        }
+      ]
+    }
+  ]
+}

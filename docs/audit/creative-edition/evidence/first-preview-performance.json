@@ -1,0 +1,73 @@
+{
+  "stage": "preview",
+  "baseURL": "http://127.0.0.1:3074",
+  "browser": "159.0.8154.6",
+  "viewport": "390x844",
+  "sampleCount": 5,
+  "cpu": 4,
+  "source": "local next start",
+  "navigation": [
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 756,
+      "jsBytes": 1126648
+    },
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 668,
+      "jsBytes": 1126648
+    },
+    {
+      "name": "flashcards",
+      "cls": 0.00017761353184524273,
+      "lcp": 764,
+      "jsBytes": 1126648
+    },
+    {
+      "name": "library",
+      "cls": 0.03926446686567963,
+      "lcp": 212,
+      "jsBytes": 1030590
+    },
+    {
+      "name": "library",
+      "cls": 0.03926446686567963,
+      "lcp": 224,
+      "jsBytes": 1030590
+    },
+    {
+      "name": "library",
+      "cls": 0.03926446686567963,
+      "lcp": 636,
+      "jsBytes": 1030590
+    }
+  ],
+  "samples": {
+    "flip": [
+      42.099999994039536,
+      39.599999994039536,
+      23.399999991059303,
+      23.69999998807907,
+      25.400000005960464
+    ],
+    "filter": [
+      68,
+      48.099999994039536,
+      102.59999999403954,
+      54.30000001192093,
+      89.40000000596046
+    ]
+  },
+  "trace": {
+    "events": 77348,
+    "drawFrameEvents": 147,
+    "droppedFrameEvents": 59,
+    "layerTreeActivations": 202,
+    "layoutMs": 128.567,
+    "layoutEvents": 41,
+    "tasksOver50ms": 10,
+    "maxTaskMs": 289.314
+  }
+}

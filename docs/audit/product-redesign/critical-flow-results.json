@@ -1,0 +1,251 @@
+{
+  "runId": "c39d18fe-7b12-4e7b-b5e7-a507e8e7f115",
+  "startedAt": "2026-11-29T13:24:45.823Z",
+  "baseURL": "http://127.0.0.1:3041",
+  "testFiles": [
+    "studyhub.spec.ts",
+    "authenticated-journey.spec.ts",
+    "v3-complete-learning.spec.ts",
+    "batch-import.spec.ts"
+  ],
+  "status": "passed",
+  "exitCode": 0,
+  "cleanup": [
+    {
+      "slot": "B",
+      "userId": "ff6f4494-7bca-4a77-ad96-95ef2ab63b62",
+      "removedObjects": 0,
+      "deleted": true
+    },
+    {
+      "slot": "A",
+      "userId": "9a6a4cfb-a2a6-40be-8fda-e0cd76402246",
+      "removedObjects": 7,
+      "deleted": true
+    }
+  ],
+  "errors": [],
+  "browser": {
+    "status": "passed",
+    "durationMs": 189049.15600000002,
+    "tests": [
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 1: Core study, Folder/Set CRUD, 50-Q import, 5 modes, timed exam anti-leak + F5 reload, Settings, Sharing & 2-account RLS isolation",
+        "file": "authenticated-journey.spec.ts",
+        "line": 131,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 37608,
+        "errors": []
+      },
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 2: V2.0 Universal Custom Exam Builder (/exams/new), Multi-Subject Strategies, Presets, F5 Reload & Mixed-Subject Results",
+        "file": "authenticated-journey.spec.ts",
+        "line": 383,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 17771,
+        "errors": []
+      },
+      {
+        "title": "authenticated-journey.spec.ts > StudyHub V2.1 Authenticated Live Journeys (Supabase Cloud) > Scenario 3: V2.0 Full Coverage / No-Repeat Cycle (10Q -> 5 + 5, ZERO overlap, 100% completion)",
+        "file": "authenticated-journey.spec.ts",
+        "line": 476,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 14034,
+        "errors": []
+      },
+      {
+        "title": "batch-import.spec.ts > StudyHub V3.3 Batch Import — Production Reachability, Security, Responsive & i18n E2E > unauthenticated /import and /sets/new redirect cleanly to /login, security APIs enforce 401/no-store, and templates stream cleanly",
+        "file": "batch-import.spec.ts",
+        "line": 178,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 3343,
+        "errors": []
+      },
+      {
+        "title": "batch-import.spec.ts > StudyHub V3.3 Live Authenticated Multi-File Batch Import & Smart Review > authenticated multi-file DOCX batch, legacy .doc error, slow-network retry, 9 Smart Review cards, Light/Dark & mobile 390px",
+        "file": "batch-import.spec.ts",
+        "line": 280,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 10545,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > HTTP security headers & production CSP hygiene are enforced on landing page",
+        "file": "studyhub.spec.ts",
+        "line": 16,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 11,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > API health and EduQuiz import template endpoints work deterministically",
+        "file": "studyhub.spec.ts",
+        "line": 42,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 10,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > public & auth pages render cleanly with semantic <h1> and zero uncaught errors",
+        "file": "studyhub.spec.ts",
+        "line": 63,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 3565,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > custom 404 page renders localized StudyHub NotFoundView instead of raw Next.js 404",
+        "file": "studyhub.spec.ts",
+        "line": 108,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 688,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > Light/Dark theme toggle, VI/EN language toggle, <title>, and skip link localization work cleanly",
+        "file": "studyhub.spec.ts",
+        "line": 121,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 1502,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > protected V1 & V2 routes redirect cleanly to /login without 503 storms or raw env-var leaks (SH-026)",
+        "file": "studyhub.spec.ts",
+        "line": 176,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 5763,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > prefers-reduced-motion renders cleanly without hiding or breaking interactive content",
+        "file": "studyhub.spec.ts",
+        "line": 215,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 713,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport small-mobile-360 (360x800) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2363,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport mobile-390 (390x844) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2372,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport tablet-portrait-768 (768x1024) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2349,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport laptop-1024 (1024x768) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2346,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1440 (1440x900) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2370,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1920 (1920x1080) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2361,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T1: PWA manifest/icons, SW no-store, /offline, ? Shortcut Help Modal & Settings Mode Preferences persistence",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 295,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 5507,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T2: Multimedia PNG/WAV uploads, Rich Text + KaTeX, Image-only Options, Image Lightbox, DOCX V3 media preview & PDF text vs scanned detection",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 399,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 10903,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T3: All 12 Question Types live exam scoring + Confidence Neutrality, Bulk Edit, Ctrl+K Search & Hard Exam Guard, 2-Account Notes/Reports & Vietnamese PDF Export",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 648,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 22206,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T4: Spell Mode, Audio Flashcards, Advanced Learn, Review Mistakes, Resume Checkpoint across F5 & Scoped Reset Progress preserving Exam History",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 1207,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 13408,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T5: Visual Diagram Mode (/sets/[id]/diagrams, /diagrams/[id]/edit, /diagrams/[id]/study) + Mobile 390px & 2-Account RLS",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 1352,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 13128,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T6: True Offline PWA (Download -> setOffline(true) -> Offline Study -> Refresh Offline -> setOffline(false) -> Sync Queue -> Account-Switch IDB Isolation)",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 1490,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 11458,
+        "errors": []
+      }
+    ]
+  },
+  "finishedAt": "2026-11-29T13:28:01.220Z"
+}

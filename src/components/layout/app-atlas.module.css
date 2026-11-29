@@ -1,0 +1,53 @@
+.spine {
+  --sidebar: #112342;
+  --sidebar-foreground: #dce5f6;
+  --sidebar-accent: #263c60;
+  --sidebar-accent-foreground: #fff;
+  --sidebar-border: #37496a;
+  --sidebar-primary: #a6caff;
+  --sidebar-ring: #c2d9ff;
+  background: linear-gradient(160deg,#1c3355,var(--sidebar) 56%,#0d1d38);
+  color: var(--sidebar-foreground);
+}
+.spine > div:first-child { background: var(--card); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.spine > div:first-child button { color: var(--muted-foreground); }
+.spine > div:first-child button:hover { color: var(--foreground); background: var(--secondary); }
+.spine nav { padding-top: 1rem; }
+.spine nav p { font-size: .67rem; color: #b2c8e7; text-transform: uppercase; letter-spacing: .1em; }
+.spine nav a { border-radius: .3rem; }
+.spine nav a[aria-current] { background: #e0ebff; color: #172f54; }
+.mobileTabs {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); position: relative;
+  max-width: 36rem; height: 3.75rem; margin-inline: auto;
+}
+.mobileTabs > a, .mobileTabs > button { position: relative; z-index: 1; background: none; border-radius: 0; }
+.tabMarker { position: absolute; left: 0; top: 0; width: 25%; pointer-events: none; }
+.tabMarker::after { content: ""; display: block; width: 2rem; height: 3px; margin-inline: auto; border-radius: 0 0 2px 2px; background: var(--primary); }
+.sheet { padding-top: 0; }
+.sheetHeader {
+  padding: 1.3rem 3.4rem 1.15rem 1.5rem; margin-inline: -1.5rem;
+  background: linear-gradient(95deg,#14274b 12%,#14274bea 63%,#14274b66),url("/brand/atlas-detail.webp") 80% 50%/cover;
+}
+.sheetHeader [data-slot="sheet-title"] { color: white; font: 500 1.85rem/1.18 "Spectral",Georgia,serif; }
+.sheetHeader [data-slot="sheet-description"] { color: #dfeaff; max-width: 30rem; font-size: .84rem; }
+.sheet [data-slot="sheet-close"] { color: #fff; background: #152847; }
+.sheetIndex { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.25rem; }
+.sheetIndex a svg { color: var(--primary); }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduced-motion="true"])) .tabMarker { transition: transform 210ms var(--ease-out), opacity 140ms ease-out; }
+}
+
+.themeChoices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; max-width: 33rem; }
+.themeChoice { display: grid; cursor: pointer; gap: .55rem; padding: .45rem; border: 1px solid var(--border); border-radius: .4rem; font-size: .85rem; font-weight: 550; text-align: center; }
+.themeChoice:has(input:checked) { background: var(--primary-subtle); border-color: var(--primary); color: var(--primary-subtle-foreground); box-shadow: inset 0 0 0 1px var(--primary); }
+.themeChoice:focus-within { outline: 2px solid var(--ring); outline-offset: 3px; }
+.swatch {
+  --paper: #f1f4fa; --line: #8195b5; --rail: #1d3155;
+  position: relative; display: block; height: 2.8rem; border-radius: .18rem; overflow: hidden;
+  background: linear-gradient(90deg,var(--rail) 18%,var(--paper) 18%);
+}
+.swatch::before, .swatch::after { content: ""; position: absolute; left: 27%; background: var(--line); }
+.swatch::before { top: 28%; height: 12%; width: 46%; }
+.swatch::after { top: 56%; height: 5%; width: 63%; }
+.swatch[data-theme-swatch="dark"] { --paper: #202c42; --line: #b9cae3; --rail: #0c182c; }
+.swatch[data-theme-swatch="system"] { --paper: #e8edf6; --line: #8399b4; background: linear-gradient(90deg,var(--rail) 18%, var(--paper) 18% 54%,#202c42 54%); }

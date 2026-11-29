@@ -305,14 +305,14 @@ export function MatchClient({ setId }: MatchClientProps) {
           }
         />
       ) : phase === "config" ? (
-        <Card className="mx-auto my-4 w-full max-w-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Settings2 className="size-5 text-primary" aria-hidden="true" />
+        <Card className="notebook-sheet mx-auto w-full max-w-4xl gap-0 overflow-hidden py-0 md:grid md:grid-cols-[minmax(0,0.55fr)_minmax(0,1fr)]">
+          <CardHeader className="gap-3 bg-primary-subtle p-5 text-primary-subtle-foreground sm:p-7">
+            <Settings2 className="size-6" aria-hidden="true" />
+            <CardTitle className="notebook-title text-3xl leading-tight sm:text-4xl">
               {lText(locale, "Thiết lập vòng Ghép thẻ", "Configure Match Round")}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-5 p-5 sm:p-7">
             <div className="space-y-2">
               <Label>{lText(locale, "Số cặp thẻ mỗi vòng", "Pairs per Round")}</Label>
               <div className="grid grid-cols-3 gap-2">
@@ -320,7 +320,7 @@ export function MatchClient({ setId }: MatchClientProps) {
                   <Button
                     key={count}
                     variant={pairCount === count ? "default" : "outline"}
-                    className="min-h-11 tabular-nums"
+                    className="h-auto min-h-11 whitespace-normal px-2 py-2 tabular-nums"
                     aria-pressed={pairCount === count}
                     onClick={() => setPairCount(count)}
                   >

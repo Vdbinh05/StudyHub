@@ -433,6 +433,9 @@ export function PreferencesProvider({
   const inFlightCountRef = React.useRef(0);
   const latestPrefsRef = React.useRef<StudyHubPreferences>(preferences);
   const lastSyncedServerSigRef = React.useRef<string | null>(null);
+  // A locally previewed theme may be chosen before the account profile arrives.
+  const unsavedThemeRef = React.useRef<ThemePreference | null>(null);
+  const preferenceOwnerRef = React.useRef(initialPreferences?.user_id);
 
   React.useEffect(() => {
     latestPrefsRef.current = preferences;
@@ -447,7 +450,14 @@ export function PreferencesProvider({
       if (inFlightCountRef.current > 0) return;
 
       lastSyncedServerSigRef.current = sig;
-      const merged = normalizePreferences(serverPrefs, DEFAULT_USER_PREFERENCES);
+      if (preferenceOwnerRef.current && preferenceOwnerRef.current !== serverPrefs.user_id) {
+        unsavedThemeRef.current = null;
+      }
+      preferenceOwnerRef.current = serverPrefs.user_id;
+      const merged = normalizePreferences({
+        ...serverPrefs,
+        theme: unsavedThemeRef.current ?? serverPrefs.theme,
+      });
       latestPrefsRef.current = merged;
       writeLocalPreferences(merged);
 
@@ -556,6 +566,7 @@ export function PreferencesProvider({
         setLocale(patch.language);
       }
       if (patch.theme) {
+        unsavedThemeRef.current = patch.theme;
         setTheme(patch.theme);
       }
       if (
@@ -622,7 +633,11 @@ export function PreferencesProvider({
           return latestPrefsRef.current;
         }
 
-        const synced = normalizePreferences(res.data, next);
+        if (patch.theme !== undefined) unsavedThemeRef.current = null;
+        const saved = normalizePreferences(res.data, next);
+        const synced = unsavedThemeRef.current === null
+          ? saved
+          : { ...saved, theme: unsavedThemeRef.current };
         lastSyncedServerSigRef.current = res.data ? JSON.stringify(res.data) : null;
         latestPrefsRef.current = synced;
         writeLocalPreferences(synced);

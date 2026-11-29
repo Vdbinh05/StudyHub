@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Keyboard,
@@ -15,6 +16,7 @@ import {
   Pencil,
   RotateCcw,
   Shuffle,
+  SlidersHorizontal,
   Star,
   Volume2,
   VolumeX,
@@ -76,6 +78,7 @@ import { cn, formatDuration } from "@/lib/utils";
 import { ContextualQuestionEditorModal } from "./ContextualQuestionEditorModal";
 import { FocusModeShell } from "./FocusModeShell";
 import { lText } from "./learning-copy";
+import styles from "./study-player.module.css";
 import { QuestionNotesAndReportBar } from "./QuestionNotesAndReportBar";
 import { ResetProgressDialog } from "./ResetProgressDialog";
 import { ResumeSessionBanner } from "./ResumeSessionBanner";
@@ -167,6 +170,11 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
 
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [isFlipped, setIsFlipped] = React.useState(false);
+  const [cardDirection, setCardDirection] = React.useState<"next" | "previous">("next");
+  const faceRef = React.useRef<HTMLDivElement>(null);
+  const flipAnimation = React.useRef<Animation | null>(null);
+  const touchStart = React.useRef<{ x: number; y: number; id: number } | null>(null);
+  const swiped = React.useRef(false);
   const [knownIds, setKnownIds] = React.useState<Set<string>>(new Set());
   const [unknownIds, setUnknownIds] = React.useState<Set<string>>(new Set());
   const [isCompleted, setIsCompleted] = React.useState(false);
@@ -639,6 +647,8 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
         }
         return;
       }
+      flipAnimation.current?.cancel();
+      setCardDirection(nextIdx < safeIndex ? "previous" : "next");
       setCurrentIndex(nextIdx);
       setIsFlipped(false);
       cardShownAtRef.current = Date.now();
@@ -762,6 +772,8 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
           invalidateLearningCaches(queryClient, setId);
         }
       } else {
+        flipAnimation.current?.cancel();
+        setCardDirection("next");
         setCurrentIndex(safeIndex + 1);
         setIsFlipped(false);
         cardShownAtRef.current = Date.now();
@@ -788,8 +800,22 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
     // Stop stale speech cleanly whenever flipping sides!
     stopSpeech();
     playFeedbackSound("flip");
+    // When a second flip interrupts the first, pick up the leaf at its painted angle.
+    const face = faceRef.current;
+    if (face && !prefersReducedMotion && typeof face.animate === "function") {
+      const interrupted = flipAnimation.current?.playState === "running";
+      const painted = interrupted ? getComputedStyle(face) : null;
+      const angle = isFlipped ? -24 : 24;
+      const start = painted?.transform ?? `perspective(1050px) rotateY(${angle}deg) scale(.99)`;
+      const opacity = painted?.opacity ?? ".64";
+      flipAnimation.current?.cancel();
+      flipAnimation.current = face.animate([
+        { transform: start, opacity },
+        { transform: "none", opacity: 1 },
+      ], { duration: 340, easing: "cubic-bezier(.16,1,.3,1)" });
+    }
     setIsFlipped((prev) => !prev);
-  }, [playFeedbackSound, stopSpeech]);
+  }, [isFlipped, playFeedbackSound, prefersReducedMotion, stopSpeech]);
 
   const handleStarToggle = React.useCallback(async () => {
     if (!activeCard) return;
@@ -962,7 +988,9 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
   return (
     <div
       ref={containerRef}
+      data-reduced-motion={prefersReducedMotion}
       className={cn(
+        styles.deck,
         isFallbackFullscreen && "fixed inset-0 z-50 overflow-y-auto bg-background",
       )}
     >
@@ -981,7 +1009,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="min-h-10 min-w-10"
+                  className="min-h-11 min-w-11"
                   aria-label={t("study.keyboardShortcuts")}
                 >
                   <Keyboard className="size-4" aria-hidden="true" />
@@ -1041,7 +1069,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="min-h-10 min-w-10"
+              className="min-h-11 min-w-11"
               onClick={() => void toggleFullscreen()}
               aria-label={
                 isFullscreenActive
@@ -1058,99 +1086,6 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
           </div>
         }
       >
-        {/* Filter & deck controls bar */}
-        <div className="mx-auto mb-5 flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {bundle.chapters.length > 0 ? (
-              <Select
-                value={selectedChapter}
-                onValueChange={(val) => {
-                  setSelectedChapter(val);
-                  resetDeckState(null);
-                }}
-              >
-                <SelectTrigger
-                  className="h-9 w-[190px]"
-                  aria-label={lText(locale, "Lọc theo chương", "Filter by chapter")}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">
-                    {lText(locale, "Tất cả chương", "All chapters")}
-                  </SelectItem>
-                  {bundle.chapters.map((ch) => (
-                    <SelectItem key={ch} value={ch}>
-                      {ch}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : null}
-
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5">
-              <Switch
-                id="flashcard-starred-only"
-                checked={starredOnly}
-                onCheckedChange={(checked) => {
-                  setStarredOnly(checked);
-                  setStarredFilterSnapshot(
-                    checked ? new Set(bundle.starredIds) : null,
-                  );
-                  resetDeckState(null);
-                }}
-              />
-              <Label htmlFor="flashcard-starred-only" className="text-xs cursor-pointer">
-                {lText(locale, "Chỉ thẻ gắn sao", "Starred only")} (
-                {bundle.starredIds.size})
-              </Label>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant={isShuffled ? "secondary" : "outline"}
-              size="sm"
-              className="min-h-9"
-              aria-pressed={isShuffled}
-              onClick={() => {
-                setIsShuffled((prev) => !prev);
-                setShuffleSeed((s) => s + 1);
-                setCurrentIndex(0);
-                setIsFlipped(false);
-              }}
-            >
-              <Shuffle className="size-3.5" aria-hidden="true" />
-              {lText(locale, "Trộn thẻ", "Shuffle")}
-            </Button>
-
-            <Button
-              variant={swapSides ? "secondary" : "outline"}
-              size="sm"
-              className="min-h-9"
-              aria-pressed={swapSides}
-              onClick={() => {
-                stopSpeech();
-                setSwapSides((prev) => !prev);
-                setIsFlipped(false);
-              }}
-            >
-              <ArrowLeftRight className="size-3.5" aria-hidden="true" />
-              {lText(locale, "Đảo mặt", "Swap sides")}
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              className="min-h-9 text-muted-foreground"
-              onClick={() => setResetDialogOpen(true)}
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              {lText(locale, "Đặt lại", "Reset")}
-            </Button>
-          </div>
-        </div>
-
         {/* Resumable Checkpoint Banner */}
         {!isFreshLaunch && pendingResume ? (
           <div className="mx-auto mb-4 w-full max-w-3xl">
@@ -1181,27 +1116,8 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
           </div>
         ) : null}
 
-        {/* Status pills */}
-        {cards.length > 0 && !isCompleted ? (
-          <div className="mx-auto mb-4 flex w-full max-w-3xl items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <Badge variant="destructive" className="tabular-nums">
-                <XCircle className="size-3" aria-hidden="true" />
-                {t("study.stillLearning")}: {unknownIds.size}
-              </Badge>
-              <Badge variant="success" className="tabular-nums">
-                <CheckCircle2 className="size-3" aria-hidden="true" />
-                {t("study.knowIt")}: {knownIds.size}
-              </Badge>
-            </div>
-            {reviewSubsetIds ? (
-              <Badge variant="warning">
-                {lText(locale, "Đang ôn thẻ chưa thuộc", "Reviewing unknown cards")}
-              </Badge>
-            ) : null}
-          </div>
-        ) : null}
-
+        <div className={styles.workspace}>
+          <div className="min-w-0">
         {cards.length === 0 ? (
           <StudyEmptyState
             setId={setId}
@@ -1233,7 +1149,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-left">
-                <div className="rounded-lg border border-border bg-success-subtle/60 p-4">
+                <div className="rounded-xl border border-border bg-background p-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-success-subtle-foreground">
                     <CheckCircle2 className="size-4" aria-hidden="true" />
                     {t("study.knowIt")}
@@ -1242,7 +1158,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                     {knownIds.size}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-destructive-subtle/60 p-4">
+                <div className="rounded-xl border border-border bg-background p-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-destructive-subtle-foreground">
                     <XCircle className="size-4" aria-hidden="true" />
                     {t("study.stillLearning")}
@@ -1276,34 +1192,31 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
             </CardContent>
           </Card>
         ) : activeCard ? (
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5">
-            {/* 3D Flip Card Container (GPU-composited CSS 3D flip, 0ms card-switch exit delay) */}
-            <div style={{ perspective: 1200 }} className="w-full">
-              <div key={activeCard.questionId}>
-                <div className="relative">
-                    {/* Top overlay controls (outside flip button to keep valid semantic HTML) */}
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline">
-                          {isFlipped
-                            ? lText(locale, "Mặt sau (Đáp án)", "Back (Answer)")
-                            : lText(locale, "Mặt trước (Câu hỏi)", "Front (Prompt)")}
-                        </Badge>
-                        {activeCard.chapter ? (
-                          <Badge variant="secondary">{activeCard.chapter}</Badge>
-                        ) : null}
-                        {activeCard.isProjectedFromMc ? (
-                          <Badge variant="accent">
-                            {lText(locale, "Từ trắc nghiệm", "From MC")}
-                          </Badge>
-                        ) : null}
-                      </div>
-
-                      <div className="flex items-center gap-1">
+          <div className={styles.session}>
+            <div className={styles.folio}>
+              <div className={styles.spine}>
+                <div className={styles.spineIndex}>
+                  <span className={styles.spineLabel}>{lText(locale, "Thẻ ghi nhớ", "Flashcard")}</span>
+                  <span className={styles.pageNumber}>
+                    {String(safeIndex + 1).padStart(2, "0")}<small> / {cards.length}</small>
+                  </span>
+                </div>
+                <div className={styles.mastery}>
+                  <span>{t("study.knowIt")} <strong>{knownIds.size}</strong></span>
+                  <span>{t("study.stillLearning")} <strong>{unknownIds.size}</strong></span>
+                </div>
+              </div>
+              <div className={styles.leaf}>
+                <div className={styles.toolbar}>
+                  <span className={styles.faceHeading}>
+                    <span className={styles.faceMark} aria-hidden="true" />
+                    {isFlipped !== swapSides ? lText(locale, "Đáp án", "Answer") : lText(locale, "Câu hỏi", "Question")}
+                  </span>
+                  <div className="flex items-center gap-0.5">
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="min-h-10 min-w-10"
+                          className="min-h-11 min-w-11"
                           disabled={!ttsSupported}
                           onClick={() => {
                             if (isSpeaking) {
@@ -1342,7 +1255,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="min-h-10 min-w-10"
+                            className="min-h-11 min-w-11"
                             onClick={() => {
                               stopSpeech();
                               setEditingQuestionId(activeCard.questionId);
@@ -1365,7 +1278,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="min-h-10 min-w-10"
+                          className="min-h-11 min-w-11"
                           onClick={() => void handleStarToggle()}
                           aria-pressed={isStarred}
                           aria-label={
@@ -1378,7 +1291,7 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                             className={cn(
                               "size-4",
                               isStarred
-                                ? "fill-warning text-warning"
+                                ? "fill-primary text-primary"
                                 : "text-muted-foreground",
                             )}
                             aria-hidden="true"
@@ -1387,469 +1300,131 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
                       </div>
                     </div>
 
-                    {/* Readable Accessible Flip Surface (NO card-erasing aria-label, NO clipping absolute inset-0 — SH-021!) */}
                     <article
+                      data-flashcard
+                      data-card-id={activeCard.questionId}
+                      data-side={isFlipped ? "back" : "front"}
+                      data-direction={cardDirection}
                       aria-live="polite"
-                      onClick={() => {
-                        if (
-                          typeof window !== "undefined" &&
-                          window.getSelection()?.toString()
-                        ) {
-                          return;
-                        }
+                      onPointerDown={(event) => {
+                        swiped.current = false;
+                        touchStart.current = null;
+                        if (!event.isPrimary || event.pointerType !== "touch" || isInteractiveControlTarget(event.target)) return;
+                        if (event.target instanceof Element && event.target.closest("audio, video, pre, table, [data-flashcard-media]")) return;
+                        touchStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+                      }}
+                      onPointerCancel={() => { touchStart.current = null; }}
+                      onPointerUp={(event) => {
+                        const start = touchStart.current;
+                        touchStart.current = null;
+                        if (!start || start.id !== event.pointerId || window.getSelection()?.toString()) return;
+                        const dx = event.clientX - start.x;
+                        const dy = event.clientY - start.y;
+                        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                        swiped.current = true;
+                        if (dx < 0 && safeIndex + 1 < cards.length) goToIndex(safeIndex + 1);
+                        if (dx > 0 && safeIndex > 0) goToIndex(safeIndex - 1);
+                      }}
+                      onClick={(event) => {
+                        if (swiped.current || isInteractiveControlTarget(event.target) || window.getSelection()?.toString()) return;
                         handleFlipToggle();
                       }}
-                      className="cursor-pointer select-text rounded-xl focus-within:ring-2 focus-within:ring-ring"
+                      className={styles.turnArea}
                     >
-                      {prefersReducedMotion ? (
-                        <div className="flex min-h-[280px] sm:min-h-[340px] flex-col items-center justify-between rounded-xl border border-border bg-card p-6 sm:p-10 text-center shadow-xs transition-opacity duration-150">
-                          <div className="my-auto w-full max-w-2xl space-y-4">
-                            <SafeRichText
-                              rich={isFlipped ? backRich : frontRich}
-                              fallbackText={
-                                (isFlipped ? backText : frontText) ||
-                                lText(locale, "(Chưa có nội dung)", "(No content)")
-                              }
-                              className="text-lg font-medium leading-relaxed sm:text-xl"
-                            />
-                            {(isFlipped ? backGalleryItems : frontGalleryItems)
-                              .length > 0 ||
-                            (isFlipped ? backImage : frontImage) ? (
-                              <div onClick={(e) => e.stopPropagation()}>
-                                <MediaGallery
-                                  items={
-                                    isFlipped
-                                      ? backGalleryItems
-                                      : frontGalleryItems
-                                  }
-                                  fallbackImageUrl={
-                                    (isFlipped
-                                      ? backGalleryItems
-                                      : frontGalleryItems
-                                    ).length === 0
-                                      ? isFlipped
-                                        ? backImage
-                                        : frontImage
-                                      : null
-                                  }
-                                  fallbackAlt={lText(
-                                    locale,
-                                    "Hình ảnh minh họa thẻ",
-                                    "Flashcard illustration",
-                                  )}
-                                  variant="compact"
-                                />
-                              </div>
-                            ) : null}
-                            {isSafeDisplayImageUrl(
-                              isFlipped ? backAudio : frontAudio,
-                            ) ? (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="mx-auto max-w-md pt-1"
-                              >
-                                <audio
-                                  controls
-                                  preload="metadata"
-                                  src={(isFlipped ? backAudio : frontAudio) ?? ""}
-                                  className="w-full"
-                                />
-                              </div>
-                            ) : null}
-                            {isFlipped &&
-                            (activeCard.explanation ||
-                              activeCard.explanationRich ||
-                              explanationGalleryItems.length > 0) ? (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="mt-4 space-y-2 rounded-lg bg-secondary/70 p-3.5 text-left text-sm text-muted-foreground"
-                              >
-                                {activeCard.explanation ||
-                                activeCard.explanationRich ? (
-                                  <div>
-                                    <span className="font-semibold text-foreground">
-                                      {t("study.explanation")}:{" "}
-                                    </span>
-                                    <SafeRichText
-                                      rich={activeCard.explanationRich}
-                                      fallbackText={activeCard.explanation}
-                                    />
-                                  </div>
-                                ) : (
-                                  <span className="block font-semibold text-foreground">
-                                    {t("study.explanation")}:
-                                  </span>
-                                )}
-                                {explanationGalleryItems.length > 0 ? (
-                                  <MediaGallery
-                                    items={explanationGalleryItems}
-                                    variant="compact"
-                                  />
-                                ) : null}
-                              </div>
-                            ) : null}
-                          </div>
-                          <div className="mt-6 flex items-center justify-center">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="min-h-10 text-xs text-muted-foreground"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleFlipToggle();
-                              }}
-                            >
-                              {isFlipped
-                                ? lText(
-                                    locale,
-                                    "Lật về mặt trước (Space)",
-                                    "Flip to front (Space)",
-                                  )
-                                : lText(
-                                    locale,
-                                    "Lật xem đáp án (Space)",
-                                    "Flip card (Space)",
-                                  )}
-                            </Button>
-                          </div>
+                      <div
+                        ref={faceRef}
+                        data-flashcard-surface
+                        className={cn(styles.flashcard, isFlipped !== swapSides && styles.answer)}
+                      >
+                        <div key={activeCard.questionId} className={styles.cardContent}>
+                          {activeCard.chapter || activeCard.isProjectedFromMc ? (
+                            <p className={styles.context}>
+                              {[activeCard.chapter, activeCard.isProjectedFromMc && lText(locale, "Từ trắc nghiệm", "From multiple choice")].filter(Boolean).join(" · ")}
+                            </p>
+                          ) : null}
+                          <SafeRichText
+                            rich={isFlipped ? backRich : frontRich}
+                            fallbackText={(isFlipped ? backText : frontText) || lText(locale, "(Chưa có nội dung)", "(No content)")}
+                            className={cn(styles.cardText, (isFlipped ? backText : frontText).length > 72 && styles.longText)}
+                          />
+                          {(isFlipped ? backGalleryItems : frontGalleryItems).length > 0 || (isFlipped ? backImage : frontImage) ? (
+                            <div data-flashcard-media onClick={(e) => e.stopPropagation()} className={styles.cardMedia}>
+                              <MediaGallery
+                                items={isFlipped ? backGalleryItems : frontGalleryItems}
+                                fallbackImageUrl={(isFlipped ? backGalleryItems : frontGalleryItems).length === 0 ? (isFlipped ? backImage : frontImage) : null}
+                                fallbackAlt={lText(locale, "Hình ảnh minh họa thẻ", "Flashcard illustration")}
+                                variant="compact"
+                              />
+                            </div>
+                          ) : null}
+                          {isSafeDisplayImageUrl(isFlipped ? backAudio : frontAudio) ? (
+                            <div onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-md pt-1">
+                              <audio controls preload="metadata" src={(isFlipped ? backAudio : frontAudio) ?? ""} className="w-full" />
+                            </div>
+                          ) : null}
+                          {!isFlipped && showHints && (activeCard.hint || activeCard.hintRich) ? (
+                            <div className="text-sm text-muted-foreground">
+                              <span className="font-medium">{lText(locale, "Gợi ý", "Hint")}: </span>
+                              <SafeRichText rich={activeCard.hintRich} fallbackText={activeCard.hint} inline />
+                            </div>
+                          ) : null}
+                          {isFlipped && (activeCard.explanation || activeCard.explanationRich || explanationGalleryItems.length > 0) ? (
+                            <div onClick={(e) => e.stopPropagation()} className={styles.explanation}>
+                              <span className="mb-2 block text-xs font-semibold text-foreground">{t("study.explanation")}</span>
+                              {activeCard.explanation || activeCard.explanationRich ? (
+                                <SafeRichText rich={activeCard.explanationRich} fallbackText={activeCard.explanation} />
+                              ) : null}
+                              {explanationGalleryItems.length > 0 ? <MediaGallery items={explanationGalleryItems} variant="compact" /> : null}
+                            </div>
+                          ) : null}
                         </div>
-                      ) : (
-                        /* CSS Grid single-cell stacking so height expands naturally for tall content with ZERO clipping! */
-                        <div
-                          style={{
-                            transformStyle: "preserve-3d",
-                            transform: isFlipped
-                              ? "rotateY(180deg)"
-                              : "rotateY(0deg)",
-                          }}
-                          className="grid w-full grid-cols-1 grid-rows-1 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                        <div className={styles.leafFooter}>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          className="min-h-11 gap-2 text-sm"
+                          onClick={(e) => { e.stopPropagation(); handleFlipToggle(); }}
                         >
-                          {/* Front face */}
-                          <div
-                            aria-hidden={isFlipped}
-                            style={{ backfaceVisibility: "hidden" }}
-                            className="col-start-1 row-start-1 flex min-h-[280px] sm:min-h-[340px] flex-col items-center justify-between rounded-xl border border-border bg-card p-6 sm:p-10 text-center shadow-xs"
-                          >
-                            <div className="my-auto w-full max-w-2xl space-y-4">
-                              <SafeRichText
-                                rich={frontRich}
-                                fallbackText={
-                                  frontText ||
-                                  lText(locale, "(Chưa có nội dung)", "(No content)")
-                                }
-                                className="text-lg font-medium leading-relaxed sm:text-xl"
-                              />
-                              {frontGalleryItems.length > 0 || frontImage ? (
-                                <div onClick={(e) => e.stopPropagation()}>
-                                  <MediaGallery
-                                    items={frontGalleryItems}
-                                    fallbackImageUrl={
-                                      frontGalleryItems.length === 0
-                                        ? frontImage
-                                        : null
-                                    }
-                                    fallbackAlt={lText(
-                                      locale,
-                                      "Hình ảnh mặt trước",
-                                      "Front side illustration",
-                                    )}
-                                    variant="compact"
-                                  />
-                                </div>
-                              ) : null}
-                              {isSafeDisplayImageUrl(frontAudio) ? (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="mx-auto max-w-md pt-1"
-                                >
-                                  <audio
-                                    controls
-                                    preload="metadata"
-                                    src={frontAudio}
-                                    className="w-full"
-                                  />
-                                </div>
-                              ) : null}
-                              {showHints && (activeCard.hint || activeCard.hintRich) ? (
-                                <div className="text-xs text-muted-foreground">
-                                  <span className="font-semibold">
-                                    {lText(locale, "Gợi ý", "Hint")}:{" "}
-                                  </span>
-                                  <SafeRichText
-                                    rich={activeCard.hintRich}
-                                    fallbackText={activeCard.hint}
-                                    inline
-                                  />
-                                </div>
-                              ) : null}
-                            </div>
-                            <div className="mt-6">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                tabIndex={isFlipped ? -1 : 0}
-                                className="min-h-10 text-xs text-muted-foreground"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleFlipToggle();
-                                }}
-                              >
-                                {lText(
-                                  locale,
-                                  "Lật xem đáp án · Space",
-                                  "Flip to reveal answer · Space",
-                                )}
-                              </Button>
-                            </div>
-                          </div>
-
-                          {/* Back face */}
-                          <div
-                            aria-hidden={!isFlipped}
-                            style={{
-                              backfaceVisibility: "hidden",
-                              transform: "rotateY(180deg)",
-                            }}
-                            className="col-start-1 row-start-1 flex min-h-[280px] sm:min-h-[340px] flex-col items-center justify-between rounded-xl border border-primary/40 bg-card p-6 sm:p-10 text-center shadow-xs"
-                          >
-                            <div className="my-auto w-full max-w-2xl space-y-4">
-                              <SafeRichText
-                                rich={backRich}
-                                fallbackText={
-                                  backText ||
-                                  lText(locale, "(Chưa có đáp án)", "(No answer)")
-                                }
-                                className="text-lg font-medium leading-relaxed text-foreground sm:text-xl"
-                              />
-                              {backGalleryItems.length > 0 || backImage ? (
-                                <div onClick={(e) => e.stopPropagation()}>
-                                  <MediaGallery
-                                    items={backGalleryItems}
-                                    fallbackImageUrl={
-                                      backGalleryItems.length === 0
-                                        ? backImage
-                                        : null
-                                    }
-                                    fallbackAlt={lText(
-                                      locale,
-                                      "Hình ảnh mặt sau",
-                                      "Back side illustration",
-                                    )}
-                                    variant="compact"
-                                  />
-                                </div>
-                              ) : null}
-                              {isSafeDisplayImageUrl(backAudio) ? (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="mx-auto max-w-md pt-1"
-                                >
-                                  <audio
-                                    controls
-                                    preload="metadata"
-                                    src={backAudio}
-                                    className="w-full"
-                                  />
-                                </div>
-                              ) : null}
-                              {activeCard.explanation ||
-                              activeCard.explanationRich ||
-                              explanationGalleryItems.length > 0 ? (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="space-y-2 rounded-lg bg-secondary/70 p-3.5 text-left text-sm text-muted-foreground"
-                                >
-                                  {activeCard.explanation ||
-                                  activeCard.explanationRich ? (
-                                    <div>
-                                      <span className="font-semibold text-foreground">
-                                        {t("study.explanation")}:{" "}
-                                      </span>
-                                      <SafeRichText
-                                        rich={activeCard.explanationRich}
-                                        fallbackText={activeCard.explanation}
-                                      />
-                                    </div>
-                                  ) : (
-                                    <span className="block font-semibold text-foreground">
-                                      {t("study.explanation")}:
-                                    </span>
-                                  )}
-                                  {explanationGalleryItems.length > 0 ? (
-                                    <MediaGallery
-                                      items={explanationGalleryItems}
-                                      variant="compact"
-                                    />
-                                  ) : null}
-                                </div>
-                              ) : null}
-                            </div>
-                            <div className="mt-6">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                tabIndex={isFlipped ? 0 : -1}
-                                className="min-h-10 text-xs text-muted-foreground"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleFlipToggle();
-                                }}
-                              >
-                                {lText(
-                                  locale,
-                                  "Lật về mặt trước · Space",
-                                  "Flip to front · Space",
-                                )}
-                              </Button>
-                            </div>
-                          </div>
+                          <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                          {isFlipped ? lText(locale, "Lật về mặt trước", "Flip to front") : lText(locale, "Lật thẻ", "Flip card")}
+                          {showKeyboardHints ? <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] sm:inline">Space</kbd> : null}
+                        </Button>
+                        <div className={styles.navigation}>
+                          <Button type="button" variant="outline" size="icon" className="size-11" disabled={safeIndex === 0}
+                            aria-label={t("common.previous")} onClick={(event) => { event.stopPropagation(); goToIndex(safeIndex - 1); }}>
+                            <ChevronLeft className="size-4" aria-hidden="true" />
+                          </Button>
+                          <Button type="button" variant="outline" size="icon" className="size-11"
+                            aria-label={t("common.next")} onClick={(event) => { event.stopPropagation(); goToIndex(safeIndex + 1); }}>
+                            <ChevronRight className="size-4" aria-hidden="true" />
+                          </Button>
                         </div>
-                      )}
+                        </div>
+                      </div>
                     </article>
-                  </div>
               </div>
             </div>
 
-            {/* SM-2 Rating Controls (de-emphasized pre-flip per RU-17; vivid full-color once flipped!) */}
-            <div className="space-y-3">
-              {!isFlipped ? (
-                <div className="space-y-2">
-                  <Button
-                    type="button"
-                    size="lg"
-                    className="min-h-12 w-full"
-                    onClick={handleFlipToggle}
-                  >
-                    {lText(
-                      locale,
-                      "Lật thẻ để xem đáp án",
-                      "Flip card to reveal answer",
-                    )}
-                    {showKeyboardHints ? (
-                      <kbd className="ml-2 hidden rounded bg-white/20 px-1.5 py-0.5 font-mono text-[11px] sm:inline">
-                        Space
-                      </kbd>
-                    ) : null}
-                  </Button>
-                  <p className="text-center text-xs text-muted-foreground">
-                    {lText(
-                      locale,
-                      "Hoặc tự đánh giá nhanh nếu bạn đã thuộc sẵn:",
-                      "Or quick-rate if you already recall it:",
-                    )}
-                  </p>
-                </div>
-              ) : null}
-
-              <div
-                className={cn(
-                  "grid grid-cols-2 gap-2 transition-opacity sm:grid-cols-4",
-                  !isFlipped && "opacity-60 hover:opacity-100 focus-within:opacity-100",
-                )}
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  className={cn(
-                    "min-h-12",
-                    isFlipped
-                      ? "border-destructive/50 text-destructive-subtle-foreground hover:bg-destructive-subtle"
-                      : "text-muted-foreground",
-                  )}
-                  onClick={() => void handleRateCard("again")}
-                >
-                  <XCircle className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{lText(locale, "Lại", "Again")}</span>
-                  {showKeyboardHints ? (
-                    <kbd className="ml-1 hidden rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] sm:inline">
-                      1
-                    </kbd>
-                  ) : null}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className={cn(
-                    "min-h-12",
-                    isFlipped
-                      ? "border-warning/50 text-warning-subtle-foreground hover:bg-warning-subtle"
-                      : "text-muted-foreground",
-                  )}
-                  onClick={() => void handleRateCard("hard")}
-                >
-                  <span>{lText(locale, "Khó", "Hard")}</span>
-                  {showKeyboardHints ? (
-                    <kbd className="ml-1 hidden rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] sm:inline">
-                      2
-                    </kbd>
-                  ) : null}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant={isFlipped ? "default" : "outline"}
-                  className={cn("min-h-12", !isFlipped && "text-muted-foreground")}
-                  onClick={() => void handleRateCard("good")}
-                >
-                  <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{lText(locale, "Tốt", "Good")}</span>
-                  {showKeyboardHints ? (
-                    <kbd
-                      className={cn(
-                        "ml-1 hidden rounded px-1.5 py-0.5 font-mono text-[11px] sm:inline",
-                        isFlipped ? "bg-white/20" : "bg-secondary",
-                      )}
-                    >
-                      3
-                    </kbd>
-                  ) : null}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant={isFlipped ? "success" : "outline"}
-                  className={cn("min-h-12", !isFlipped && "text-muted-foreground")}
-                  onClick={() => void handleRateCard("easy")}
-                >
-                  <span>{lText(locale, "Dễ", "Easy")}</span>
-                  {showKeyboardHints ? (
-                    <kbd
-                      className={cn(
-                        "ml-1 hidden rounded px-1.5 py-0.5 font-mono text-[11px] sm:inline",
-                        isFlipped ? "bg-white/20" : "bg-secondary",
-                      )}
-                    >
-                      4
-                    </kbd>
-                  ) : null}
-                </Button>
-              </div>
-
+            {/* Rating stays available during flips; outcomes are saved independently of motion. */}
+            <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11"
-                  disabled={safeIndex === 0}
-                  onClick={() => goToIndex(safeIndex - 1)}
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  {t("common.previous")}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11"
-                  onClick={() => goToIndex(safeIndex + 1)}
-                >
-                  {t("common.next")}
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
+                <p className="text-sm font-medium text-muted-foreground">{lText(locale, "Bạn nhớ thẻ này thế nào?", "How well did you recall it?")}</p>
+                {!isFlipped ? <span className="hidden text-xs text-muted-foreground sm:inline">{lText(locale, "Lật thẻ để kiểm tra", "Flip the card to check")}</span> : null}
+              </div>
+              <div className={styles.ratingRail} role="group" aria-label={lText(locale, "Tự đánh giá thẻ", "Rate your recall")}>
+                {(["again", "hard", "good", "easy"] as const).map((rating, index) => (
+                  <Button
+                    key={rating}
+                    type="button"
+                    variant="ghost"
+                    className={styles.rating}
+                    onClick={() => void handleRateCard(rating)}
+                  >
+                    <span>{rating === "again" ? lText(locale, "Lại", "Again") : rating === "hard" ? lText(locale, "Khó", "Hard") : rating === "good" ? lText(locale, "Tốt", "Good") : lText(locale, "Dễ", "Easy")}</span>
+                    {showKeyboardHints ? <kbd className="hidden text-[11px] text-muted-foreground sm:inline">{index + 1}</kbd> : null}
+                  </Button>
+                ))}
               </div>
 
               {isFlipped ? (
@@ -1869,6 +1444,113 @@ export function FlashcardsClient({ setId }: FlashcardsClientProps) {
             </div>
           </div>
         ) : null}
+
+          </div>
+          <aside className="min-w-0 border-t border-border pt-4">
+            <details className={styles.deckOptions}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
+                {lText(locale, "Tùy chọn bộ thẻ", "Deck options")}
+                <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">{cards.length} {lText(locale, "thẻ", "cards")}</span>
+                <ChevronDown className={styles.disclosureChevron} aria-hidden="true" />
+              </summary>
+            {reviewSubsetIds ? (
+              <Badge variant="secondary">{lText(locale, "Đang ôn thẻ chưa thuộc", "Reviewing unknown cards")}</Badge>
+            ) : null}
+            <div className="grid gap-4 pb-3 sm:grid-cols-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {bundle.chapters.length > 0 ? (
+                  <Select
+                    value={selectedChapter}
+                    onValueChange={(val) => {
+                      setSelectedChapter(val);
+                      resetDeckState(null);
+                    }}
+                  >
+                    <SelectTrigger
+                      className="min-h-11 w-full"
+                      aria-label={lText(locale, "Lọc theo chương", "Filter by chapter")}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">
+                        {lText(locale, "Tất cả chương", "All chapters")}
+                      </SelectItem>
+                      {bundle.chapters.map((ch) => (
+                        <SelectItem key={ch} value={ch}>
+                          {ch}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : null}
+
+                <div className="flex items-center gap-2 py-1.5">
+                  <Switch
+                    id="flashcard-starred-only"
+                    checked={starredOnly}
+                    onCheckedChange={(checked) => {
+                      setStarredOnly(checked);
+                      setStarredFilterSnapshot(
+                        checked ? new Set(bundle.starredIds) : null,
+                      );
+                      resetDeckState(null);
+                    }}
+                  />
+                  <Label htmlFor="flashcard-starred-only" className="text-xs cursor-pointer">
+                    {lText(locale, "Chỉ thẻ gắn sao", "Starred only")} (
+                    {bundle.starredIds.size})
+                  </Label>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 sm:content-start sm:justify-end">
+                <Button
+                  variant={isShuffled ? "secondary" : "outline"}
+                  size="sm"
+                  className="min-h-11"
+                  aria-pressed={isShuffled}
+                  onClick={() => {
+                    setIsShuffled((prev) => !prev);
+                    setShuffleSeed((s) => s + 1);
+                    setCurrentIndex(0);
+                    setIsFlipped(false);
+                  }}
+                >
+                  <Shuffle className="size-3.5" aria-hidden="true" />
+                  {lText(locale, "Trộn thẻ", "Shuffle")}
+                </Button>
+
+                <Button
+                  variant={swapSides ? "secondary" : "outline"}
+                  size="sm"
+                  className="min-h-11"
+                  aria-pressed={swapSides}
+                  onClick={() => {
+                    stopSpeech();
+                    setSwapSides((prev) => !prev);
+                    setIsFlipped(false);
+                  }}
+                >
+                  <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                  {lText(locale, "Đảo mặt", "Swap sides")}
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-11 text-muted-foreground"
+                  onClick={() => setResetDialogOpen(true)}
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  {lText(locale, "Đặt lại", "Reset")}
+                </Button>
+              </div>
+            </div>
+            </details>
+          </aside>
+        </div>
 
         <ContextualQuestionEditorModal
           open={Boolean(editingQuestionId) && canEdit}

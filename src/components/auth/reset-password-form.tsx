@@ -78,12 +78,12 @@ export function ResetPasswordForm() {
 
   if (done) {
     return (
-      <Card className="shadow-sm">
+      <Card className="auth-form-sheet">
         <CardHeader>
           <div className="bg-success-subtle text-success-subtle-foreground mb-2 flex size-10 items-center justify-center rounded-lg">
             <CheckCircle2 className="size-5" aria-hidden="true" />
           </div>
-          <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+          <h1 className="text-foreground text-3xl font-semibold tracking-tight">
             {vi ? "Mật khẩu đã được cập nhật" : "Password updated"}
           </h1>
           <CardDescription>
@@ -102,9 +102,9 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <Card className="shadow-sm">
+    <Card className="auth-form-sheet">
       <CardHeader>
-        <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+        <h1 className="text-foreground text-3xl font-semibold tracking-tight">
           {vi ? "Đặt mật khẩu mới" : "Set a new password"}
         </h1>
         <CardDescription>

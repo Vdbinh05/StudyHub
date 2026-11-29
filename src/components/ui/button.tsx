@@ -4,27 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "sh-control inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover/95",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover/95",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-border bg-card text-foreground shadow-xs hover:border-primary/35 hover:bg-accent/65 hover:text-accent-foreground",
+          "border border-input bg-card text-foreground hover:bg-muted hover:text-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-accent hover:text-accent-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
         ghost:
           "text-foreground hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         success:
-          "bg-success text-success-foreground shadow-xs hover:bg-success/90",
+          "bg-success text-success-foreground hover:bg-success/90",
       },
       size: {
         default: "min-h-11 sm:min-h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "min-h-11 sm:min-h-8 rounded-md gap-1.5 px-3 py-1.5 text-xs has-[>svg]:px-2.5",
+        sm: "min-h-11 sm:min-h-8 rounded-md gap-1.5 px-3 py-1.5 text-sm has-[>svg]:px-2.5",
         lg: "min-h-11 sm:min-h-10 rounded-md px-6 py-2.5 has-[>svg]:px-4",
         icon: "min-h-11 min-w-11 sm:min-h-9 sm:min-w-9",
         "icon-sm": "min-h-11 min-w-11 sm:min-h-8 sm:min-w-8",

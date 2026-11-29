@@ -1,0 +1,54 @@
+{
+  "widths": [
+    {
+      "w": 1440,
+      "h": 979.5,
+      "overflow": -15,
+      "contained": true,
+      "faceCount": 1,
+      "faceText": "End of prompt."
+    },
+    {
+      "w": 390,
+      "h": 792.296875,
+      "overflow": -15,
+      "contained": true,
+      "faceCount": 1,
+      "faceText": "End of prompt."
+    },
+    {
+      "w": 360,
+      "h": 889,
+      "overflow": -15,
+      "contained": true,
+      "faceCount": 1,
+      "faceText": "End of prompt."
+    },
+    {
+      "w": 320,
+      "h": 926.65625,
+      "overflow": -15,
+      "contained": true,
+      "faceCount": 1,
+      "faceText": "End of prompt."
+    }
+  ],
+  "exceptions": [],
+  "checks": [
+    "Long QA card seeded to disposable deck",
+    "Flip button keeps keyboard focus",
+    "Next retains focus after a new card",
+    "Long card fits 1440px",
+    "Long card fits 390px",
+    "Long card fits 360px",
+    "Long card fits 320px",
+    "Native horizontal touch swipe advanced exactly once",
+    "Disposable dark English preference saved",
+    "System reduced motion omits the flip",
+    "Account reduced motion preference saved",
+    "Account reduced motion omits the flip",
+    "No browser page errors"
+  ],
+  "browser": "159.0.8154.6",
+  "render": "Local production build"
+}

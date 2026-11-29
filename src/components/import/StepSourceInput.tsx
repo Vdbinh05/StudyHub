@@ -110,14 +110,14 @@ export function StepSourceInput({
 
   return (
     <div className="space-y-4">
-      <Card className="overflow-hidden">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0">
         <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-4">
           <CardTitle>
             <h2
               ref={headingRef}
               data-import-step="1"
               tabIndex={-1}
-              className="rounded-sm text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-lg"
+              className="rounded-sm text-lg font-semibold tracking-tight text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-xl"
             >
               {locale === "en"
                 ? "Choose Files or Paste Questions"
@@ -126,8 +126,8 @@ export function StepSourceInput({
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed">
             {locale === "en"
-              ? "Select one or multiple files in the same format (Word .docx with images, Excel .xlsx, PDF, Quizlet, CSV, TXT, JSON — max 15 MB per file) or paste text."
-              : "Chọn một hoặc nhiều tệp cùng định dạng (Word .docx có ảnh, Excel .xlsx, PDF, Quizlet, CSV, TXT, JSON — tối đa 15 MB/tệp) hoặc dán văn bản."}
+              ? "Files in the same batch must share a format."
+              : "Các tệp trong cùng một lần nhập cần cùng định dạng."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 p-4 pt-0 sm:space-y-5 sm:p-6 sm:pt-0">
@@ -154,6 +154,7 @@ export function StepSourceInput({
               <input
                 ref={fileInputRef}
                 id="import-file-input"
+                aria-label={locale === "en" ? "Choose question files" : "Chọn tệp câu hỏi"}
                 type="file"
                 multiple
                 accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
@@ -176,11 +177,11 @@ export function StepSourceInput({
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   className={cn(
-                    "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 text-center transition-colors sm:px-6",
+                    "flex flex-col items-center justify-center rounded-xl border border-dashed px-4 text-center sm:px-6",
                     queuedFiles.length > 0 ? "py-4 sm:py-5" : "py-6 sm:py-8",
                     isDragging
                       ? "border-primary bg-primary/5"
-                      : "border-border bg-muted/30 hover:border-primary/50",
+                      : "border-input bg-background hover:border-primary",
                   )}
                 >
                   <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">

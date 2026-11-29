@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -1099,7 +1099,7 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                     {queueState.totalAttempts}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-success-subtle/60 p-3">
+                <div className="rounded-lg border border-border bg-background p-3">
                   <p className="text-xs text-success-subtle-foreground">
                     {lText(locale, "Độc lập (không gợi ý)", "Independent")}
                   </p>
@@ -1107,7 +1107,7 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                     {queueState.cleanIndependentAttempts}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-destructive-subtle/60 p-3">
+                <div className="rounded-lg border border-border bg-background p-3">
                   <p className="text-xs text-destructive-subtle-foreground">
                     {lText(locale, "Cần ôn lại", "Missed")}
                   </p>
@@ -1131,16 +1131,14 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
             </CardContent>
           </Card>
         ) : currentEntry ? (
-          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${currentEntry.question.id}-${queueState?.totalAttempts ?? 0}`}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              initial={prefersReducedMotion ? false : { y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.14 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
             >
-              <Card>
-                <CardContent className="space-y-5 p-5 sm:p-6">
+              <Card className="notebook-sheet border-t-4 border-t-primary py-0">
+                <CardContent className="space-y-5 p-4 sm:p-8">
                   {/* Top metadata + Star */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1174,7 +1172,7 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                         className={cn(
                           "size-4",
                           bundle.starredIds.has(currentEntry.question.id)
-                            ? "fill-warning text-warning"
+                            ? "fill-primary text-primary"
                             : "text-muted-foreground",
                         )}
                         aria-hidden="true"
@@ -1183,7 +1181,7 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                   </div>
 
                   {/* Audio Player & TTS Controls Panel */}
-                  <div className="space-y-3 rounded-xl border border-border bg-secondary/30 p-4">
+                  <div className="space-y-3 border-y border-border bg-primary-subtle p-4 text-primary-subtle-foreground">
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="button"
@@ -1696,7 +1694,6 @@ export function SpellModeClient({ setId }: SpellModeClientProps) {
                 </CardContent>
               </Card>
             </motion.div>
-          </AnimatePresence>
         ) : null}
       </div>
 

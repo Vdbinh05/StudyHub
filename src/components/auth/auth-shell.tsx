@@ -7,7 +7,8 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ServiceSetupNotice } from "@/components/layout/service-setup-notice";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { FadeIn } from "@/components/motion";
+import Image from "next/image";
+import styles from "@/components/auth/auth-atlas.module.css";
 import { useI18n } from "@/lib/i18n";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
@@ -17,8 +18,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="bg-background text-foreground flex min-h-dvh flex-col">
-      <header className="border-border bg-card/95 border-b backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <header className="border-border bg-background border-b">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
             prefetch={false}
@@ -36,20 +37,23 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className="flex flex-1 flex-col items-center justify-center px-4 py-7 sm:py-10"
+        className={styles.spread}
       >
-        <FadeIn aboveFold className="w-full max-w-md space-y-5">
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <BrandLogo variant="main" size="md" priority="high" />
-            <p className="text-muted-foreground text-xs font-medium">
-              {vi
-                ? "Học thông minh · Ôn tập hiệu quả · Thi thử linh hoạt"
-                : "Study Smart · Review Effectively · Flexible Mock Exams"}
+        <div className={styles.plate}>
+          <Image src="/brand/atlas-detail.webp" alt="" fill loading="eager" sizes="(min-width: 900px) 32rem, 100vw" className="object-cover" />
+          <div className={styles.caption}>
+            <h2>
+              {vi ? "Mỗi ngày, một chút hiểu sâu hơn." : "A little more understanding, every day."}
+            </h2>
+            <p>
+              {vi ? "Tài liệu trên lớp, thẻ ghi nhớ và bài luyện tập — cùng một nơi, theo nhịp học của bạn." : "Your class notes, flashcards and practice sessions — together in one place, at your own pace."}
             </p>
           </div>
+        </div>
+        <div className={styles.form}>
           {!configured && <ServiceSetupNotice />}
           {children}
-        </FadeIn>
+        </div>
       </main>
     </div>
   );

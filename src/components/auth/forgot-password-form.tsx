@@ -73,12 +73,12 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <Card className="shadow-sm">
+      <Card>
         <CardHeader>
           <div className="bg-success-subtle text-success-subtle-foreground mb-2 flex size-10 items-center justify-center rounded-lg">
             <CheckCircle2 className="size-5" aria-hidden="true" />
           </div>
-          <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+          <h1 className="text-foreground text-3xl font-semibold tracking-tight">
             {t("auth.resetPasswordTitle")}
           </h1>
           <CardDescription>{t("auth.resetPasswordSent")}</CardDescription>
@@ -96,9 +96,9 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Card className="shadow-sm">
+    <Card>
       <CardHeader>
-        <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+        <h1 className="text-foreground text-3xl font-semibold tracking-tight">
           {t("auth.resetPasswordTitle")}
         </h1>
         <CardDescription>

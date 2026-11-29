@@ -327,12 +327,12 @@ export function RegisterForm() {
 
   if (verificationSent) {
     return (
-      <Card className="shadow-sm">
+      <Card className="auth-form-sheet">
         <CardHeader>
           <div className="bg-success-subtle text-success-subtle-foreground mb-2 flex size-10 items-center justify-center rounded-lg">
             <CheckCircle2 className="size-5" aria-hidden="true" />
           </div>
-          <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+          <h1 className="text-foreground text-3xl font-semibold tracking-tight">
             {vi ? "Kiểm tra email để xác nhận" : "Check your email to confirm"}
           </h1>
           <CardDescription>
@@ -351,9 +351,9 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="shadow-sm">
+    <Card className="auth-form-sheet">
       <CardHeader>
-        <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+        <h1 className="text-foreground text-3xl font-semibold tracking-tight">
           {t("auth.signupTitle")}
         </h1>
         <CardDescription>{t("auth.signupSubtitle")}</CardDescription>

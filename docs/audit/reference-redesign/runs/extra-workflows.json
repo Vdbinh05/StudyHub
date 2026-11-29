@@ -1,0 +1,68 @@
+{
+  "stats": {
+    "startTime": "2026-11-29T17:10:51.693Z",
+    "duration": 80211.326,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "mobile question editing and multimedia duplicate review",
+      "file": "authoring-notebook.spec.ts",
+      "status": "passed",
+      "durationMs": 15621,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "statistics range updates without an RSC round trip and preserves URL context",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 3899,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "settings tabs update locally and preserve deep-link context",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 4118,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "mobile keyboard focus, Personal sheet and active exam controls remain accessible",
+      "file": "design-engineering.spec.ts",
+      "status": "passed",
+      "durationMs": 8954,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "production import worker returns its analysis and saves the parsed questions",
+      "file": "import-worker-production.spec.ts",
+      "status": "passed",
+      "durationMs": 8874,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "a failed file parse can be retried without selecting or losing the file",
+      "file": "import-worker-production.spec.ts",
+      "status": "passed",
+      "durationMs": 10014,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "filter selection and folder dismissal do not wait for server navigation",
+      "file": "library-filter-responsive.spec.ts",
+      "status": "passed",
+      "durationMs": 3276,
+      "source": "runs/extra-workflows.json"
+    },
+    {
+      "title": "import and set drafts survive canceled navigation on mobile",
+      "file": "unsaved-study-work.spec.ts",
+      "status": "passed",
+      "durationMs": 22868,
+      "source": "runs/extra-workflows.json"
+    }
+  ]
+}

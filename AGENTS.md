@@ -29,6 +29,8 @@
 
 ## 2. Mandatory Skills Reference
 
+For StudyHub UI, responsive, accessibility, frontend performance, and browser QA work, load [studyhub-design-engineering](.agents/skills/studyhub-design-engineering/SKILL.md). It supplements the engineering and security contracts below; its [source manifest](docs/design-engineering-sources.md) records inspected upstream resources and compatibility decisions.
+
 Every agent MUST read [`docs/SKILLS.md`](docs/SKILLS.md) before starting implementation and adhere to its actionable checklists:
 - **Modern Web Guidance (Google Chrome Baseline):** Semantic HTML5, Baseline CSS/JS APIs, `sanitize-untrusted-html`, `ime-safe-enter-submit` (Vietnamese Telex/VNI), `lazy-load-video-and-audio`, standard Pointer Events + `touch-action: none` for 2D pan/zoom, accessible focus management, Core Web Vitals hygiene.
 - **Superpowers Discipline:** Plan before coding, TDD for parsers/grading/SM-2/confidence/diagram geometry/offline sync/security, systematic root-cause debugging, strict verification (`typecheck`, `lint`, `test`, `build`) before claiming `[done]`.

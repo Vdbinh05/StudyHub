@@ -29,8 +29,8 @@ export function LanguageToggle({ onPersist, className }: LanguageToggleProps) {
       onFocus={preloadEnDictionary}
       aria-label={
         locale === "vi"
-          ? "Chuyển ngôn ngữ giao diện sang tiếng Anh"
-          : "Switch interface language to Vietnamese"
+          ? "VI · Chuyển ngôn ngữ giao diện sang tiếng Anh"
+          : "EN · Switch interface language to Vietnamese"
       }
       className={
         className ??

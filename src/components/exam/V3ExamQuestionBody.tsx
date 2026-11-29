@@ -364,12 +364,11 @@ function V3ExamQuestionBodyInner({
 
       {/* Question Prompt & Multimedia Images */}
       <div className="space-y-3">
-        <div className="max-w-[68ch] text-base sm:text-lg font-medium leading-relaxed text-foreground">
-          <SafeRichText
-            rich={question.prompt_rich_snapshot}
-            fallbackText={question.prompt_snapshot}
-          />
-        </div>
+        <SafeRichText
+          rich={question.prompt_rich_snapshot}
+          fallbackText={question.prompt_snapshot}
+          className="notebook-title max-w-[58ch] text-2xl leading-snug text-foreground sm:text-3xl"
+        />
 
         {question.question_type !== "image_hotspot" &&
         promptMediaItems.length > 0 ? (

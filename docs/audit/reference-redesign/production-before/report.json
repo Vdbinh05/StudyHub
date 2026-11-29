@@ -1,0 +1,39 @@
+{
+  "stage": "production-before",
+  "baseURL": "https://studyhub.bynh.id.vn",
+  "browser": "159.0.8154.6",
+  "captures": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "overflow": 0
+    }
+  ],
+  "errors": [],
+  "responses": []
+}

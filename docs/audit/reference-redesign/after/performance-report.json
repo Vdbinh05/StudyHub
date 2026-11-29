@@ -1,0 +1,259 @@
+{
+  "stage": "after",
+  "baseURL": "http://localhost:3053",
+  "browser": "159.0.8154.6",
+  "environment": "390x844 Chromium emulation; local production build; same disposable data; 5 samples/interaction; warm cache; programmatic native DOM click to second animation frame (paint opportunity), not INP or hardware input latency.",
+  "samples": [
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 1,
+      "durationMs": 27.400000005960464,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 2,
+      "durationMs": 22.099999994039536,
+      "controlName": "Lật về mặt trướcSpace",
+      "sideBefore": "back",
+      "sideAfter": "front"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 3,
+      "durationMs": 31.400000005960464,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 4,
+      "durationMs": 30.69999998807907,
+      "controlName": "Lật về mặt trướcSpace",
+      "sideBefore": "back",
+      "sideAfter": "front"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 5,
+      "durationMs": 33.099999994039536,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 1,
+      "durationMs": 19.900000005960464
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 2,
+      "durationMs": 30.299999997019768
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 3,
+      "durationMs": 32
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 4,
+      "durationMs": 26.299999997019768
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 1,
+      "sample": 5,
+      "durationMs": 23.700000002980232
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 1,
+      "durationMs": 26.900000005960464,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 2,
+      "durationMs": 21.5,
+      "controlName": "Lật về mặt trướcSpace",
+      "sideBefore": "back",
+      "sideAfter": "front"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 3,
+      "durationMs": 45.79999999701977,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 4,
+      "durationMs": 33,
+      "controlName": "Lật về mặt trướcSpace",
+      "sideBefore": "back",
+      "sideAfter": "front"
+    },
+    {
+      "name": "flashcard-flip-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 5,
+      "durationMs": 33.20000000298023,
+      "controlName": "Lật thẻSpace",
+      "sideBefore": "front",
+      "sideAfter": "back"
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 1,
+      "durationMs": 47
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 2,
+      "durationMs": 37.79999999701977
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 3,
+      "durationMs": 41.599999994039536
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 4,
+      "durationMs": 36.3999999910593
+    },
+    {
+      "name": "library-filter-paint-opportunity",
+      "cpuRate": 4,
+      "sample": 5,
+      "durationMs": 48.29999999701977
+    }
+  ],
+  "navigations": [
+    {
+      "name": "library",
+      "sample": 1,
+      "lcp": 152,
+      "cls": 0.04216520516967216,
+      "longTasks": [],
+      "jsDecodedBytes": 1030200
+    },
+    {
+      "name": "library",
+      "sample": 2,
+      "lcp": 132,
+      "cls": 0.041747943134297326,
+      "longTasks": [],
+      "jsDecodedBytes": 1030200
+    },
+    {
+      "name": "library",
+      "sample": 3,
+      "lcp": 132,
+      "cls": 0.03874365647959851,
+      "longTasks": [],
+      "jsDecodedBytes": 1030200
+    },
+    {
+      "name": "library",
+      "sample": 4,
+      "lcp": 132,
+      "cls": 0.041747943134297326,
+      "longTasks": [],
+      "jsDecodedBytes": 1030200
+    },
+    {
+      "name": "library",
+      "sample": 5,
+      "lcp": 136,
+      "cls": 0.041747943134297326,
+      "longTasks": [],
+      "jsDecodedBytes": 1030200
+    },
+    {
+      "name": "flashcards",
+      "sample": 1,
+      "lcp": 436,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1124604
+    },
+    {
+      "name": "flashcards",
+      "sample": 2,
+      "lcp": 404,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1124604
+    },
+    {
+      "name": "flashcards",
+      "sample": 3,
+      "lcp": 448,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1124604
+    },
+    {
+      "name": "flashcards",
+      "sample": 4,
+      "lcp": 444,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1124604
+    },
+    {
+      "name": "flashcards",
+      "sample": 5,
+      "lcp": 408,
+      "cls": 0,
+      "longTasks": [],
+      "jsDecodedBytes": 1124604
+    }
+  ],
+  "traceSummary": {
+    "cpu1": {
+      "scope": "Renderer main threads across route loads plus interactions",
+      "longTasks": 0,
+      "maxTaskMs": 29.928,
+      "layoutEvents": 38,
+      "layoutTimeMs": 15.035000000000002,
+      "events": 40760
+    },
+    "cpu4": {
+      "scope": "Renderer main threads across route loads plus interactions",
+      "longTasks": 9,
+      "maxTaskMs": 156.816,
+      "layoutEvents": 35,
+      "layoutTimeMs": 81.706,
+      "events": 46690
+    }
+  },
+  "warmup": "Dashboard preference hydration and fresh launch of disposable test deck; not timed."
+}

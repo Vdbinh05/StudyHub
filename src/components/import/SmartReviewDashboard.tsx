@@ -89,6 +89,7 @@ export function SmartReviewDashboard({
   allowEdit = true,
 }: SmartReviewDashboardProps) {
   const vi = locale !== "en";
+  const [showEmptyFilters, setShowEmptyFilters] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
 
   const cards: FilterCardSpec[] = [
@@ -161,16 +162,24 @@ export function SmartReviewDashboard({
   const isAllActive = activeFilters.size === 0 || activeFilters.has("all");
 
   return (
-    <div className="w-full min-w-0 space-y-3">
-      {/* 9 Clickable Smart Review Stat / Filter Cards */}
+    <div className="w-full min-w-0 space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold tracking-tight">{vi ? "Rà soát câu hỏi" : "Review questions"}</h3>
+        {cards.some((card) => card.count === 0) && (
+          <Button size="sm" variant="ghost" type="button" className="sm:hidden" aria-expanded={showEmptyFilters} aria-controls="review-categories" onClick={() => setShowEmptyFilters((show) => !show)}>
+            {showEmptyFilters ? (vi ? "Ẩn mục trống" : "Hide empty") : (vi ? "Hiện mục trống" : "Show empty")}
+          </Button>
+        )}
+      </div>
       <div
+        id="review-categories"
         role="group"
         aria-label={
           vi
             ? "Bảng phân loại và lọc thông minh"
             : "Smart Review statistics and filters"
         }
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-1"
       >
         {cards.map((card) => {
           const meta = getSmartReviewFilterMeta(card.key, locale);
@@ -185,51 +194,22 @@ export function SmartReviewDashboard({
               aria-pressed={isActive}
               onClick={() => onToggleFilter(card.key)}
               className={cn(
-                "flex min-h-[44px] min-w-0 flex-col justify-between gap-1.5 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3",
-                isActive
-                  ? card.tone === "success"
-                    ? "border-success bg-success-subtle text-success-subtle-foreground ring-1 ring-success/30"
-                    : card.tone === "warning"
-                      ? "border-warning bg-warning-subtle text-warning-subtle-foreground ring-1 ring-warning/30"
-                      : card.tone === "destructive"
-                        ? "border-destructive bg-destructive-subtle text-destructive-subtle-foreground ring-1 ring-destructive/30"
-                        : "border-primary bg-primary-subtle text-primary-subtle-foreground ring-1 ring-primary/30"
-                  : card.tone === "success"
-                    ? "border-success/35 bg-card text-foreground hover:bg-success-subtle/40"
-                    : card.tone === "warning" && card.count > 0
-                      ? "border-warning/40 bg-card text-foreground hover:bg-warning-subtle/40"
-                      : card.tone === "destructive" && card.count > 0
-                        ? "border-destructive/40 bg-card text-foreground hover:bg-destructive-subtle/40"
-                        : "border-border bg-card text-foreground hover:border-input hover:bg-secondary/40",
+                "flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-transparent px-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                !showEmptyFilters && card.count === 0 && !isActive && "max-sm:hidden",
+                isActive ? "border-primary/40 bg-primary-subtle font-semibold text-primary-subtle-foreground" : "text-foreground hover:bg-secondary",
               )}
             >
-              <div className="flex w-full min-w-0 items-center justify-between gap-1.5">
-                <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">
-                  {meta.label}
-                </span>
-                <Icon
-                  className={cn(
-                    "size-4 shrink-0",
-                    card.tone === "success" && "text-success",
-                    card.tone === "primary" && "text-primary",
-                    card.tone === "warning" && "text-warning",
-                    card.tone === "destructive" && "text-destructive",
-                    card.tone === "neutral" && "text-muted-foreground",
-                  )}
-                  aria-hidden={true}
-                />
-              </div>
-              <p className="text-lg font-semibold leading-none tabular-nums sm:text-xl">
-                {card.count.toLocaleString()}
-              </p>
+              <Icon className={cn("size-4 shrink-0", card.tone === "warning" && "text-warning", card.tone === "destructive" && "text-destructive", card.tone === "success" && "text-success")} aria-hidden={true} />
+              <span className="min-w-0 flex-1">{meta.label}</span>
+              <span className="font-semibold tabular-nums">{card.count.toLocaleString()}</span>
             </button>
           );
         })}
       </div>
 
       {/* Source File Filter + Search Row */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-stretch">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center xl:flex-col xl:items-stretch">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -262,7 +242,7 @@ export function SmartReviewDashboard({
           </div>
 
           {sourceFileEntries.length > 0 && (
-            <div className="min-w-0 sm:w-64">
+            <div className="min-w-0 sm:w-64 xl:w-full">
               <Select value={sourceFile} onValueChange={onSourceFileChange}>
                 <SelectTrigger
                   aria-label={vi ? "Lọc theo tệp nguồn" : "Filter by source file"}

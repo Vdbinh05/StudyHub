@@ -1,0 +1,190 @@
+{
+  "stage": "production-after",
+  "baseURL": "https://studyhub.bynh.id.vn",
+  "browser": "159.0.8154.6",
+  "timestamp": "2026-11-29T17:26:47.639Z",
+  "environment": "Chromium on Windows host, no artificial CPU/network throttle; production over actual network, same disposable data. Three sequential navigations per route/viewport, warm browser cache within context. Lab observations, not field CWV; network variability applies.",
+  "samples": [
+    {
+      "name": "library",
+      "width": 390,
+      "sample": 1,
+      "lcpMs": 428,
+      "cls": 0.041747943134297326,
+      "longTasks": [],
+      "ttfbMs": 339.69999998807907,
+      "jsDecodedBytes": 1030792
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "sample": 2,
+      "lcpMs": 316,
+      "cls": 0.043953339651296795,
+      "longTasks": [],
+      "ttfbMs": 288.20000000298023,
+      "jsDecodedBytes": 1030792
+    },
+    {
+      "name": "library",
+      "width": 390,
+      "sample": 3,
+      "lcpMs": 480,
+      "cls": 0.041747943134297326,
+      "longTasks": [],
+      "ttfbMs": 389,
+      "jsDecodedBytes": 1030792
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "sample": 1,
+      "lcpMs": 1136,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 393.6000000089407,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "sample": 2,
+      "lcpMs": 832,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 367.20000000298023,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "sample": 3,
+      "lcpMs": 788,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 474.90000000596046,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "sample": 1,
+      "lcpMs": 688,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 265.5,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "sample": 2,
+      "lcpMs": 352,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 320.1000000089407,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "sample": 3,
+      "lcpMs": 420,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 389.59999999403954,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "sample": 1,
+      "lcpMs": 780,
+      "cls": 0.02319026786479767,
+      "longTasks": [],
+      "ttfbMs": 359.09999999403954,
+      "jsDecodedBytes": 1613575
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "sample": 2,
+      "lcpMs": 720,
+      "cls": 0.018282056300368655,
+      "longTasks": [],
+      "ttfbMs": 385.70000000298023,
+      "jsDecodedBytes": 1613575
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "sample": 3,
+      "lcpMs": 796,
+      "cls": 0.018282056300368655,
+      "longTasks": [],
+      "ttfbMs": 390.80000001192093,
+      "jsDecodedBytes": 1613575
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "sample": 1,
+      "lcpMs": 700,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 342.20000000298023,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "sample": 2,
+      "lcpMs": 748,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 412.29999999701977,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "sample": 3,
+      "lcpMs": 636,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 338.09999999403954,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "sample": 1,
+      "lcpMs": 248,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 207.70000000298023,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "sample": 2,
+      "lcpMs": 292,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 243.29999999701977,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "sample": 3,
+      "lcpMs": 252,
+      "cls": 0,
+      "longTasks": [],
+      "ttfbMs": 201.1000000089407,
+      "jsDecodedBytes": 631316
+    }
+  ],
+  "errors": []
+}

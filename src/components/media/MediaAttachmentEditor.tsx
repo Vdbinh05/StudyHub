@@ -929,7 +929,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                             disabled={disabled || index === 0}
                             onClick={() => moveItem(index, index - 1)}
                             aria-label={vi ? "Sang trái" : "Move left"}
-                            className="size-7"
+                            className="size-11 sm:size-8"
                           >
                             <ArrowLeft className="size-3" aria-hidden="true" />
                           </Button>
@@ -940,7 +940,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                             disabled={disabled || index === value.length - 1}
                             onClick={() => moveItem(index, index + 1)}
                             aria-label={vi ? "Sang phải" : "Move right"}
-                            className="size-7"
+                            className="size-11 sm:size-8"
                           >
                             <ArrowRight className="size-3" aria-hidden="true" />
                           </Button>
@@ -954,7 +954,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                           disabled={disabled}
                           onClick={() => void openCropDialog(index)}
                           aria-label={vi ? "Cắt hoặc xoay ảnh" : "Crop or rotate image"}
-                          className="size-7"
+                          className="size-11 sm:size-8"
                         >
                           <Crop className="size-3" aria-hidden="true" />
                         </Button>
@@ -968,7 +968,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                             replaceInputRef.current?.click();
                           }}
                           aria-label={vi ? "Thay thế ảnh" : "Replace image"}
-                          className="size-7"
+                          className="size-11 sm:size-8"
                         >
                           <RefreshCw className="size-3" aria-hidden="true" />
                         </Button>
@@ -983,7 +983,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                             )
                           }
                           aria-label={vi ? "Chỉnh sửa mô tả ảnh (Alt)" : "Edit image alt text"}
-                          className="size-7"
+                          className="size-11 sm:size-8"
                         >
                           <Tag className="size-3" aria-hidden="true" />
                         </Button>
@@ -994,7 +994,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                           disabled={disabled}
                           onClick={() => removeItem(index)}
                           aria-label={vi ? "Gỡ ảnh" : "Remove image"}
-                          className="size-7 text-destructive hover:text-destructive"
+                          className="size-11 sm:size-8 text-destructive hover:text-destructive"
                         >
                           <Trash2 className="size-3" aria-hidden="true" />
                         </Button>
@@ -1008,7 +1008,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                       onChange={(e) => updateMeta(index, "alt_text", e.target.value)}
                       placeholder={vi ? "Mô tả ảnh (Alt text)..." : "Alt text..."}
                       aria-label={vi ? "Mô tả thay thế (Alt text)" : "Alt text"}
-                      className="h-7 w-44 text-[11px]"
+                      className="h-10 w-full text-xs"
                     />
                   )}
                 </div>
@@ -1433,9 +1433,9 @@ export const MediaAttachmentEditor = React.forwardRef<
           }
         }}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{vi ? "Cắt & Xoay ảnh" : "Crop & Rotate Image"}</DialogTitle>
+            <DialogTitle className="notebook-title text-2xl">{vi ? "Cắt & Xoay ảnh" : "Crop & Rotate Image"}</DialogTitle>
             <DialogDescription>
               {vi
                 ? "Xoay ảnh theo bước 90° hoặc điều chỉnh vùng cắt theo tỷ lệ phần trăm, giữ nguyên độ sắc nét của sơ đồ."
@@ -1444,8 +1444,8 @@ export const MediaAttachmentEditor = React.forwardRef<
           </DialogHeader>
 
           {cropSession && (
-            <div className="space-y-4">
-              <div className="relative flex max-h-72 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/40 p-3">
+            <div className="grid min-w-0 items-start gap-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+              <div className="relative flex min-h-44 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-4 sm:row-span-2 sm:min-h-64">
                 <div
                   className="relative inline-block overflow-hidden"
                   style={{ transform: `rotate(${cropSession.rotation}deg)` }}
@@ -1508,7 +1508,7 @@ export const MediaAttachmentEditor = React.forwardRef<
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-1">
                 <div className="space-y-1">
                   <Label htmlFor={`${baseId}-crop-left`}>
                     {vi ? "Lề trái" : "Left trim"} ({Math.round(cropSession.crop.x * 100)}%)

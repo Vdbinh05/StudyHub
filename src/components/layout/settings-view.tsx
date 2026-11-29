@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Settings,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -31,6 +32,7 @@ import {
   isServiceUnavailableError,
   isSupabaseConfiguredClient,
 } from "@/components/layout/api-client";
+import styles from "@/components/layout/app-atlas.module.css";
 import { PageHeader } from "@/components/layout/page-header";
 import { useShortcuts } from "@/components/layout/ShortcutProvider";
 import { ResetProgressDialog } from "@/components/learning/ResetProgressDialog";
@@ -141,7 +143,20 @@ function resolveTabParam(raw: string | null): SettingsTabKey {
   return "preferences";
 }
 
+const tabLayoutQuery = "(min-width: 80rem)";
+
+function subscribeToTabLayout(notify: () => void): () => void {
+  const media = window.matchMedia?.(tabLayoutQuery);
+  media?.addEventListener("change", notify);
+  return () => media?.removeEventListener("change", notify);
+}
+
+function readVerticalTabLayout(): boolean {
+  return window.matchMedia?.(tabLayoutQuery).matches ?? false;
+}
+
 function SettingsViewInner() {
+  const verticalTabs = React.useSyncExternalStore(subscribeToTabLayout, readVerticalTabLayout, () => false);
   const { locale, setLocale, t } = useI18n();
   const vi = locale === "vi";
   const { setTheme } = useTheme();
@@ -542,20 +557,17 @@ function SettingsViewInner() {
   const handleTabChange = (val: string) => {
     const next = resolveTabParam(val);
     setActiveTab(next);
-    React.startTransition(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (next === "preferences") {
-        params.delete("tab");
-      } else {
-        params.set("tab", next);
-      }
-      const qs = params.toString();
-      router.replace(`/settings${qs ? `?${qs}` : ""}`, { scroll: false });
-    });
+    const url = new URL(window.location.href);
+    if (next === "preferences") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", next);
+    }
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
   return (
-    <FadeIn aboveFold className="mx-auto max-w-4xl space-y-6">
+    <FadeIn aboveFold className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title={t("settings.title")}
         description={t("settings.subtitle")}
@@ -569,10 +581,10 @@ function SettingsViewInner() {
         }
       />
 
-      <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <div className="overflow-x-auto pb-1">
-          <TabsList className="w-max min-w-full sm:min-w-0">
-            <TabsTrigger value="preferences">{t("settings.preferencesTab")}</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={handleTabChange} orientation={verticalTabs ? "vertical" : "horizontal"} className="grid min-w-0 gap-4 xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-7">
+        <div className="border-border min-w-0 overflow-x-auto border-y bg-card px-1 py-1 xl:sticky xl:top-24 xl:border-t-[3px] xl:border-t-primary xl:py-3">
+          <TabsList className="w-max min-w-full justify-start gap-1 rounded-none bg-transparent p-0 xl:grid xl:h-auto xl:w-full xl:justify-stretch xl:[&>button]:min-h-11 xl:[&>button]:justify-start xl:[&>button]:whitespace-normal xl:[&>button[data-state=active]]:bg-primary-subtle xl:[&>button[data-state=active]]:text-primary-subtle-foreground">
+            <TabsTrigger value="preferences"><Settings className="size-3.5" aria-hidden="true" />{t("settings.preferencesTab")}</TabsTrigger>
             <TabsTrigger value="modes">
               <SlidersHorizontal className="size-3.5" aria-hidden="true" />
               <span>{t("settings.modePrefsTab")}</span>
@@ -585,12 +597,12 @@ function SettingsViewInner() {
               <RotateCcw className="size-3.5" aria-hidden="true" />
               <span>{t("settings.resetTab")}</span>
             </TabsTrigger>
-            <TabsTrigger value="account">{t("settings.accountTab")}</TabsTrigger>
+            <TabsTrigger value="account"><User className="size-3.5" aria-hidden="true" />{t("settings.accountTab")}</TabsTrigger>
           </TabsList>
         </div>
 
         {/* TAB 1: General Study Preferences & Confidence Toggle */}
-        <TabsContent value="preferences" className="mt-4">
+        <TabsContent value="preferences" className="mt-2 min-w-0 xl:mt-0">
           {prefsLoading ? (
             <Skeleton className="h-80 w-full rounded-xl" />
           ) : (
@@ -612,6 +624,28 @@ function SettingsViewInner() {
                   onSubmit={(e) => void handleSavePreferences(e)}
                   className="space-y-5"
                 >
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium">{t("settings.theme")}</legend>
+                    <div className={styles.themeChoices}>
+                      {(["light", "dark", "system"] as const).map((choice) => (
+                        <label key={choice} className={styles.themeChoice}>
+                          <input
+                            type="radio"
+                            name="appearance"
+                            className="sr-only"
+                            value={choice}
+                            checked={prefTheme === choice}
+                            onChange={() => {
+                              setTheme(choice);
+                              void updatePreferences({ theme: choice }, { persistRemote: false });
+                            }}
+                          />
+                          <span aria-hidden="true" data-theme-swatch={choice} className={styles.swatch} />
+                          <span>{t(choice === "light" ? "settings.themeLight" : choice === "dark" ? "settings.themeDark" : "settings.themeSystem")}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="pref-language">{t("settings.language")}</Label>
@@ -635,51 +669,26 @@ function SettingsViewInner() {
                         </SelectContent>
                       </Select>
                     </div>
-
                     <div className="space-y-1.5">
-                      <Label htmlFor="pref-theme">{t("settings.theme")}</Label>
-                      <Select
-                        value={prefTheme}
-                        onValueChange={(v) => {
-                          const next = v as ThemePreference;
-                          setTheme(next);
+                      <Label htmlFor="pref-daily-goal">{t("settings.dailyGoal")}</Label>
+                      <Input
+                        id="pref-daily-goal"
+                        type="text"
+                        inputMode="numeric"
+                        value={dailyGoalDraft}
+                        onChange={(e) =>
+                          setDailyGoalOverride(e.target.value.replace(/[^0-9]/g, ""))
+                        }
+                        onBlur={() => {
+                          const clamped = clampGoal(dailyGoalDraft);
+                          setDailyGoalOverride(null);
                           void updatePreferences(
-                            { theme: next },
+                            { daily_goal: clamped },
                             { persistRemote: false },
                           );
                         }}
-                      >
-                        <SelectTrigger id="pref-theme">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="light">{t("settings.themeLight")}</SelectItem>
-                          <SelectItem value="dark">{t("settings.themeDark")}</SelectItem>
-                          <SelectItem value="system">{t("settings.themeSystem")}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
-                  </div>
-
-                  <div className="space-y-1.5 sm:max-w-xs">
-                    <Label htmlFor="pref-daily-goal">{t("settings.dailyGoal")}</Label>
-                    <Input
-                      id="pref-daily-goal"
-                      type="text"
-                      inputMode="numeric"
-                      value={dailyGoalDraft}
-                      onChange={(e) =>
-                        setDailyGoalOverride(e.target.value.replace(/[^0-9]/g, ""))
-                      }
-                      onBlur={() => {
-                        const clamped = clampGoal(dailyGoalDraft);
-                        setDailyGoalOverride(null);
-                        void updatePreferences(
-                          { daily_goal: clamped },
-                          { persistRemote: false },
-                        );
-                      }}
-                    />
                   </div>
 
                   <Separator />
@@ -814,7 +823,7 @@ function SettingsViewInner() {
         </TabsContent>
 
         {/* TAB 2: Learning Mode Preferences, Shortcuts & Accessibility (§29) */}
-        <TabsContent value="modes" className="mt-4">
+        <TabsContent value="modes" className="mt-2 min-w-0 xl:mt-0">
           {prefsLoading ? (
             <Skeleton className="h-96 w-full rounded-xl" />
           ) : (
@@ -1246,7 +1255,7 @@ function SettingsViewInner() {
         </TabsContent>
 
         {/* TAB 3: PWA Install & Offline Learning Manager (§25–27) */}
-        <TabsContent value="offline" className="mt-4 space-y-6">
+        <TabsContent value="offline" className="mt-2 min-w-0 xl:mt-0 space-y-6">
           <InstallAppCard />
           <OfflineManagerPanel
             onStudySetOffline={(setId) =>
@@ -1256,7 +1265,7 @@ function SettingsViewInner() {
         </TabsContent>
 
         {/* TAB 4: Scoped / Account-Wide Progress Reset (§19) */}
-        <TabsContent value="reset" className="mt-4 space-y-4">
+        <TabsContent value="reset" className="mt-2 min-w-0 xl:mt-0 space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -1293,7 +1302,7 @@ function SettingsViewInner() {
         </TabsContent>
 
         {/* TAB 5: Account Security, JSON Backup & Danger Zone */}
-        <TabsContent value="account" className="mt-4 space-y-6">
+        <TabsContent value="account" className="mt-2 min-w-0 xl:mt-0 space-y-6">
           {/* Change Password */}
           <Card>
             <CardHeader>
@@ -1626,7 +1635,7 @@ export function SettingsView() {
   return (
     <React.Suspense
       fallback={
-        <div className="mx-auto max-w-4xl space-y-6">
+        <div className="mx-auto max-w-6xl space-y-6">
           <Skeleton className="h-12 w-64" />
           <Skeleton className="h-96 w-full rounded-xl" />
         </div>

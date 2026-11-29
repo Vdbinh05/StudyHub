@@ -1,0 +1,52 @@
+{
+  "origin": "https://studyhub-5v468b3r4-binhs-projects-438b34e8.vercel.app",
+  "public": true,
+  "authenticated": true,
+  "issues": [],
+  "nativeTypeFilter": true,
+  "typeChoiceCount": 4,
+  "settingsLog": [
+    {
+      "before": false,
+      "lang": "en"
+    },
+    {
+      "immediate": true
+    },
+    {
+      "hydrated": true
+    },
+    {
+      "profileHeld": true,
+      "status": 200
+    },
+    {
+      "profileHeld": true,
+      "status": 200
+    }
+  ],
+  "settingsPhase": "after-save-and-reload",
+  "earlySettingsSelectionPersisted": true,
+  "freshSettingsChecks": [
+    {
+      "iteration": 1,
+      "initial": false,
+      "immediate": true,
+      "afterHydration": true,
+      "saveStatus": 200,
+      "persisted": "light",
+      "afterReload": true,
+      "pass": true
+    },
+    {
+      "iteration": 2,
+      "initial": false,
+      "immediate": true,
+      "afterHydration": true,
+      "saveStatus": 200,
+      "persisted": "light",
+      "afterReload": true,
+      "pass": true
+    }
+  ]
+}

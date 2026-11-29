@@ -3,6 +3,26 @@
 > Status legend: `[ ]` Pending · `[/]` In Progress · `[x]` Verified Done.
 > Last verified against fresh CI gate & QA audit (`docs/VERIFICATION_REPORT.md`).
 
+## Product design transformation — 2026-11-29
+
+- [x] Released the notebook workspace, mobile catalog, authoring workbench, focus players and score sheets. [Design report and paired screenshots](audit/product-redesign/REPORT.md)
+- [x] Typecheck, lint, production build (67 static pages), 630 unit/integration tests, 33 local browser cases and 15 production smoke tests passed. Fifteen mobile screens had zero automated WCAG findings in the completed scan.
+- [x] Vercel verified `dpl_FWxR1UjWjueHEzPoBah8hoVcHfMF` Ready. Verified a real mobile library-to-flashcard session on [the production domain](https://studyhub.bynh.id.vn).
+
+## Design engineering overhaul — 2026-11-29
+
+| Deliverable | Status | Verified evidence |
+| --- | --- | --- |
+| Research and reusable project skill | `[x]` | All 44 requested repositories checked, 43 accessible; 59 entrypoints reviewed; source/license manifest and `.agents/skills/studyhub-design-engineering` integrated into AGENTS.md |
+| Calm design system and learner journeys | `[x]` | Quiet Slate surfaces with preserved logo/Blue identity; compact dashboard, visible Study action, simpler question bank, named controls, draft guards and optional creation defaults |
+| Root-cause performance fixes | `[x]` | Native-history client filters/tabs remove RSC dependencies; inherited optimized-worker message-handler removal fixed and proven by real import/save/read-back |
+| Static, unit, integration and build gates | `[x]` | `typecheck` 0, `lint` 0, **622/622 tests in 79 files** (114.34s), production build 0 (67/67 static pages), 0 exact server-secret hits in 259 client assets |
+| Production-mode browser verification | `[x]` | **24/24 existing tests**, 0 skips (260.42s); **7/7 focused regressions** (1.1m); 84 before/84 after captures across requested widths/themes/languages; zero captured application errors/overflow; two-account and owner-scoped storage teardown verified |
+| Comparable lab observations | `[x]` | Filter feedback 242→64ms, statistics URL 130→23ms; after-sweep max LCP 1736ms / CLS 0.0841; separate 5-sample route medians 164/440/144ms; field INP not measured |
+| Vercel release and production smoke | `[x]` | [studyhub.bynh.id.vn](https://studyhub.bynh.id.vn), `dpl_5wN1RW7rpRLXYWbpuMdeZxAKNibT` READY / `hnd1`; **15/15 live HTTPS smoke tests passed** (1.4m), including import/save/read-back and retry; final fixture-marker audit 0 remaining accounts |
+
+See [implementation, screenshots, measurements, limitations and release report](audit/design-engineering/REPORT.md) and [source decisions](design-engineering-sources.md). Core grading, API contracts, auth/RLS, migrations, offline partitioning, and existing user content are preserved.
+
 ---
 
 ## Wave 1 — Specifications, Skills & Foundation
@@ -150,3 +170,21 @@
 | Wave 5 & 5B 16-Task Student UX Re-Audit (`UX_AUDIT.md` §4 + `16` AFTER PNGs) | `real-user` (`#269`, `#277`) | `[x]` | **16/16** student tasks re-verified (`-48%` to `-85%` faster); **`12/14`** baseline UX issues (`10/10` P0/P1) + `V31-UX-REG-01` + `UX31-12` FIXED live (`0` open P0/P1, `0` HTTP 5xx, `0px` overflow) |
 | Wave 5 & 5C Repeatable Lab Performance & CLS Closure (`PERFORMANCE_BEFORE_AFTER.md`) | `perf-import-auditor` (`#266`, `#284`) | `[x]` | APIs **`-72%` to `-88%`** (`3.6×–8.7×`), 250Q exam gen `-85%` (`1.01s`), Lighthouse Mobile **`97`** (`/`) & **`93`** (`/login`), requests `-59%` to `-62%` (`0` dup `_rsc`), Mobile 4G warm LCP `-45%` to `-73%`, **`0.0000` mobile CLS** on `/sets/[id]` & `/exams/new` (`9/9` routes `<= 0.0085`) |
 | Wave 6 Independent Final Audit & V3.1 Doc Sync (`v3.1-ux-performance/ISSUE_TRACKER.md`, `FINAL_ACCEPTANCE.md`, `SKILLS.md`, `DEPLOYMENT.md`, `PROGRESS.md`, `README.md`) | `final-auditor` | `[x]` | Fresh `tsc` (`0`), `eslint` (`0`), `npm audit --omit=dev` (`0` Critical/High), `0001`–`0017` immutable (`0` diffs), `GET /api/health` `hkg1::hnd1` warm `113–125ms`, **`LIVE_API_BASE_URL=https://studyhub-three-mauve.vercel.app npm run test` -> `53/53` files / `396/396` tests PASS LIVE in `43.75s` (`EXIT=0`)**, `32/32` valid PNGs, spotless Cloud hygiene (`disposableTestUsers=0`, `orphanStudyMediaPrefixes=0`, `orphanStudyTempPrefixes=0`, `2` real accounts / `1` set / `50` Qs 100% preserved) |
+
+## Reference-driven product redesign — 2026-11-30
+
+- Original Blue/Navy/logo retained. Reworked app shell, dashboard, library/set launchpad, flashcards, public/auth pages and authoring hierarchy; neutral controls and restrained semantic colors replace decorative competition.
+- Flashcards have one readable face, interruptible 280ms motion, a unified recall rail and discoverable deck controls. Added shared immediate press/overlay/tab feedback, both reduced-motion preferences, public theme keyboard-focus repair and 320px header-overlap fixes.
+- Fresh gates: typecheck/lint/build exit 0; `npm run test` 80 files, 639 pass + one optional HTTP skip, followed by explicit HTTP security case pass. Six V3 browser scenarios pass including 12-type scoring/confidence neutrality, media, diagrams and true offline/account isolation. Eight authoring/import/draft/filter and three focused motion/focus cases pass.
+- Equivalent before/after screenshots and recordings inspected; all requested widths/themes/languages checked. Five-sample local median flip stays ~31–33ms; CPU4 library filter 49→41.6ms. Flashcard LCP 400→436ms and throttled loading long tasks remain honestly documented. Field CWV unmeasured.
+- Updated master design skill and token/type/motion documentation; no dependencies, migrations, backend/API/SW changes. Existing uncommitted user work preserved. [Evidence and release report](audit/reference-redesign/REPORT.md). Vercel publication and post-release smoke pending.
+- Release complete: existing Vercel CLI deployed `dpl_51uvbmYADZRvFHDHo68eZEvTGucw`; custom domain `https://studyhub.bynh.id.vn` verified serving that READY release. Production health/SW200, no-store worker headers and HSTS verified. Production browser smoke: 48 layout checks and 5 interaction groups passed with 0 console/page errors or failed API responses. Actual-network loading medians are mixed and fully retained in report; no field-performance claim.
+- Shared QA account exact marker verified, deleted, subsequent lookup404; local credential files removed. Previous deployment retained for rollback. No source commit/push performed; existing workspace edits remain available for review.
+
+## 2026-11-30 · Cyanotype Atlas owner preview
+
+- Rendered Cyanotype Atlas and Index Room across landing, dashboard and flashcards. Selected Cyanotype Atlas and carried its illustrated cover, ruled pages and visible progress margin through the authenticated product. [Direction studies](audit/creative-edition/directions/README.md) · [Before-and-after motion gallery](audit/creative-edition/evidence/index.html)
+- Verified 42 route, viewport, language and theme combinations and seven automated accessibility scans. In matched 4× CPU browser measurements, library filter response went from 48.7 to 38.6 ms and flashcard response from 29.9 to 31.7 ms. [Samples and limitations](audit/creative-edition/REPORT.md)
+- The Vercel preview is ready at deployment `dpl_2kpAwMtKdrwRhCaNdmadMdCC8m8q`. Remote Chromium verified the public landing, authenticated dashboard, all four library choices and saved theme after delayed account hydration. QA account removal was confirmed by a follow-up 404. Production remains on `dpl_51uvbmYADZRvFHDHo68eZEvTGucw` pending explicit visual approval. [Preview verification](audit/creative-edition/evidence/remote-preview.json)
+- Final run on November 30. Typecheck and lint exited 0. The Vercel production build generated 67/67 pages. Vitest passed 640/640 across 80 files in 252.30 seconds with live HTTP enabled. Playwright passed 24/24 critical journeys and 12/12 additional regression cases. [Final check results](audit/creative-edition/REPORT.md#final-verification)
+- Follow-up flashcard feedback corrected the automatic primary Good rating after a flip. Four neutral choices, a continuous interruptible turn and smoother hover/press timing are in preview `dpl_GByfDzEEKzUZg4DTZdbV6r5XAR5x`. Fresh typecheck/lint/build exit 0. Vitest 639 passed, one optional HTTP case skipped. Five focused browser cases passed, including hover interpolation, rapid keyboard input, mobile English/dark and reduced motion. Remote authenticated smoke passed and the disposable fixture was removed. [Recording and results](audit/creative-edition/REPORT.md#flashcard-motion-refinement--november-30)

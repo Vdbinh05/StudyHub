@@ -1,0 +1,241 @@
+{
+  "scope": "Controlled lab observations; not field CWV or hardware input latency.",
+  "local": {
+    "before": {
+      "interactions": [
+        {
+          "name": "flashcard-flip-paint-opportunity",
+          "cpuRate": 1,
+          "samples": 5,
+          "medianMs": 31.399999991059303
+        },
+        {
+          "name": "flashcard-flip-paint-opportunity",
+          "cpuRate": 4,
+          "samples": 5,
+          "medianMs": 33
+        },
+        {
+          "name": "library-filter-paint-opportunity",
+          "cpuRate": 1,
+          "samples": 5,
+          "medianMs": 28.5
+        },
+        {
+          "name": "library-filter-paint-opportunity",
+          "cpuRate": 4,
+          "samples": 5,
+          "medianMs": 49
+        }
+      ],
+      "navigations": [
+        {
+          "name": "library",
+          "samples": 5,
+          "medianLcpMs": 376,
+          "medianCls": 0.05620407444930914,
+          "jsDecodedBytes": 1030259
+        },
+        {
+          "name": "flashcards",
+          "samples": 5,
+          "medianLcpMs": 400,
+          "medianCls": 0,
+          "jsDecodedBytes": 1127408
+        }
+      ],
+      "traceSummary": {
+        "cpu1": {
+          "longTasks": 0,
+          "maxTaskMs": 18.602,
+          "layoutEvents": 36,
+          "layoutTimeMs": 21.195999999999994,
+          "events": 41637,
+          "scope": "Renderer main threads across route loads plus interactions"
+        },
+        "cpu4": {
+          "longTasks": 7,
+          "maxTaskMs": 141.048,
+          "layoutEvents": 39,
+          "layoutTimeMs": 117.08199999999995,
+          "events": 47603,
+          "scope": "Renderer main threads across route loads plus interactions"
+        }
+      }
+    },
+    "after": {
+      "interactions": [
+        {
+          "name": "flashcard-flip-paint-opportunity",
+          "cpuRate": 1,
+          "samples": 5,
+          "medianMs": 30.69999998807907
+        },
+        {
+          "name": "flashcard-flip-paint-opportunity",
+          "cpuRate": 4,
+          "samples": 5,
+          "medianMs": 33
+        },
+        {
+          "name": "library-filter-paint-opportunity",
+          "cpuRate": 1,
+          "samples": 5,
+          "medianMs": 26.299999997019768
+        },
+        {
+          "name": "library-filter-paint-opportunity",
+          "cpuRate": 4,
+          "samples": 5,
+          "medianMs": 41.599999994039536
+        }
+      ],
+      "navigations": [
+        {
+          "name": "library",
+          "samples": 5,
+          "medianLcpMs": 132,
+          "medianCls": 0.041747943134297326,
+          "jsDecodedBytes": 1030200
+        },
+        {
+          "name": "flashcards",
+          "samples": 5,
+          "medianLcpMs": 436,
+          "medianCls": 0,
+          "jsDecodedBytes": 1124604
+        }
+      ],
+      "traceSummary": {
+        "cpu1": {
+          "scope": "Renderer main threads across route loads plus interactions",
+          "longTasks": 0,
+          "maxTaskMs": 29.928,
+          "layoutEvents": 38,
+          "layoutTimeMs": 15.035000000000002,
+          "events": 40760
+        },
+        "cpu4": {
+          "scope": "Renderer main threads across route loads plus interactions",
+          "longTasks": 9,
+          "maxTaskMs": 156.816,
+          "layoutEvents": 35,
+          "layoutTimeMs": 81.706,
+          "events": 46690
+        }
+      }
+    }
+  },
+  "productionBefore": [
+    {
+      "name": "library",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 516,
+      "medianCls": 0.05621897666485824,
+      "medianTtfbMs": 311.8999999910593,
+      "jsDecodedBytes": 1030851
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 748,
+      "medianCls": 0,
+      "medianTtfbMs": 383.79999999701977,
+      "jsDecodedBytes": 1128050
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 228,
+      "medianCls": 0.001995601038749216,
+      "medianTtfbMs": 191.70000000298023,
+      "jsDecodedBytes": 631099
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 380,
+      "medianCls": 0.023303601911463693,
+      "medianTtfbMs": 285.79999999701977,
+      "jsDecodedBytes": 1613853
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 564,
+      "medianCls": 0,
+      "medianTtfbMs": 312.90000000596046,
+      "jsDecodedBytes": 1128050
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 272,
+      "medianCls": 0.0011161506558641974,
+      "medianTtfbMs": 214.09999999403954,
+      "jsDecodedBytes": 631099
+    }
+  ],
+  "productionAfter": [
+    {
+      "name": "library",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 428,
+      "medianCls": 0.041747943134297326,
+      "medianTtfbMs": 339.69999998807907,
+      "jsDecodedBytes": 1030792
+    },
+    {
+      "name": "flashcards",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 832,
+      "medianCls": 0,
+      "medianTtfbMs": 393.6000000089407,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "samples": 3,
+      "medianLcpMs": 420,
+      "medianCls": 0,
+      "medianTtfbMs": 320.1000000089407,
+      "jsDecodedBytes": 631316
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 780,
+      "medianCls": 0.018282056300368655,
+      "medianTtfbMs": 385.70000000298023,
+      "jsDecodedBytes": 1613575
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 700,
+      "medianCls": 0,
+      "medianTtfbMs": 342.20000000298023,
+      "jsDecodedBytes": 1125246
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "samples": 3,
+      "medianLcpMs": 252,
+      "medianCls": 0,
+      "medianTtfbMs": 207.70000000298023,
+      "jsDecodedBytes": 631316
+    }
+  ]
+}

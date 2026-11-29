@@ -1,0 +1,202 @@
+{
+  "stage": "production",
+  "browser": "159.0.8154.6",
+  "url": "https://studyhub.bynh.id.vn",
+  "checks": [
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Xin chào, Minh An",
+        "Mục tiêu hàng ngày",
+        "Học phần của bạn"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "library",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thư viện học phần",
+        "Thư mục (1)",
+        "Của tôi(2)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "study-set",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Sinh học tế bào — Ôn tập chương 1",
+        "Bắt đầu học",
+        "Ngân hàng câu hỏi(8)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "practice",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Bào quan nào cung cấp phần lớn ATP cho tế bào?",
+        "Danh sách câu hỏi"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "adaptive",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "editor",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Chỉnh sửa: Sinh học tế bào — Ôn tập chương 1",
+        "Bộ lọc"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "import",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Nhập câu hỏi từ tài liệu",
+        "Tài liệu nguồn",
+        "Nhập vào học phần"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "exam",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Câu 1/ 3",
+        "Danh sách câu hỏi"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "results",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "0.00% (0 / 3 câu đúng)",
+        "Xem lại bài làm (3)"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "statistics",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Thống kê học tập"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Cài đặt"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "flashcards",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "auth",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Mỗi ngày, một chút hiểu sâu hơn.",
+        "Đăng nhập StudyHub"
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "theme": "light",
+      "lang": "vi",
+      "overflow": 0,
+      "dark": false,
+      "headings": [
+        "Học theo nhịp của riêng bạn.",
+        "Tài liệu của bạn. Một nơi để học.",
+        "Có nhiều cách để ghi nhớ.",
+        "Từ trang tài liệu đến buổi ôn tập."
+      ],
+      "localeMatches": true,
+      "themeMatches": true
+    }
+  ],
+  "errors": []
+}

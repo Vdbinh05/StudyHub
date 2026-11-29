@@ -1,36 +1,38 @@
 # StudyHub V1.0 — Design System & Accessibility Specification
 
-> **Aesthetic Direction:** Calm Academic SaaS — inspired by Linear, Notion, Quizlet, EduQuiz, and Apple Human Interface Guidelines.
+> **Aesthetic Direction:** A focused learning workspace. Original StudyHub Blue/Navy anchors cool Slate surfaces, clear sans-serif hierarchy, distinct material covers and a quiet content-first study player. Reference craftsmanship informs depth and interaction; its identity is not copied.
 > **Anti-Patterns (STRICTLY FORBIDDEN):** Neon glows, loud multi-stop background gradients, glassmorphism blur abuse over text, decorative AI sparkles, emoji characters used as UI icons (always use `lucide-react`).
 
 ---
 
 ## 1. Color System & CSS Variables (Light & Dark Mode)
 
-Defined in `src/app/globals.css` and switched via `next-themes` (`class="dark"` on `<html>`). Every text/surface pairing MUST meet **WCAG 2.2 AA** contrast ratios (`>= 4.5:1` for body text, `>= 3:1` for large text and UI boundaries).
+Defined in `src/app/globals.css` and switched via `next-themes` (`class="dark"` on `<html>`). The logo-derived Blue/Navy palette and cool reading surfaces below were synchronized on 2026-11-29. Text/surface pairings must meet **WCAG 2.2 AA** contrast (`>= 4.5:1` for normal text, `>= 3:1` for large text and meaningful UI boundaries). Decorative dividers are distinct from control outlines. Neutral controls and brand-selected states replace arbitrary decorative mode/category colors. Semantic colors remain reserved for genuine outcomes/status.
 
 ### 1.1 Semantic Palette Tokens
 
 | Token | Role | Light Mode (Hex / Slate-Indigo) | Dark Mode (Hex / Slate-Indigo) |
 | --- | --- | --- | --- |
-| `--background` | Page canvas | `#F8FAFC` (Slate 50) | `#0B1120` (Deep Slate 950) |
-| `--surface` / `--card` | Elevated card / panel | `#FFFFFF` | `#111827` (Slate 900) |
-| `--surface-subtle` / `--muted` | Secondary container / hover | `#F1F5F9` (Slate 100) | `#1E293B` (Slate 800) |
-| `--foreground` | Primary ink | `#0F172A` (Slate 900) | `#F8FAFC` (Slate 50) |
-| `--muted-foreground` | Secondary metadata ink | `#475569` (Slate 600) | `#94A3B8` (Slate 400) |
-| `--border` | Hairline divider (1px) | `#E2E8F0` (Slate 200) | `#1F2937` / `#334155` |
-| `--primary` | Brand Indigo CTA / Active | `#4F46E5` (Indigo 600) | `#6366F1` (Indigo 500) |
-| `--primary-hover` | Primary hover state | `#4338CA` (Indigo 700) | `#818CF8` (Indigo 400) |
-| `--primary-foreground` | Text on primary | `#FFFFFF` | `#FFFFFF` |
-| `--accent` | Interactive Blue highlight | `#2563EB` (Blue 600) | `#3B82F6` (Blue 500) |
-| `--accent-soft` | Selected option tint | `#EFF6FF` (Blue 50) | `rgba(59, 130, 246, 0.16)` |
-| `--success` | Correct answer / Mastered | `#15803D` (Green 700) | `#22C55E` (Green 500) |
-| `--success-soft` | Correct banner fill | `#F0FDF4` (Green 50) | `rgba(34, 197, 94, 0.14)` |
-| `--destructive` / `--error` | Wrong answer / Danger | `#DC2626` (Red 600) | `#EF4444` (Red 500) |
-| `--error-soft` | Wrong banner fill | `#FEF2F2` (Red 50) | `rgba(239, 68, 68, 0.14)` |
-| `--warning` | Flagged / Import warning | `#B45309` (Amber 700) | `#F59E0B` (Amber 500) |
-| `--warning-soft` | Warning banner fill | `#FFFBEB` (Amber 50) | `rgba(245, 158, 11, 0.14)` |
-| `--ring` | Focus-visible outline | `#4F46E5` | `#818CF8` |
+| `--background` | Page canvas | `#F5F7FB` | `#0E1522` |
+| `--sidebar` | Navigation surface | `#FFFFFF` | `#121C2C` |
+| `--card` | Content panel | `#FFFFFF` | `#172131` |
+| `--muted` / `--secondary` | Secondary container / hover | `#EDF1F7` | `#222F42` |
+| `--foreground` | Primary ink | `#192840` | `#EDF2FA` |
+| `--muted-foreground` | Secondary metadata ink | `#526176` | `#A6B5CA` |
+| `--border` | Decorative divider | `#DDE4EF` | `#334155` |
+| `--input` | Form / outline-button boundary | `#728197` | `#8294AF` |
+| `--primary` | StudyHub primary action / link | `#3458DB` | `#6B96FF` |
+| `--primary-hover` | Primary hover | `#2545BE` | `#82A7FF` |
+| `--primary-foreground` | Text on primary | `#FFFFFF` | `#09132B` |
+| `--accent` | Selected surface | `#E6F1FF` | `#182952` |
+| `--accent-foreground` | Text on selected surface | `#1D2F7A` | `#A9D2FF` |
+| `--success` | Correct answer / mastered | `#157F54` | `#34D399` |
+| `--success-subtle` | Correct banner fill | `#ECFDF5` | `#0C2C23` |
+| `--destructive` | Wrong answer / danger | `#DC2626` | `#DC2626` |
+| `--destructive-subtle` | Wrong banner fill | `#FEF2F2` | `#3B1219` |
+| `--warning` | Flagged / import warning | `#9A5B00` | `#F3C64C` |
+| `--warning-subtle` | Warning banner fill | `#FEF8E6` | `#2E230D` |
+| `--ring` | Focus-visible outline | `#3458DB` | `#74A3FF` |
 
 > **Color-Blind Safety:** Never convey Correct / Wrong / Flagged state by color alone. Always pair with an explicit `lucide-react` icon (`CheckCircle2`, `XCircle`, `Flag`, `AlertTriangle`) and text label.
 
@@ -40,6 +42,7 @@ Defined in `src/app/globals.css` and switched via `next-themes` (`class="dark"` 
 
 Vietnamese diacritics (e.g., `ệ`, `ữ`, `ắ`, `ở`) require crisp rendering and generous line-height to avoid clipping.
 
+- **Application headings** use the existing Inter sans-serif stack at weight 650 and proportional sizes. The compatibility class `notebook-title` now applies this hierarchy; it no longer imposes serif styling throughout the product. The existing locally served Spectral asset and license are preserved for any deliberate public display use.
 - **Primary Font:** `Inter` loaded via `next/font/google` with `subsets: ['latin', 'vietnamese']`, `display: 'swap'`, variable `--font-inter`.
 - **Fallback Stack:** `var(--font-inter), 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 - **Monospace (timers, code snippets, numeric scores):** `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` with `font-variant-numeric: tabular-nums` so countdown timers and progress counters NEVER jitter horizontally!
@@ -47,7 +50,7 @@ Vietnamese diacritics (e.g., `ệ`, `ữ`, `ắ`, `ở`) require crisp rendering
 ### Type Scale
 | Role | Size | Line Height | Weight | Usage |
 | --- | --- | --- | --- | --- |
-| Page Title (`h1`) | `1.5rem` (24px) – `1.875rem` (30px) | `1.3` | `700` | Dashboard, Library, Set Title |
+| Page Title (`h1`) | `1.85rem`–`2.15rem` | `1.25` | `650` | Dashboard, Library, Set Title |
 | Section Heading (`h2`) | `1.125rem` (18px) – `1.25rem` (20px) | `1.35` | `600` | Cards, Chapters, Settings groups |
 | Question Stem | `1.0625rem` (17px) – `1.25rem` (20px) | `1.6` | `500` | High-readability exam/practice stem |
 | Body / Option Text | `0.9375rem` (15px) – `1rem` (16px) | `1.55` | `400` | Answer choices, explanations |
@@ -59,26 +62,18 @@ Vietnamese diacritics (e.g., `ệ`, `ữ`, `ắ`, `ở`) require crisp rendering
 ## 3. Spacing, Layout & Responsive Navigation
 
 - **Spacing Scale:** 4px base grid (`4, 8, 12, 16, 20, 24, 32, 48, 64`).
-- **Border Radius:** Cards `12px` (`rounded-xl`), inputs/buttons `8px` (`rounded-lg`), badges/pills `9999px` (`rounded-full`).
-- **Shadows:** Subtle structural borders (`1px solid var(--border)`) are preferred over heavy drop shadows; modals/popovers use soft elevation (`shadow-md` / `shadow-lg`).
+- **Border Radius:** Shared `--radius: 14px`, with smaller control radii and larger study covers. Avoid enclosing every metadata group in another card.
+- **Shadows:** Shared `--shadow-soft` and `--shadow-raised` give material covers and genuine layers depth. Use alignment and neutral surface differences for ordinary grouping; do not give every container a competing shadow.
 - **Reading Measure:** Question stems and flashcards are constrained to `max-w-3xl` (`768px`) centered to prevent eye fatigue on wide monitors.
 
 ### 3.1 Desktop Navigation (`>= 1024px`)
-- **Fixed Left Sidebar (`248px`, collapsible to `68px` icon rail):**
-  - Brand mark (`StudyHub`) + New Set CTA
-  - Primary Group: Dashboard, Library, Review (with due badge), Starred
-  - Activity Group: History, Statistics
-  - Social Group: Shared with Me, Friends
-  - Footer Group: Profile, Settings, Language Toggle (`VI` / `EN`), Theme Toggle
-- **Top Context Bar (`56px`):** Breadcrumbs, global quick search, contextual primary action.
+- The neutral navigation surface is 224–240px wide and collapses to a 76px icon rail. Blue selected states, labels and icons preserve orientation. Dashboard and Library come first, followed by study destinations and personal tools.
+- The top bar holds search, creation and preference controls.
 
-### 3.2 Mobile One-Hand Navigation (`< 1024px`, tested at 360px & 390px)
-- **Bottom Navigation Bar (`64px` + `env(safe-area-inset-bottom)`):** 5 thumb-reachable destinations:
-  1. Dashboard (`Home`)
-  2. Library (`Library`)
-  3. Review (`RotateCcw` + due dot)
-  4. History/Stats (`BarChart3`)
-  5. More (`Menu` -> opens bottom/left Sheet containing Starred, Shared, Friends, Profile, Settings, Language, Theme).
+### 3.2 Mobile One-Hand Navigation
+
+- Four bottom destinations provide direct access to Home, Library, Exam and the Personal sheet. The bar respects the device’s bottom safe area. Active exams and study players use their own focus layout.
+
 - **Minimum Touch Target:** Every interactive button, option card, star icon, and nav item MUST be at least `44x44px` on touch viewports.
 
 ### 3.3 Learning & Exam Focus-Mode Layout
@@ -110,10 +105,10 @@ Used on `/flashcards`, `/learn`, `/practice`, `/write`, `/match`, `/test`, and a
 2. **Strict Duration Budgets:**
    - **Micro-interactions** (button press, option select, star pop, tab indicator): **`120ms – 200ms`**, easing `[0.2, 0, 0, 1]`.
    - **Dialogs, Sheets, Popovers, Toast enter/exit:** **`150ms – 250ms`**.
-   - **Flashcard 3D Flip:** **`250ms – 400ms`** (`rotateY: 0 -> 180`, `backfaceVisibility: hidden`, crisp spring or cubic-bezier).
+   - **Flashcard flip:** **`280ms`** shallow interruptible transform with a single immediately updated readable face. No mirrored text, duplicated hidden media tree or animation-driven input lock.
 3. **Reduced Motion Compliance:**
    - Wrap app root in `<MotionConfig reducedMotion="user">` (and honor `user_preferences.reduced_motion`).
-   - Add global CSS `@media (prefers-reduced-motion: reduce)` rule disabling non-essential transitions and replacing 3D flashcard flips with an instant `120ms` opacity crossfade.
+   - Honor both `prefers-reduced-motion` and `html[data-reduced-motion="true"]`; remove movement without delaying content updates. Never wait for an exit animation to handle the next action.
 4. **No Layout Shift:** Reserve explicit heights for skeletons and progress bars so CLS stays `< 0.05`.
 
 ---

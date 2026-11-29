@@ -236,7 +236,7 @@ test.describe("StudyHub V3.3 Batch Import — Production Reachability, Security,
     await page
       .getByRole("button", { name: /Chuyển ngôn ngữ giao diện sang tiếng Anh/i })
       .click();
-    await expect(page.locator("h1")).toContainText(/Study flashcards/i);
+    await expect(page.locator("h1")).toContainText(/Make learning your own/i);
 
     // Switch Light -> Dark
     await page
@@ -316,7 +316,7 @@ test.describe("StudyHub V3.3 Live Authenticated Multi-File Batch Import & Smart 
         { name: "de-2.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: docx2 },
       ]);
 
-      await expect(page.getByText(/Không hỗ trợ tệp Word cũ/i)).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /Không hỗ trợ tệp Word cũ/i })).toBeVisible();
       await page.getByRole("button", { name: /Phân tích 2 tệp/i }).click();
 
       // Step 2: 9 Smart Review cards & source badges visible

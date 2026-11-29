@@ -316,9 +316,9 @@ function LoginFormInner() {
   const controlsDisabled = !configured || loading;
 
   return (
-    <Card className="shadow-sm">
+    <Card className="auth-form-sheet">
       <CardHeader>
-        <h1 className="text-foreground text-xl leading-none font-semibold tracking-tight">
+        <h1 className="text-foreground text-3xl font-semibold tracking-tight">
           {t("auth.loginTitle")}
         </h1>
         <CardDescription>{t("auth.loginSubtitle")}</CardDescription>

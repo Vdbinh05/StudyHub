@@ -65,6 +65,7 @@ import { LanguageToggle } from "./language-toggle";
 import { ServiceSetupNotice } from "./service-setup-notice";
 import { useShortcuts } from "./ShortcutProvider";
 import { ThemeToggle } from "./theme-toggle";
+import styles from "@/components/layout/app-atlas.module.css";
 
 interface NavItem {
   id: string;
@@ -380,20 +381,20 @@ function AppShellInner({
         aria-current={active ? "page" : undefined}
         aria-label={collapsed ? label : undefined}
         className={cn(
-          "group relative flex min-h-10 items-center gap-3 rounded-lg border-l-[3px] px-3 py-2 text-sm font-medium transition-colors",
+          "sh-nav-link group focus-visible:outline-sidebar-ring relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium",
           active
-            ? "border-primary bg-accent text-accent-foreground font-semibold"
-            : "text-muted-foreground hover:bg-secondary hover:text-foreground border-transparent",
-          collapsed && "justify-center border-l-0 px-2",
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          collapsed && "justify-center px-2",
         )}
       >
         {active && collapsed && (
           <span
             aria-hidden="true"
-            className="border-primary absolute inset-y-1.5 left-0 border-l-[3px]"
+            className="border-sidebar-primary absolute inset-y-1.5 left-0 border-l-[3px]"
           />
         )}
-        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <Icon className="size-[18px] shrink-0" aria-hidden="true" />
         <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
       </Link>
     );
@@ -448,6 +449,10 @@ function AppShellInner({
     pathname === "/friends" ||
     pathname === "/profile" ||
     pathname === "/settings";
+
+  const selectedMobileTab = isPersonalRoute || personalSheetOpen
+    ? 3
+    : mobilePrimaryTabs.findIndex((tab) => tab.active);
 
   // Compact Mobile Personal Sheet — zero desktop Shortcuts, zero duplicate VI/Theme toggles
   const mobilePersonalLinks = [
@@ -507,20 +512,21 @@ function AppShellInner({
       <aside
         aria-label={vi ? "Điều hướng chính" : "Primary"}
         className={cn(
-          "border-sidebar-border bg-sidebar hidden shrink-0 flex-col border-r lg:sticky lg:top-0 lg:flex lg:h-dvh",
-          collapsed ? "w-[68px]" : "w-[236px]",
+          styles.spine,
+          "border-sidebar-border bg-sidebar text-sidebar-foreground hidden shrink-0 [--ring:var(--sidebar-ring)] flex-col border-r lg:sticky lg:top-0 lg:flex lg:h-dvh",
+          collapsed ? "w-[76px]" : "w-[224px] xl:w-[240px]",
         )}
       >
         <div
           className={cn(
-            "border-sidebar-border flex h-14 items-center border-b px-3",
+            "flex h-20 items-center px-5",
             collapsed ? "justify-center" : "justify-between",
           )}
         >
           <Link
             href="/dashboard"
             prefetch={false}
-            className="focus-visible:ring-ring flex min-h-11 items-center rounded-md focus-visible:ring-2"
+            className="focus-visible:ring-sidebar-ring flex min-h-11 items-center rounded-md focus-visible:ring-2"
             aria-label="StudyHub"
           >
             <BrandLogo collapsed={collapsed} />
@@ -531,7 +537,7 @@ function AppShellInner({
               size="icon-sm"
               onClick={toggleSidebar}
               aria-label={vi ? "Thu gọn thanh bên" : "Collapse sidebar"}
-              className="text-muted-foreground"
+              className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             >
               <PanelLeftClose className="size-4" aria-hidden="true" />
             </Button>
@@ -540,16 +546,18 @@ function AppShellInner({
 
         <nav
           aria-label={vi ? "Danh mục học tập" : "Study sections"}
-          className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3"
+          className="flex-1 space-y-1 overflow-y-auto px-4 pb-6 pt-2"
         >
-          {NAV_ITEMS.filter((i) => i.group === "primary").map((item) =>
-            renderNavLink(item),
-          )}
+          {NAV_ITEMS.filter((item) => item.id === "dashboard" || item.id === "library").map((item) => renderNavLink(item))}
+          <div className="pt-4">
+            {!collapsed && <p className="text-sidebar-foreground px-3 pb-2 text-xs font-semibold tracking-wide">{vi ? "Học & ôn tập" : "Study & review"}</p>}
+            {NAV_ITEMS.filter((item) => item.group === "primary" && item.id !== "dashboard" && item.id !== "library").map((item) => renderNavLink(item))}
+          </div>
 
-          <Separator className="my-3" />
+          <Separator className="bg-sidebar-border my-5" />
 
           {!collapsed && (
-            <p className="text-muted-foreground px-3 pb-1 text-[11px] font-semibold tracking-wide uppercase">
+            <p className="text-sidebar-foreground px-3 pb-1 text-xs font-semibold tracking-wide">
               {vi ? "Cá nhân" : "Personal"}
             </p>
           )}
@@ -565,7 +573,7 @@ function AppShellInner({
               size="icon"
               onClick={toggleSidebar}
               aria-label={vi ? "Mở rộng thanh bên" : "Expand sidebar"}
-              className="text-muted-foreground w-full"
+              className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full"
             >
               <PanelLeftOpen className="size-4" aria-hidden="true" />
             </Button>
@@ -576,7 +584,7 @@ function AppShellInner({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Context Bar — compact single row (< 56px), zero tablet/mobile overlap */}
-        <header className="border-border bg-card/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b px-3 backdrop-blur-xs sm:px-6">
+        <header className="border-border bg-background sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-3 sm:px-6 lg:h-20 lg:gap-6 lg:border-transparent lg:px-8 xl:px-10">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <Link
               href="/dashboard"
@@ -584,16 +592,17 @@ function AppShellInner({
               className="flex min-h-11 shrink-0 items-center lg:hidden"
               aria-label="StudyHub"
             >
-              <BrandLogo />
+              <BrandLogo collapsed className="min-[360px]:hidden" />
+              <BrandLogo className="hidden min-[360px]:inline-flex" />
             </Link>
 
             {!isExamRoute && (
-              <div className="hidden min-w-0 max-w-md flex-1 sm:block">
+              <div className="hidden min-w-0 max-w-sm flex-1 sm:block">
                 <button
                   type="button"
                   onClick={openSearch}
-                  aria-label={t("search.dialogTitle")}
-                  className="border-input bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex h-9 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-md border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  aria-keyshortcuts="Control+k Meta+k"
+                  className="border-input bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex h-10 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     <Search className="size-4 shrink-0" aria-hidden="true" />
@@ -659,7 +668,7 @@ function AppShellInner({
                 </>
               ) : (
                 <>
-                  <Wifi className="text-success size-3.5 shrink-0" aria-hidden="true" />
+                  <Wifi className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden xl:inline">{t("pwa.online")}</span>
                 </>
               )}
@@ -746,19 +755,19 @@ function AppShellInner({
                     variant="ghost"
                     size="sm"
                     className="min-h-11 min-w-11 gap-2 rounded-full px-1.5 sm:min-h-9 sm:min-w-0 lg:pr-2 lg:pl-1"
-                    aria-label={vi ? "Menu tài khoản" : "Account menu"}
                   >
                     <Avatar className="size-7">
                       {profile?.avatar_url ? (
-                        <AvatarImage src={profile.avatar_url} alt={displayName} />
+                        <AvatarImage src={profile.avatar_url} alt="" />
                       ) : null}
                       <AvatarFallback className="bg-primary/10 text-primary text-xs">
                         {getInitials(profile?.display_name, profile?.email)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="hidden max-w-28 truncate text-xs font-medium lg:inline">
+                    <span className="sr-only text-xs font-medium lg:not-sr-only lg:max-w-28 lg:truncate">
                       {displayName}
                     </span>
+                    <span className="sr-only">{vi ? "Menu tài khoản" : "Account menu"}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -817,7 +826,7 @@ function AppShellInner({
         {/* Primary Page Content — generous mobile bottom padding so bottom nav never clips */}
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pt-6 md:pb-24 lg:pb-10"
+          className="mx-auto w-full max-w-[88rem] flex-1 px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pt-7 md:pb-24 lg:px-8 lg:pt-3 lg:pb-10 xl:px-10"
         >
           {children}
         </main>
@@ -826,10 +835,11 @@ function AppShellInner({
       {/* Mobile 4-Tab Bottom Navigation (< 1024px) — Crisp Vietnamese diacritics & >=44px targets */}
       <nav
         aria-label={vi ? "Điều hướng di động" : "Mobile navigation"}
-        className="border-border bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xs lg:hidden"
+        className="border-sidebar-border bg-sidebar text-sidebar-foreground fixed inset-x-0 [--ring:var(--sidebar-ring)] bottom-0 z-40 border-t lg:hidden"
         style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom, 0px))" }}
       >
-        <div className="grid h-16 grid-cols-4 items-stretch px-1">
+        <div className={styles.mobileTabs}>
+          <span aria-hidden="true" className={styles.tabMarker} style={{ opacity: selectedMobileTab < 0 ? 0 : 1, transform: `translateX(${Math.max(0, selectedMobileTab) * 100}%)` }} />
           {mobilePrimaryTabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -839,10 +849,10 @@ function AppShellInner({
                 prefetch={tab.prefetch}
                 aria-current={tab.active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-1 border-t-2 px-1 py-1.5 text-xs font-medium transition-colors",
+                  "focus-visible:outline-sidebar-ring flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-xs font-medium transition-colors",
                   tab.active
-                    ? "border-primary text-primary font-semibold"
-                    : "text-muted-foreground hover:text-foreground border-transparent",
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-bold"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent",
                 )}
               >
                 <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -857,24 +867,24 @@ function AppShellInner({
                 type="button"
                 aria-current={isPersonalRoute ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-1 border-t-2 px-1 py-1.5 text-xs font-medium transition-colors",
+                  "focus-visible:outline-sidebar-ring flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-xs font-medium transition-colors",
                   isPersonalRoute
-                    ? "border-primary text-primary font-semibold"
-                    : "text-muted-foreground hover:text-foreground border-transparent",
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-bold"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent",
                 )}
                 aria-label={vi ? "Cá nhân" : "Personal"}
               >
                 <User className="size-5 shrink-0" aria-hidden="true" />
                 <span className="max-w-full truncate leading-normal">
-                  {vi ? "Cá nhân" : "Me"}
+                  {vi ? "Cá nhân" : "Personal"}
                 </span>
               </button>
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]"
+              className={cn(styles.sheet, "max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]")}
             >
-              <SheetHeader>
+              <SheetHeader className={styles.sheetHeader}>
                 <SheetTitle>{vi ? "Cá nhân & Tiện ích" : "Personal"}</SheetTitle>
                 <SheetDescription>
                   {vi
@@ -930,7 +940,7 @@ function AppShellInner({
                 </Link>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className={styles.sheetIndex}>
                 {mobilePersonalLinks.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -941,7 +951,7 @@ function AppShellInner({
                       onClick={() => setPersonalSheetOpen(false)}
                       aria-current={item.active ? "page" : undefined}
                       className={cn(
-                        "flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                        "flex min-h-11 items-center gap-2 border-t px-1 py-2 text-sm font-medium transition-colors",
                         item.active
                           ? "border-primary bg-accent text-accent-foreground font-semibold"
                           : "border-border bg-card text-foreground hover:bg-secondary",

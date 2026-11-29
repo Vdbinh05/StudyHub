@@ -1,0 +1,188 @@
+{
+  "runId": "322e99c6-62dc-4d15-af67-9b117fd05574",
+  "startedAt": "2026-11-29T17:12:23.397Z",
+  "baseURL": "http://localhost:3053",
+  "testFiles": [
+    "studyhub.spec.ts",
+    "v3-complete-learning.spec.ts"
+  ],
+  "status": "failed",
+  "exitCode": 1,
+  "cleanup": [
+    {
+      "slot": "B",
+      "userId": "f61f4411-6b76-4d18-a824-a1bb41c884bb",
+      "removedObjects": 0,
+      "deleted": true
+    },
+    {
+      "slot": "A",
+      "userId": "8c681acd-51be-4b5f-a6a6-9b2755113b60",
+      "removedObjects": 6,
+      "deleted": true
+    }
+  ],
+  "errors": [],
+  "browser": {
+    "status": "failed",
+    "durationMs": 111063.755,
+    "tests": [
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > HTTP security headers & production CSP hygiene are enforced on landing page",
+        "file": "studyhub.spec.ts",
+        "line": 16,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 34,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > API health and EduQuiz import template endpoints work deterministically",
+        "file": "studyhub.spec.ts",
+        "line": 42,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 12,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > public & auth pages render cleanly with semantic <h1> and zero uncaught errors",
+        "file": "studyhub.spec.ts",
+        "line": 63,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 3702,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > custom 404 page renders localized StudyHub NotFoundView instead of raw Next.js 404",
+        "file": "studyhub.spec.ts",
+        "line": 108,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 784,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > Light/Dark theme toggle, VI/EN language toggle, <title>, and skip link localization work cleanly",
+        "file": "studyhub.spec.ts",
+        "line": 121,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 1629,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > protected V1 & V2 routes redirect cleanly to /login without 503 storms or raw env-var leaks (SH-026)",
+        "file": "studyhub.spec.ts",
+        "line": 176,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 5828,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > StudyHub V2.0 Public Routes, Security Headers, Theme & i18n > prefers-reduced-motion renders cleanly without hiding or breaking interactive content",
+        "file": "studyhub.spec.ts",
+        "line": 215,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 749,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport small-mobile-360 (360x800) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2417,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport mobile-390 (390x844) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2427,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport tablet-portrait-768 (768x1024) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2475,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport laptop-1024 (1024x768) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2457,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1440 (1440x900) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2450,
+        "errors": []
+      },
+      {
+        "title": "studyhub.spec.ts > Responsive Layout & Accessibility Audit (6 Viewports) > viewport desktop-1920 (1920x1080) has zero horizontal overflow and accessible focus",
+        "file": "studyhub.spec.ts",
+        "line": 230,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 2533,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T1: PWA manifest/icons, SW no-store, /offline, ? Shortcut Help Modal & Settings Mode Preferences persistence",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 295,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 5643,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T2: Multimedia PNG/WAV uploads, Rich Text + KaTeX, Image-only Options, Image Lightbox, DOCX V3 media preview & PDF text vs scanned detection",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 399,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 14426,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T3: All 12 Question Types live exam scoring + Confidence Neutrality, Bulk Edit, Ctrl+K Search & Hard Exam Guard, 2-Account Notes/Reports & Vietnamese PDF Export",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 648,
+        "expectedStatus": "passed",
+        "status": "passed",
+        "durationMs": 40174,
+        "errors": []
+      },
+      {
+        "title": "v3-complete-learning.spec.ts > StudyHub V3.0 Complete Learning Edition — Live E2E Verification > V3-T4: Spell Mode, Audio Flashcards, Advanced Learn, Review Mistakes, Resume Checkpoint across F5 & Scoped Reset Progress preserving Exam History",
+        "file": "v3-complete-learning.spec.ts",
+        "line": 1207,
+        "expectedStatus": "passed",
+        "status": "failed",
+        "durationMs": 21653,
+        "errors": [
+          "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /trộn thẻ|shuffle/i })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: /trộn thẻ|shuffle/i }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /trộn thẻ|shuffle/i })\u001b[22m\n"
+        ]
+      }
+    ]
+  },
+  "finishedAt": "2026-11-29T17:14:19.735Z"
+}

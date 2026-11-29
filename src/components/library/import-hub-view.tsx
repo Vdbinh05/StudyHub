@@ -27,15 +27,8 @@ import {
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion";
-import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -237,55 +230,29 @@ export function ImportHubView() {
         title={t("import.title")}
         description={
           vi
-            ? "Chọn học phần có sẵn hoặc tạo nhanh học phần mới rồi nhập một hoặc nhiều tệp Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT hoặc JSON."
-            : "Pick an existing study set or create a new one in seconds, then import one or multiple Word (.docx), Excel (.xlsx), PDF (.pdf), CSV, TXT, or JSON files."
+            ? "Nhập tài liệu vào học phần mới hoặc có sẵn."
+            : "Import documents into a new or existing study set."
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Fast-path: Create new set & jump straight to Import Wizard */}
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Plus className="text-primary size-4" aria-hidden="true" />
-              <span>
-                {vi
-                  ? "Tạo học phần mới & Nhập ngay"
-                  : "Create New Set & Import Now"}
-              </span>
-            </CardTitle>
-            <CardDescription>
-              {vi
-                ? "Chọn một hoặc nhiều tệp để tự điền tên và phân tích hàng loạt tự động (không cần chọn lại tệp), hoặc nhập tên học phần rồi dán nội dung."
-                : "Pick one or multiple files to auto-fill the title and start batch parsing automatically (no double upload), or enter a title to paste content."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!quickTitle.trim()) {
-                  toast.error(
-                    vi
-                      ? "Vui lòng nhập tên học phần trước khi tiếp tục."
-                      : "Please enter a study set title first.",
-                  );
-                  return;
-                }
-                createAndOpenImport.mutate();
-              }}
-              className="space-y-4"
-            >
-              <div className="space-y-2">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
+        <section className="border-border bg-card min-w-0 rounded-2xl border p-5 sm:p-6">
+          <div className="bg-primary-subtle text-primary mb-5 inline-flex size-12 items-center justify-center rounded-xl"><Upload className="size-6" aria-hidden="true" /></div>
+          <h2 className="mb-2 text-lg font-semibold tracking-tight">{vi ? "Tài liệu nguồn" : "Source material"}</h2>
+          <p className="text-muted-foreground mb-5 max-w-prose text-sm leading-relaxed">
+            {vi ? "Chọn các tệp cùng định dạng. Bạn cũng có thể dán câu hỏi ở bước tiếp theo." : "Choose files of the same format. You can also paste questions in the next step."}
+          </p>
+              <div className="min-w-0 space-y-3">
                 <Label htmlFor="import-quick-file">
                   {vi
-                    ? "Chọn tệp câu hỏi (tùy chọn — hỗ trợ chọn nhiều tệp)"
-                    : "Choose question files (optional — multi-file supported)"}
+                    ? "Chọn tệp câu hỏi (tùy chọn)"
+                    : "Choose question files (optional)"}
                 </Label>
                 <Input
                   ref={quickFileInputRef}
                   id="import-quick-file"
                   type="file"
+                  className="min-h-12 w-full min-w-0 bg-background text-foreground file:text-primary"
                   multiple
                   accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
                   onChange={handleFilesSuggestTitle}
@@ -327,6 +294,29 @@ export function ImportHubView() {
                 )}
               </div>
 
+        </section>
+        <Tabs defaultValue="new" className="border-border bg-card min-w-0 rounded-2xl border p-5 sm:p-6">
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">{vi ? "Nhập vào học phần" : "Import destination"}</h2>
+          <TabsList className="grid h-auto w-full grid-cols-2">
+            <TabsTrigger className="min-h-11 whitespace-normal" value="new"><Plus aria-hidden="true" />{vi ? "Học phần mới" : "New set"}</TabsTrigger>
+            <TabsTrigger className="min-h-11 whitespace-normal" value="existing"><FileSpreadsheet aria-hidden="true" />{vi ? "Học phần đã có" : "Existing set"}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="new" className="border-border mt-4 border-t pt-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!quickTitle.trim()) {
+                  toast.error(
+                    vi
+                      ? "Vui lòng nhập tên học phần trước khi tiếp tục."
+                      : "Please enter a study set title first.",
+                  );
+                  return;
+                }
+                createAndOpenImport.mutate();
+              }}
+              className="space-y-4"
+            >
               <div className="space-y-1.5">
                 <Label htmlFor="import-quick-title">
                   {vi ? "Tên học phần" : "Study set title"}
@@ -398,27 +388,8 @@ export function ImportHubView() {
                 </span>
               </Button>
             </form>
-          </CardContent>
-        </Card>
-
-        {/* Pick an existing set to import into */}
-        <Card className="lg:col-span-7">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FileSpreadsheet className="text-primary size-4" aria-hidden="true" />
-              <span>
-                {vi
-                  ? "Nhập vào học phần đã có"
-                  : "Import Into an Existing Study Set"}
-              </span>
-            </CardTitle>
-            <CardDescription>
-              {vi
-                ? "Chọn học phần bạn muốn bổ sung hoặc cập nhật bộ câu hỏi."
-                : "Select a study set to append or update questions."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          </TabsContent>
+          <TabsContent value="existing" className="border-border mt-4 space-y-4 border-t pt-5">
             <search>
               <div className="relative">
                 <Search
@@ -466,12 +437,12 @@ export function ImportHubView() {
                 title={t("library.emptyTitle")}
                 description={
                   vi
-                    ? "Hãy tạo học phần mới ở khung bên cạnh để bắt đầu nhập đề."
-                    : "Create a new study set using the panel beside this to start importing."
+                    ? "Chọn “Học phần mới” để tạo nơi lưu câu hỏi."
+                    : "Choose “New set” to create a destination for these questions."
                 }
               />
             ) : (
-              <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+              <ul className="divide-border divide-y">
                 {sets.map((set) => (
                   <li key={set.id}>
                     <Link
@@ -481,7 +452,7 @@ export function ImportHubView() {
                           setPendingImportFiles(set.id, pickedFiles);
                         }
                       }}
-                      className="border-border bg-background hover:border-primary/40 hover:bg-secondary/50 flex min-h-14 items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors"
+                      className="hover:bg-secondary/50 flex min-h-14 items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-foreground truncate text-sm font-medium">
@@ -489,9 +460,9 @@ export function ImportHubView() {
                         </p>
                         <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-2 text-xs">
                           {set.subject && <span>{set.subject}</span>}
-                          <Badge variant="secondary" className="text-[11px] font-normal">
+                          <span>
                             {t("library.questionsCount", { count: set.question_count })}
-                          </Badge>
+                          </span>
                         </div>
                       </div>
                       <span className="text-primary inline-flex shrink-0 items-center gap-1 text-xs font-medium">
@@ -503,8 +474,8 @@ export function ImportHubView() {
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </FadeIn>
   );

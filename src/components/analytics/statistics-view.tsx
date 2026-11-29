@@ -3,7 +3,8 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import styles from "@/components/analytics/statistics-atlas.module.css";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -13,7 +14,6 @@ import {
   Clock,
   Flame,
   Play,
-  Target,
   XCircle,
 } from "lucide-react";
 import {
@@ -190,7 +190,6 @@ function parseStatistics(raw: unknown): StatisticsSummary {
 function StatisticsViewInner() {
   const { locale, t } = useI18n();
   const vi = locale === "vi";
-  const router = useRouter();
   const searchParams = useSearchParams();
   const configured = isSupabaseConfiguredClient();
 
@@ -199,7 +198,9 @@ function StatisticsViewInner() {
 
   const setRange = (next: StatsRange) => {
     const nextDays = next === "7d" ? "7" : next === "90d" ? "90" : "30";
-    router.replace(`/statistics?days=${nextDays}`);
+    const url = new URL(window.location.href);
+    url.searchParams.set("days", nextDays);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
   const { data, isLoading, error, refetch } = useQuery<StatisticsSummary>({
@@ -294,94 +295,34 @@ function StatisticsViewInner() {
         />
       ) : (
         <>
-          {/* KPI Strip */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardContent className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-muted-foreground text-xs font-medium">
-                    {t("stats.streakDays")}
-                  </p>
-                  <p className="text-foreground mt-1 font-mono text-2xl font-bold tabular-nums">
-                    {data.streakDays} {vi ? "ngày" : "days"}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 text-xs">
-                    {vi
-                      ? `Kỷ lục: ${data.longestStreakDays} ngày`
-                      : `Best: ${data.longestStreakDays} days`}
-                  </p>
-                </div>
-                <div className="bg-warning-subtle text-warning-subtle-foreground flex size-9 items-center justify-center rounded-lg">
-                  <Flame className="size-4" aria-hidden="true" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-muted-foreground text-xs font-medium">
-                    {t("stats.overallAccuracy")}
-                  </p>
-                  <p className="text-foreground mt-1 font-mono text-2xl font-bold tabular-nums">
-                    {data.overallAccuracy}%
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 font-mono text-xs tabular-nums">
-                    {data.totalCorrect}/{data.totalAnswered} {vi ? "câu đúng" : "correct"}
-                  </p>
-                </div>
-                <div className="bg-accent text-accent-foreground flex size-9 items-center justify-center rounded-lg">
-                  <Target className="size-4" aria-hidden="true" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-muted-foreground text-xs font-medium">
-                    {t("stats.studyTime")}
-                  </p>
-                  <p className="text-foreground mt-1 font-mono text-2xl font-bold tabular-nums">
-                    {formatMinutes(data.totalStudySeconds, locale)}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 text-xs">
-                    {vi ? "Tổng thời gian luyện tập" : "Cumulative practice time"}
-                  </p>
-                </div>
-                <div className="bg-secondary text-foreground flex size-9 items-center justify-center rounded-lg">
-                  <Clock className="size-4" aria-hidden="true" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-muted-foreground text-xs font-medium">
-                    {t("stats.masteredQuestions")}
-                  </p>
-                  <p className="text-foreground mt-1 font-mono text-2xl font-bold tabular-nums">
-                    {data.masteredQuestions}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 text-xs">
-                    {vi
-                      ? `${data.dueForReview} câu cần ôn hôm nay`
-                      : `${data.dueForReview} due today`}
-                  </p>
-                </div>
-                <div className="bg-success-subtle text-success-subtle-foreground flex size-9 items-center justify-center rounded-lg">
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <dl className={styles.scoreboard}>
+            <div className={styles.lead}>
+              <dt>{t("stats.overallAccuracy")}</dt>
+              <dd>{data.overallAccuracy}<span>%</span></dd>
+              <dd>{data.totalCorrect.toLocaleString()} / {data.totalAnswered.toLocaleString()} {vi ? "câu đúng" : "correct"}</dd>
+            </div>
+            <div>
+              <dt><Flame aria-hidden="true" />{t("stats.streakDays")}</dt>
+              <dd>{data.streakDays} {vi ? "ngày" : "days"}</dd>
+              <dd>{vi ? `Kỷ lục: ${data.longestStreakDays} ngày` : `Best: ${data.longestStreakDays} days`}</dd>
+            </div>
+            <div>
+              <dt><Clock aria-hidden="true" />{t("stats.studyTime")}</dt>
+              <dd>{formatMinutes(data.totalStudySeconds, locale)}</dd>
+              <dd>{vi ? "Tổng thời gian luyện tập" : "Cumulative practice time"}</dd>
+            </div>
+            <div>
+              <dt><CheckCircle2 aria-hidden="true" />{t("stats.masteredQuestions")}</dt>
+              <dd>{data.masteredQuestions}</dd>
+              <dd>{vi ? `${data.dueForReview} câu cần ôn hôm nay` : `${data.dueForReview} due today`}</dd>
+            </div>
+          </dl>
 
           {/* Charts */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <Card className="min-w-0">
               <CardHeader>
-                <CardTitle className="text-base">
+                <CardTitle className="notebook-title text-xl">
                   {vi ? "Tần suất học tập" : "Study Activity"}
                 </CardTitle>
                 <CardDescription>
@@ -397,7 +338,7 @@ function StatisticsViewInner() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{t("stats.accuracyTrend")}</CardTitle>
+                <CardTitle className="notebook-title text-xl">{t("stats.accuracyTrend")}</CardTitle>
                 <CardDescription>
                   {vi
                     ? "Biến động độ chính xác qua các ngày học hoặc bài thi."
@@ -427,7 +368,7 @@ function StatisticsViewInner() {
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="lg:col-span-5">
               <CardHeader>
-                <CardTitle className="text-base">{t("stats.masteryBreakdown")}</CardTitle>
+                <CardTitle className="notebook-title text-xl">{t("stats.masteryBreakdown")}</CardTitle>
                 <CardDescription>
                   {vi
                     ? "Phân bổ câu hỏi theo lịch lặp lại ngắt quãng."
@@ -541,7 +482,7 @@ function StatisticsViewInner() {
           {data.performanceBySet.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">
+                <CardTitle className="notebook-title text-xl">
                   {vi
                     ? "Hiệu quả theo học phần & chương"
                     : "Performance by Study Set & Chapter"}

@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Spectral";
+  src: url("/fonts/spectral-medium.woff") format("woff");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================================
@@ -7,23 +15,24 @@
  * Palette derived directly from the StudyHub logo:
  * - Primary Navy (#1d2f7a), Primary Blue (#3458db), Soft Blue (#a9d2ff)
  * - Accent Gold (#f3c64c, restrained highlights), Lavender (#8a7cf7), Mint (#8ed8b7)
- * - Text Dark (#14214f), Surface Light (#f7faff), Border Soft (#d9e7ff)
- * WCAG 2.2 AA verified contrast (>= 4.5:1 text, >= 3.0:1 UI boundaries) in
- * both Light and Dark mode; Forced Colors Mode fallbacks; print styles.
+ * - Slate reading surfaces keep the logo colors reserved for navigation/actions.
+ * Input boundaries and text use separate contrast tokens; decorative dividers
+ * are intentionally quieter. Forced Colors and print styles follow below.
  * ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
-  /* Base surfaces — bright, calm academic tint */
-  --background: #f7faff;
-  --foreground: #14214f;
+  /* Cool reading canvas. Original Blue/Navy remain the interaction anchors. */
+  --background: #f5f7fb;
+  --foreground: #192840;
   --card: #ffffff;
-  --card-foreground: #14214f;
+  --card-foreground: #1e293b;
   --popover: #ffffff;
-  --popover-foreground: #14214f;
+  --popover-foreground: #1e293b;
 
   /* Brand core — StudyHub Primary Blue (5.89:1 with #ffffff) & Navy */
+  --brand-blue: #3458db;
   --primary: #3458db;
   --primary-foreground: #ffffff;
   --primary-hover: #2545be;
@@ -40,12 +49,12 @@
   --brand-mint: #8ed8b7;
 
   /* Secondary / Subtle surface */
-  --secondary: #eef4ff;
-  --secondary-foreground: #1d2f7a;
+  --secondary: #edf1f7;
+  --secondary-foreground: #334155;
 
   /* Muted */
-  --muted: #eef4ff;
-  --muted-foreground: #4a5b82;
+  --muted: #edf1f7;
+  --muted-foreground: #526176;
 
   /* Accent: Soft Blue highlight + Navy text (10.57:1) */
   --accent: #e6f1ff;
@@ -69,30 +78,44 @@
   --warning-subtle: #fef8e6;
   --warning-subtle-foreground: #854d0e;
 
-  /* Borders (#d9e7ff Border Soft), inputs (4.19:1 on #ffffff per WCAG 1.4.11), rings */
-  --border: #d9e7ff;
-  --input: #667ca8;
+  /* Dividers, distinct form boundaries, and brand focus rings. */
+  --border: #dde4ef;
+  --input: #728197;
   --ring: #3458db;
 
   /* Chart palette — StudyHub logo colors */
   --chart-1: #3458db;
-  --chart-2: #8a7cf7;
-  --chart-3: #157f54;
-  --chart-4: #d99b18;
-  --chart-5: #1d2f7a;
+  --chart-2: #1d2f7a;
+  --chart-3: #617dca;
+  --chart-4: #50647f;
+  --chart-5: #75839d;
 
   /* Sidebar */
   --sidebar: #ffffff;
-  --sidebar-foreground: #14214f;
+  --sidebar-foreground: #526176;
   --sidebar-primary: #3458db;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #edf4ff;
+  --sidebar-accent: #edf2ff;
   --sidebar-accent-foreground: #1d2f7a;
-  --sidebar-border: #d9e7ff;
+  --sidebar-border: #e4e9f2;
   --sidebar-ring: #3458db;
 
+  --surface-raised: var(--card);
+  --surface-sunken: #edf1f8;
+  --cover-background: #1d2f7a;
+  --cover-foreground: #ffffff;
+  --cover-muted: #d5e1ff;
+  --shadow-soft: 0 4px 24px -12px #1d2f7a26;
+  --shadow-raised: 0 16px 56px -24px #1d2f7a40;
+  --motion-press: 80ms;
+  --motion-fast: 140ms;
+  --motion-base: 180ms;
+  --motion-overlay: 220ms;
+  --motion-flip: 280ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Radius scale */
-  --radius: 0.625rem;
+  --radius: 0.875rem;
 }
 
 :root.light {
@@ -103,13 +126,13 @@
 :root.dark {
   color-scheme: dark;
 
-  /* Base surfaces — calm deep StudyHub navy (zero harsh pure black, zero neon) */
-  --background: #0b1224;
-  --foreground: #f1f6ff;
-  --card: #111b33;
-  --card-foreground: #f1f6ff;
-  --popover: #111b33;
-  --popover-foreground: #f1f6ff;
+  /* Slate surfaces preserve contrast without tinting every container blue. */
+  --background: #0e1522;
+  --foreground: #edf2fa;
+  --card: #172131;
+  --card-foreground: #edf2fa;
+  --popover: #172131;
+  --popover-foreground: #edf2fa;
 
   /* Primary: Luminous StudyHub Blue — WCAG 2.2 AA (6.52:1 button, 6.05:1 links on card) */
   --primary: #6b96ff;
@@ -128,12 +151,12 @@
   --brand-mint: #8ed8b7;
 
   /* Secondary / Subtle surface */
-  --secondary: #172342;
-  --secondary-foreground: #e6f0ff;
+  --secondary: #222f42;
+  --secondary-foreground: #e2e8f0;
 
   /* Muted */
-  --muted: #172342;
-  --muted-foreground: #9db2d9;
+  --muted: #222f42;
+  --muted-foreground: #a6b5ca;
 
   /* Accent: Deep Brand Navy + Soft Blue foreground (9.03:1) */
   --accent: #182952;
@@ -157,27 +180,31 @@
   --warning-subtle: #2e230d;
   --warning-subtle-foreground: #f7d87c;
 
-  /* Borders, inputs (4.57:1 on #111b33 per WCAG 1.4.11), rings */
-  --border: #1f3056;
-  --input: #6b84b8;
+  /* Dividers, distinct form boundaries, and focus rings. */
+  --border: #334155;
+  --input: #8294af;
   --ring: #74a3ff;
 
   /* Chart palette — legible StudyHub tones on dark navy */
   --chart-1: #6b96ff;
-  --chart-2: #a296fa;
-  --chart-3: #8ed8b7;
-  --chart-4: #f3c64c;
-  --chart-5: #a9d2ff;
+  --chart-2: #a9d2ff;
+  --chart-3: #8da8ed;
+  --chart-4: #8fabc9;
+  --chart-5: #9babc5;
 
   /* Sidebar */
-  --sidebar: #0e172e;
-  --sidebar-foreground: #f1f6ff;
+  --sidebar: #121c2c;
+  --sidebar-foreground: #edf2fa;
   --sidebar-primary: #6b96ff;
   --sidebar-primary-foreground: #09132b;
-  --sidebar-accent: #182952;
+  --sidebar-accent: #213254;
   --sidebar-accent-foreground: #a9d2ff;
-  --sidebar-border: #1f3056;
+  --sidebar-border: #334155;
   --sidebar-ring: #74a3ff;
+  --surface-sunken: #101a2a;
+  --cover-background: #1b2c65;
+  --shadow-soft: 0 4px 24px -12px #00000080;
+  --shadow-raised: 0 16px 56px -24px #000000b0;
 }
 
 @theme inline {
@@ -243,6 +270,33 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer components {
+  .notebook-title {
+    font-family: var(--font-sans);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+
+  .notebook-sheet {
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+.auth-form-sheet[data-slot="card"] {
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+}
+.auth-form-sheet > [data-slot] {
+  padding-inline: 0;
 }
 
 @layer base {
@@ -382,6 +436,115 @@
 .sh-overlay-in {
   animation: sh-overlay-in 140ms cubic-bezier(0.2, 0, 0, 1) both;
 }
+
+/* Shared feedback never holds functional state or waits for an exit sequence. */
+.sh-control,
+.sh-nav-link {
+  transition: transform var(--motion-base) cubic-bezier(.22,1,.36,1),
+    background-color var(--motion-base) ease-out,
+    color var(--motion-base) ease-out,
+    border-color var(--motion-base) ease-out;
+  touch-action: manipulation;
+}
+.sh-control:not(:disabled):active {
+  transform: scale(0.975);
+  transition-duration: var(--motion-press), var(--motion-base), var(--motion-base), var(--motion-base);
+}
+.sh-nav-link:active {
+  transform: translateX(2px);
+}
+
+@keyframes sh-layer-enter {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sh-layer-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes sh-sheet-enter {
+  from { transform: translate(var(--sheet-x, 0), var(--sheet-y, 0)); }
+  to { transform: translate(0, 0); }
+}
+[data-slot="sheet-content"][data-side="bottom"] { --sheet-y: 100%; }
+[data-slot="sheet-content"][data-side="top"] { --sheet-y: -100%; }
+[data-slot="sheet-content"][data-side="right"] { --sheet-x: 100%; }
+[data-slot="sheet-content"][data-side="left"] { --sheet-x: -100%; }
+
+[data-slot="dropdown-menu-content"][data-state="open"],
+[data-slot="select-content"][data-state="open"],
+[data-slot="popover-content"][data-state="open"],
+[data-slot="dialog-content"][data-state="open"] {
+  animation: sh-layer-enter var(--motion-base) var(--ease-out) both;
+}
+[data-slot="dialog-overlay"][data-state="open"],
+[data-slot="sheet-overlay"][data-state="open"] {
+  animation: sh-overlay-in var(--motion-fast) ease-out both;
+}
+[data-slot="sheet-content"][data-state="open"] {
+  animation: sh-sheet-enter var(--motion-overlay) var(--ease-out) both;
+}
+[data-slot="dialog-content"][data-state="closed"],
+[data-slot="dialog-overlay"][data-state="closed"],
+[data-slot="sheet-content"][data-state="closed"],
+[data-slot="sheet-overlay"][data-state="closed"],
+[data-slot="dropdown-menu-content"][data-state="closed"] {
+  animation: sh-layer-exit 100ms ease-out both;
+}
+[data-slot="sheet-content"][data-state="closed"] {
+  animation: sh-sheet-enter 160ms ease-in reverse both;
+}
+[data-slot="tabs-trigger"]::after {
+  transform: scaleX(0);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+[data-slot="tabs-trigger"][data-state="active"]::after {
+  transform: scaleX(1);
+}
+
+.study-cover {
+  isolation: isolate;
+  color: var(--cover-foreground);
+  background: var(--cover-background);
+  background-image: radial-gradient(ellipse at 100% 0%, var(--brand-blue) 0%, transparent 65%);
+  box-shadow: var(--shadow-raised);
+}
+.study-cover::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% -8% -45% 57%;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  pointer-events: none;
+}
+.study-set-tile {
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .study-set-tile:hover { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-control, .sh-nav-link, .study-set-tile,
+  [data-slot="tabs-trigger"]::after,
+  [data-slot="progress-indicator"] { transition: none; }
+  .sh-control:active, .sh-nav-link:active,
+  .study-set-tile:hover { transform: none; }
+  [data-slot="dropdown-menu-content"], [data-slot="select-content"],
+  [data-slot="popover-content"], [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"], [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"] { animation: none !important; }
+}
+html[data-reduced-motion="true"] :is(.sh-control, .sh-nav-link, .study-set-tile),
+html[data-reduced-motion="true"] [data-slot="tabs-trigger"]::after,
+html[data-reduced-motion="true"] [data-slot="progress-indicator"] { transition: none; }
+html[data-reduced-motion="true"] :is(.sh-control:active, .sh-nav-link:active, .study-set-tile:hover) { transform: none; }
+html[data-reduced-motion="true"] :is([data-slot="dropdown-menu-content"], [data-slot="select-content"],
+[data-slot="popover-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"],
+[data-slot="sheet-content"], [data-slot="sheet-overlay"]) { animation: none !important; }
 
 /* Targeted reduced-motion rules (system preference OR in-app reduced_motion setting).
  * Never globally apply `* { animation-duration: 0.01ms !important }` — preserve calm

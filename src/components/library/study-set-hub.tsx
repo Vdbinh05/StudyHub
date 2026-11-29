@@ -49,7 +49,6 @@ import { useOptionalPwa } from "@/components/pwa/PwaProvider";
 import { RichContentRenderer } from "@/components/richtext/RichContentRenderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -94,6 +93,7 @@ import {
   QUESTION_TYPE_REGISTRY,
 } from "@/lib/questions";
 import { cn } from "@/lib/utils";
+import styles from "@/components/library/material-workspace.module.css";
 import type {
   DiagramSet,
   LearningSessionCheckpoint,
@@ -787,58 +787,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
 
   if (setQuery.isLoading) {
     return (
-      <div key="set-hub-loading" className="space-y-5" aria-busy="true">
-        {/* Mirrors rendered Study-First hero header + mobile 2-row / desktop inline action bar */}
-        <header className="space-y-3">
-          <Skeleton className="h-4 w-40" />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1 space-y-2">
-              <Skeleton className="h-7 w-72 max-w-full sm:h-8" />
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <Skeleton className="h-5 w-20 rounded-md" />
-                <Skeleton className="h-5 w-16 rounded-md" />
-                <Skeleton className="h-4 w-28" />
-              </div>
-            </div>
-            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
-              <Skeleton className="h-11 w-full rounded-md sm:h-9 sm:w-24" />
-              <Skeleton className="h-11 w-full rounded-md sm:h-9 sm:w-24" />
-              <Skeleton className="col-span-2 h-11 w-full rounded-md sm:col-span-1 sm:h-9 sm:w-48" />
-            </div>
-          </div>
-        </header>
-
-        {/* Mirrors 4 Core Modes section + secondary disclosure bar */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-11 w-24 rounded-md sm:h-9" />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-[6.75rem] rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-11 w-full rounded-xl" />
-        </section>
-
-        {/* Mirrors Question Bank heading, filter controls, and preview list */}
-        <section className="space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Skeleton className="h-6 w-44" />
-            <div className="flex flex-wrap items-center gap-2">
-              <Skeleton className="h-11 w-full rounded-md sm:h-9 sm:w-56" />
-              <Skeleton className="h-11 w-28 rounded-md sm:h-9" />
-              <Skeleton className="h-11 w-28 rounded-md sm:h-9" />
-            </div>
-          </div>
-          <div className="min-h-[28rem] space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-xl" />
-            ))}
-          </div>
-        </section>
-      </div>
+      <StudySetHubLoading />
     );
   }
 
@@ -1006,11 +955,11 @@ function StudySetHubInner({ setId }: { setId: string }) {
     : totalQuestionsMatched;
 
   return (
-    <div key="set-hub-loaded" className="space-y-5">
+    <div key="set-hub-loaded" className={styles.hub}>
       {/* Study-First Hero Header (compact, 3 clean labeled controls — zero 10-button wall) */}
-      <header className="space-y-3">
+      <header className="min-w-0 space-y-3">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={vi ? "Đường dẫn" : "Breadcrumb"}
           className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs font-medium"
         >
           <Link
@@ -1026,15 +975,16 @@ function StudySetHubInner({ setId }: { setId: string }) {
           </span>
         </nav>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 space-y-1.5">
+        <div className={styles.cover}>
+          <div className={styles.coverMain}>
+            {studySet.subject && <p className={styles.subject}>{studySet.subject}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+              <h1 className={cn(styles.coverTitle, "min-w-0 break-words")}>
                 {studySet.title}
               </h1>
               {isFavorite && (
                 <Star
-                  className="fill-warning text-warning size-4 shrink-0"
+                  className="fill-primary text-primary size-4 shrink-0"
                   aria-label={t("library.favorites")}
                 />
               )}
@@ -1044,27 +994,25 @@ function StudySetHubInner({ setId }: { setId: string }) {
                 {studySet.description}
               </p>
             )}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-              <Badge variant="secondary" className="font-mono tabular-nums">
+            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+                <Layers className="size-3.5" aria-hidden="true" />
                 {studySet.question_count} {vi ? "câu hỏi" : "questions"}
-              </Badge>
+              </span>
               {diagramCount > 0 && (
-                <Badge variant="secondary" className="font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <ImageIcon className="size-3" aria-hidden="true" />
                   <span>
                     {diagramCount} {vi ? "sơ đồ" : "diagrams"}
                   </span>
-                </Badge>
+                </span>
               )}
-              {studySet.subject && (
-                <Badge variant="outline">{studySet.subject}</Badge>
-              )}
-              <Badge variant="outline">
+              <span className="inline-flex items-center gap-1.5">
                 <Clock className="size-3" aria-hidden="true" />
                 <span>
                   {studySet.default_exam_duration_minutes} {vi ? "phút" : "min"}
                 </span>
-              </Badge>
+              </span>
               <span className="text-muted-foreground">
                 {vi ? "Cập nhật: " : "Updated: "}
                 {formatRelativeTime(studySet.updated_at, locale)}
@@ -1073,7 +1021,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
           </div>
 
           {/* 3 clean labeled secondary controls: stable 2-row mobile grid / inline desktop (zero CLS on OfflineDownloadButton load) */}
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-wrap sm:items-center">
+          <div className={styles.coverTools}>
             {canEdit && (
               <Button
                 size="sm"
@@ -1222,7 +1170,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
 
       {/* Active Session Checkpoint Resume Banner */}
       {checkpoints.length > 0 && (
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           {checkpoints.slice(0, 1).map((cp) => (
             <ResumeSessionBanner
               key={cp.id}
@@ -1271,11 +1219,11 @@ function StudySetHubInner({ setId }: { setId: string }) {
       )}
 
       {/* Study-First Action Area: 4 Core Modes Above the Fold + Progressive Disclosure for Secondary Modes */}
-      <section aria-labelledby="study-modes-heading" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section aria-labelledby="study-modes-heading" className={styles.modeSection}>
+        <div className={styles.modeHeading}>
           <h2
             id="study-modes-heading"
-            className="text-foreground text-sm font-semibold"
+            className="text-lg font-semibold tracking-tight"
           >
             {vi ? "Bắt đầu học" : "Start studying"}
           </h2>
@@ -1326,8 +1274,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
           </div>
         ) : (
           <>
-            {/* 4 Core Study Modes — 2x2 grid on mobile, 4-column on desktop */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+            <div className={styles.modes}>
               {coreModes.map((mode) => {
                 const Icon = mode.icon;
                 if (!mode.available) {
@@ -1337,9 +1284,9 @@ function StudySetHubInner({ setId }: { setId: string }) {
                       type="button"
                       disabled
                       title={mode.disabledReason}
-                      className="border-border bg-card flex min-h-[6.75rem] flex-col justify-between gap-2 rounded-xl border p-3.5 text-left opacity-55 sm:p-4"
+                      className={cn(styles.mode, "opacity-60")}
                     >
-                      <div className="bg-muted text-muted-foreground flex size-8 items-center justify-center rounded-lg">
+                      <div className="bg-muted text-muted-foreground flex size-7 shrink-0 items-center justify-center rounded-lg">
                         <Icon className="size-4" aria-hidden="true" />
                       </div>
                       <div className="space-y-0.5">
@@ -1361,12 +1308,12 @@ function StudySetHubInner({ setId }: { setId: string }) {
                     prefetch={false}
                     onMouseEnter={() => prefetchRoute(mode.href)}
                     onFocus={() => prefetchRoute(mode.href)}
-                    className="border-border bg-card hover:border-primary/50 hover:bg-accent/40 group flex min-h-[6.75rem] flex-col justify-between gap-2 rounded-xl border p-3.5 transition-colors sm:p-4"
+                    className={cn(styles.mode, mode.href === primaryStudyHref && styles.modePrimary, "group")}
                   >
-                    <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
-                      <Icon className="size-4" aria-hidden="true" />
+                    <div className="text-primary flex size-8 shrink-0 items-center">
+                      <Icon className="size-6" aria-hidden="true" />
                     </div>
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <p className="text-foreground text-sm font-semibold">
                         {mode.title}
                       </p>
@@ -1414,9 +1361,9 @@ function StudySetHubInner({ setId }: { setId: string }) {
             )}
 
             {/* Progressive Disclosure for Secondary Modes (Write, Spell, Match, Diagrams, Custom Exam) */}
-            <details className="group border-border bg-card/60 rounded-xl border px-3.5 py-2.5">
+            <details className="group border-border border-y px-1 py-2.5">
               <summary className="text-foreground flex cursor-pointer list-none items-center justify-between gap-2 py-0.5 text-xs font-medium select-none">
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-x-2">
                   <span>{vi ? "Chế độ học khác" : "More study modes"}</span>
                   <span className="text-muted-foreground font-normal">
                     {vi
@@ -1430,7 +1377,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
                 />
               </summary>
 
-              <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {secondaryModes.map((mode) => {
                   const Icon = mode.icon;
                   if (!mode.available) {
@@ -1493,11 +1440,11 @@ function StudySetHubInner({ setId }: { setId: string }) {
       </section>
 
       {/* Compact Paginated Question Bank Preview (pageSize=50, fields=summary, zero inner scroll trap) */}
-      <section aria-labelledby="question-bank-heading" className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-labelledby="question-bank-heading" className="min-w-0 space-y-3">
+        <div className="flex flex-col items-start gap-3 border-b border-border pb-4">
           <h2
             id="question-bank-heading"
-            className="text-foreground text-base font-semibold"
+            className="text-lg font-semibold tracking-tight"
           >
             {vi ? "Ngân hàng câu hỏi" : "Question Bank"}
             {headingCount !== null && (
@@ -1724,8 +1671,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
             }
           />
         ) : (
-          <Card className="py-0">
-            <CardContent className="p-3 sm:p-4">
+          <div className="space-y-4">
               <ol
                 className="space-y-3"
                 aria-label={vi ? "Danh sách câu hỏi" : "Question list"}
@@ -1774,28 +1720,30 @@ function StudySetHubInner({ setId }: { setId: string }) {
                           : undefined
                       }
                       className={cn(
-                        "border-border bg-background rounded-xl border p-3.5 sm:p-4",
+                        "border-border bg-card rounded-lg border p-3.5 sm:p-5",
                         isFocused && "border-primary ring-primary/25 ring-2",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2 sm:gap-3">
                         <div className="min-w-0 flex-1 space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="bg-secondary text-foreground rounded px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
+                          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                            <span className="text-foreground font-mono font-semibold tabular-nums">
                               #{displayNumber}
                             </span>
                             {q.chapter && (
-                              <Badge variant="outline">{q.chapter}</Badge>
+                              <span className="min-w-0 break-words">{q.chapter}</span>
                             )}
-                            <Badge variant="secondary">
+                            <span aria-hidden="true">·</span>
+                            <span>
                               {t(`difficulty.${q.difficulty}`)}
-                            </Badge>
-                            <Badge variant="outline">
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>
                               {t(`questionType.${q.question_type}`)}
-                            </Badge>
+                            </span>
                           </div>
                           {(q.prompt || q.prompt_rich) && (
-                            <div className="text-foreground text-sm leading-relaxed font-medium">
+                            <div className="text-foreground text-base leading-relaxed font-medium">
                               <CompactPreviewContent
                                 richDoc={q.prompt_rich}
                                 plainText={q.prompt}
@@ -1874,7 +1822,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
 
                       {/* Options or Flashcard Back */}
                       {q.options && q.options.length > 0 ? (
-                        <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                        <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2">
                           {q.options.map((opt, idx) => {
                             const letter = String.fromCharCode(65 + idx);
                             const highlightCorrect = showAnswers && opt.is_correct;
@@ -1889,13 +1837,13 @@ function StudySetHubInner({ setId }: { setId: string }) {
                               <li
                                 key={opt.id}
                                 className={cn(
-                                  "flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed",
+                                  "flex items-start gap-2 rounded-md px-2.5 py-2 text-sm leading-relaxed",
                                   highlightCorrect
-                                    ? "border-success/40 bg-success-subtle text-success-subtle-foreground font-medium"
-                                    : "border-border bg-card text-foreground",
+                                    ? "bg-success-subtle text-success-subtle-foreground font-medium"
+                                    : "text-foreground",
                                 )}
                               >
-                                <span className="font-mono font-semibold">
+                                <span className="text-muted-foreground font-mono text-xs leading-6 font-semibold">
                                   {letter}.
                                 </span>
                                 <span className="min-w-0 flex-1 space-y-1.5">
@@ -1926,7 +1874,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
                         </ul>
                       ) : (q.back_text || q.back_rich || backMediaItems.length > 0) &&
                         showAnswers ? (
-                        <div className="border-success/30 bg-success-subtle text-success-subtle-foreground mt-3 space-y-2 rounded-lg border px-3 py-2 text-xs leading-relaxed">
+                        <div className="bg-success-subtle text-success-subtle-foreground mt-3 space-y-2 rounded-md px-3 py-2 text-sm leading-relaxed">
                           {(q.back_text || q.back_rich) && (
                             <CompactPreviewContent
                               richDoc={q.back_rich}
@@ -2001,8 +1949,7 @@ function StudySetHubInner({ setId }: { setId: string }) {
                   </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
+          </div>
           )}
         </div>
       </section>
@@ -2104,21 +2051,32 @@ function StudySetHubInner({ setId }: { setId: string }) {
   );
 }
 
+function StudySetHubLoading() {
+  return (
+    <div className="space-y-6" aria-busy="true">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-56 w-full rounded-lg sm:h-44" />
+      <div className="grid items-start gap-7 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-8">
+        <div className="space-y-3">
+          <Skeleton className="h-8 w-32" />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-1">
+            {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-16 rounded-lg" />)}
+          </div>
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StudySetHub({ setId }: { setId: string }) {
   return (
-    <React.Suspense
-      fallback={
-        <div className="space-y-5" aria-busy="true">
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-[6.75rem] rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-96 w-full rounded-xl" />
-        </div>
-      }
-    >
+    <React.Suspense fallback={<StudySetHubLoading />}>
       <StudySetHubInner setId={setId} />
     </React.Suspense>
   );

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2, PenLine, Upload } from "lucide-react";
+import { AlertCircle, Layers, ListChecks, Loader2, NotebookTabs, PenLine, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   apiFetch,
@@ -13,7 +13,10 @@ import {
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -26,6 +29,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
+import { useUnsavedNavigation } from "@/lib/ui/use-unsaved-navigation";
 import type { Folder, StudySet, StudySetType, Visibility } from "@/types/domain";
 
 function clampInt(raw: string, min: number, max: number, fallback: number): number {
@@ -99,6 +103,10 @@ function CreateSetFormInner() {
     },
   });
 
+  const hasDraft = Boolean(title || subject || description) || folderId !== initialFolderId ||
+    setType !== "multiple_choice" || visibility !== "private" || durationDraft !== "45" || passDraft !== "70";
+  const navigationGuard = useUnsavedNavigation(hasDraft && !createMutation.isSuccess);
+
   const titleInvalid = (touchedTitle || submitted) && title.trim().length === 0;
 
   const triggerCreate = (nextAction: "edit" | "import") => {
@@ -115,13 +123,13 @@ function CreateSetFormInner() {
   };
 
   return (
-    <FadeIn aboveFold className="mx-auto max-w-2xl space-y-6">
+    <FadeIn aboveFold className="mx-auto max-w-5xl space-y-6">
       <PageHeader
         title={t("library.newSet")}
         description={
           vi
-            ? "Mọi học phần mới mặc định ở chế độ riêng tư. Bạn có thể nhập câu hỏi thủ công hoặc tải file Word/Excel/TXT ngay bước tiếp theo."
-            : "Every new study set defaults to private. Add questions manually or bulk import DOCX/XLSX/TXT right after creation."
+            ? "Đặt tên cho học phần rồi chọn cách thêm câu hỏi."
+            : "Name your study set, then choose how to add questions."
         }
         breadcrumbs={[
           { label: t("library.title"), href: "/library" },
@@ -129,16 +137,16 @@ function CreateSetFormInner() {
         ]}
       />
 
-      <Card>
-        <CardContent className="pt-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               triggerCreate("edit");
             }}
             noValidate
-            className="space-y-5"
+            className="notebook-sheet overflow-hidden rounded-xl border border-border bg-card"
           >
+            <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.5fr)_minmax(15rem,0.85fr)]">
+              <div className="min-w-0 space-y-6 p-4 sm:p-7">
             <div className="space-y-1.5">
               <Label htmlFor="set-title">
                 {vi ? "Tên học phần" : "Study set title"}{" "}
@@ -147,6 +155,7 @@ function CreateSetFormInner() {
               <Input
                 ref={titleInputRef}
                 id="set-title"
+                className="min-h-12 text-lg"
                 required
                 maxLength={200}
                 placeholder={
@@ -174,28 +183,22 @@ function CreateSetFormInner() {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="set-type">{vi ? "Loại học phần" : "Set type"}</Label>
-                <Select
-                  value={setType}
-                  onValueChange={(v) => setSetType(v as StudySetType)}
-                >
-                  <SelectTrigger id="set-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="multiple_choice">
-                      {t("library.typeMultipleChoice")}
-                    </SelectItem>
-                    <SelectItem value="flashcards">
-                      {t("library.typeFlashcards")}
-                    </SelectItem>
-                    <SelectItem value="mixed">{t("library.typeMixed")}</SelectItem>
-                  </SelectContent>
-                </Select>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium">{vi ? "Loại học phần" : "Set type"}</legend>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {([
+                  ["multiple_choice", t("library.typeMultipleChoice"), ListChecks],
+                  ["flashcards", t("library.typeFlashcards"), Layers],
+                  ["mixed", t("library.typeMixed"), NotebookTabs],
+                ] as const).map(([type, label, Icon]) => (
+                  <label key={type} className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-input px-3 py-2 text-sm font-medium has-checked:border-primary has-checked:bg-primary-subtle has-checked:text-primary-subtle-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring sm:min-h-20 sm:flex-col sm:items-start sm:justify-between">
+                    <input type="radio" name="set-type" value={type} checked={setType === type} onChange={() => setSetType(type)} className="sr-only" />
+                    <Icon className="size-5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </label>
+                ))}
               </div>
-
+            </fieldset>
               <div className="space-y-1.5">
                 <Label htmlFor="set-subject">
                   {vi ? "Môn học / Chủ đề" : "Subject / Course"}
@@ -208,9 +211,27 @@ function CreateSetFormInner() {
                   onChange={(e) => setSubject(e.target.value)}
                 />
               </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="set-description">
+                {vi ? "Mô tả (tùy chọn)" : "Description (optional)"}
+              </Label>
+              <Textarea
+                id="set-description"
+                rows={3}
+                maxLength={2000}
+                placeholder={
+                  vi
+                    ? "Ghi chú nguồn đề thi, phạm vi chương hoặc lưu ý khi ôn tập..."
+                    : "Optional notes about exam scope, chapters, or study tips..."
+                }
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+              </div>
+              <div className="min-w-0 space-y-5 border-t border-border bg-muted/45 p-4 sm:p-7 lg:border-l lg:border-t-0">
+                <h2 className="notebook-title text-xl">{vi ? "Tổ chức học phần" : "Set organization"}</h2>
               <div className="space-y-1.5">
                 <Label htmlFor="set-folder">{t("nav.folders")}</Label>
                 <Select value={folderId} onValueChange={setFolderId}>
@@ -257,61 +278,49 @@ function CreateSetFormInner() {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="set-description">
-                {vi ? "Mô tả (tùy chọn)" : "Description (optional)"}
-              </Label>
-              <Textarea
-                id="set-description"
-                rows={3}
-                maxLength={2000}
-                placeholder={
-                  vi
-                    ? "Ghi chú nguồn đề thi, phạm vi chương hoặc lưu ý khi ôn tập..."
-                    : "Optional notes about exam scope, chapters, or study tips..."
-                }
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
+            <details className="border-border border-t pt-4">
+              <summary className="text-muted-foreground min-h-11 cursor-pointer text-sm font-medium">
+                {vi ? "Cài đặt thi mặc định" : "Default exam settings"}
+              </summary>
+              <div className="grid gap-4 pt-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-duration">
+                    {t("exam.timeLimitMinutes")}
+                  </Label>
+                  <Input
+                    id="set-duration"
+                    type="text"
+                    inputMode="numeric"
+                    value={durationDraft}
+                    onChange={(e) => setDurationDraft(e.target.value.replace(/[^0-9]/g, ""))}
+                    onBlur={() =>
+                      setDurationDraft(String(clampInt(durationDraft, 1, 300, 45)))
+                    }
+                  />
+                </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="set-duration">
-                  {t("exam.timeLimitMinutes")}
-                </Label>
-                <Input
-                  id="set-duration"
-                  type="text"
-                  inputMode="numeric"
-                  value={durationDraft}
-                  onChange={(e) => setDurationDraft(e.target.value.replace(/[^0-9]/g, ""))}
-                  onBlur={() =>
-                    setDurationDraft(String(clampInt(durationDraft, 1, 300, 45)))
-                  }
-                />
+                <div className="space-y-1.5">
+                  <Label htmlFor="set-pass-threshold">
+                    {t("exam.passThreshold")}
+                  </Label>
+                  <Input
+                    id="set-pass-threshold"
+                    type="text"
+                    inputMode="numeric"
+                    value={passDraft}
+                    onChange={(e) => setPassDraft(e.target.value.replace(/[^0-9]/g, ""))}
+                    onBlur={() =>
+                      setPassDraft(String(clampInt(passDraft, 1, 100, 70)))
+                    }
+                  />
+                </div>
               </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="set-pass-threshold">
-                  {t("exam.passThreshold")}
-                </Label>
-                <Input
-                  id="set-pass-threshold"
-                  type="text"
-                  inputMode="numeric"
-                  value={passDraft}
-                  onChange={(e) => setPassDraft(e.target.value.replace(/[^0-9]/g, ""))}
-                  onBlur={() =>
-                    setPassDraft(String(clampInt(passDraft, 1, 100, 70)))
-                  }
-                />
+            </details>
               </div>
             </div>
 
-            <div className="border-border flex flex-col gap-2.5 border-t pt-4 sm:flex-row sm:justify-end">
+            <div className="border-border flex flex-col-reverse gap-2.5 border-t p-4 sm:flex-row sm:justify-end sm:px-7">
               <Button
                 type="button"
                 variant="outline"
@@ -339,8 +348,28 @@ function CreateSetFormInner() {
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+
+      <AlertDialog open={navigationGuard.pendingHref !== null} onOpenChange={(open) => {
+        if (!open) navigationGuard.cancelNavigation();
+      }}>
+        <AlertDialogContent onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          navigationGuard.restoreFocus();
+        }}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{vi ? "Bỏ các thay đổi chưa lưu?" : "Discard unsaved changes?"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {vi ? "Học phần chưa được tạo. Rời trang sẽ bỏ nội dung bạn đã nhập." : "The set has not been created. Leaving will discard the details you entered."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel autoFocus>{vi ? "Tiếp tục chỉnh sửa" : "Keep editing"}</AlertDialogCancel>
+            <AlertDialogAction onClick={navigationGuard.confirmNavigation}>
+              {vi ? "Rời trang" : "Leave page"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </FadeIn>
   );
 }
