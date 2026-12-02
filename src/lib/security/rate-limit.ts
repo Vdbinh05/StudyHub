@@ -62,7 +62,6 @@ export const RATE_LIMITS = {
   EXPORT: { id: "export", limit: 15, windowMs: 15 * 60 * 1000 },
   ACCOUNT_DATA: { id: "account_data", limit: 5, windowMs: 10 * 60 * 1000 },
   ACCOUNT_RESTORE: { id: "account_restore", limit: 5, windowMs: 15 * 60 * 1000 },
-  AUTH_ACTION: { id: "auth_action", limit: 20, windowMs: 15 * 60 * 1000 },
   UPLOAD: { id: "upload", limit: 30, windowMs: 15 * 60 * 1000 },
   AUDIO_UPLOAD: { id: "audio_upload", limit: 20, windowMs: 15 * 60 * 1000 },
   STORAGE_SIGN: { id: "storage_sign", limit: 40, windowMs: 15 * 60 * 1000 },

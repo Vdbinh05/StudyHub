@@ -269,7 +269,7 @@ describe("StudyHub V3.2 — Login Error Localization & Route Titles (V32-040)", 
     ).toContain("chưa được xác nhận");
     expect(
       mapLoginAuthError({ message: "Too many requests", status: 429 }, "vi"),
-    ).toContain("quá nhanh");
+    ).toContain("tạm thời bị giới hạn");
     expect(
       mapLoginAuthError(new TypeError("Failed to fetch"), "vi"),
     ).toContain("Không thể kết nối");

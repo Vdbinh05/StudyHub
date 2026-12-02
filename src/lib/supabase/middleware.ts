@@ -120,6 +120,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   });
 
   const supabase = createServerClient<Database>(env.url, env.publishableKey, {
+    cookieOptions: { secure: request.nextUrl.protocol === "https:" },
     cookies: {
       getAll() {
         return request.cookies.getAll();

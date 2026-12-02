@@ -89,6 +89,41 @@ function formatTenths(ms: number): string {
   return `${String(mins).padStart(2, "0")}:${String(remSec).padStart(2, "0")}.${tenths}`;
 }
 
+function MatchElapsedClock({ startedAtMs }: { startedAtMs: number }) {
+  const [elapsedMs, setElapsedMs] = React.useState(0);
+
+  React.useEffect(() => {
+    let timer: number | undefined;
+    const update = () => setElapsedMs(Date.now() - startedAtMs);
+    const syncClock = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      if (document.visibilityState === "hidden") return;
+      update();
+      timer = window.setInterval(update, 100);
+    };
+    const restoreClock = (event: PageTransitionEvent) => {
+      if (event.persisted) syncClock();
+    };
+
+    syncClock();
+    document.addEventListener("visibilitychange", syncClock);
+    window.addEventListener("pageshow", restoreClock);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", syncClock);
+      window.removeEventListener("pageshow", restoreClock);
+    };
+  }, [startedAtMs]);
+
+  return (
+    <Badge variant="outline" className="gap-1.5 px-3 py-1 font-mono tabular-nums">
+      <Clock className="size-3.5" aria-hidden="true" />
+      <span>{formatTenths(elapsedMs)}</span>
+    </Badge>
+  );
+}
+
 export function MatchClient({ setId }: MatchClientProps) {
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
@@ -112,7 +147,6 @@ export function MatchClient({ setId }: MatchClientProps) {
   const [showTimer, setShowTimer] = React.useState<boolean>(true);
 
   const [board, setBoard] = React.useState<MatchBoardState | null>(null);
-  const [liveElapsedMs, setLiveElapsedMs] = React.useState<number>(0);
   const [mismatchTileIds, setMismatchTileIds] = React.useState<[string, string] | null>(
     null,
   );
@@ -141,15 +175,6 @@ export function MatchClient({ setId }: MatchClientProps) {
     return questionsToMatchCandidates(filtered);
   }, [bundle, selectedChapter]);
 
-  // Live wall-clock elapsed timer (never increments a blind counter)
-  React.useEffect(() => {
-    if (phase !== "playing" || !board || board.isCompleted) return;
-    const interval = setInterval(() => {
-      setLiveElapsedMs(Math.max(0, Date.now() - board.startedAtMs));
-    }, 100);
-    return () => clearInterval(interval);
-  }, [board, phase]);
-
   const startRound = React.useCallback(async () => {
     if (candidates.length === 0) return;
     if (mismatchTimeoutRef.current) clearTimeout(mismatchTimeoutRef.current);
@@ -160,7 +185,6 @@ export function MatchClient({ setId }: MatchClientProps) {
     });
 
     setBoard(newBoard);
-    setLiveElapsedMs(0);
     setMismatchTileIds(null);
     setStatusMessage("");
     setPhase(newBoard.pairs.length > 0 ? "playing" : "config");
@@ -193,7 +217,6 @@ export function MatchClient({ setId }: MatchClientProps) {
         setStatusMessage(lText(locale, "Ghép đúng cặp!", "Matched pair!"));
         playFeedbackSound(next.isCompleted ? "complete" : "correct");
         if (next.isCompleted) {
-          setLiveElapsedMs(next.elapsedMs);
           setPhase("complete");
           if (sessionIdRef.current) {
             updateStudySession(sessionIdRef.current, {
@@ -282,11 +305,8 @@ export function MatchClient({ setId }: MatchClientProps) {
         phase === "playing" && board ? board.pairs.length : undefined
       }
       headerRight={
-        phase === "playing" && showTimer ? (
-          <Badge variant="outline" className="gap-1.5 px-3 py-1 font-mono tabular-nums">
-            <Clock className="size-3.5" aria-hidden="true" />
-            <span>{formatTenths(liveElapsedMs)}</span>
-          </Badge>
+        phase === "playing" && board && showTimer ? (
+          <MatchElapsedClock startedAtMs={board.startedAtMs} />
         ) : null
       }
     >

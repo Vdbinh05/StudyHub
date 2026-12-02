@@ -253,8 +253,8 @@ export function OfflineManagerPanel({
       if (outcome.status === "auth_required") {
         setStatusMessage(
           vi
-            ? "Phiên đăng nhập đã hết hạn. Toàn bộ tiến độ chờ đồng bộ vẫn được giữ nguyên — hãy đăng nhập lại để đồng bộ."
-            : "Your session expired. All pending offline events are preserved safely — sign in again to sync.",
+            ? "Tiến độ chờ đồng bộ vẫn được giữ. Hãy mở lại StudyHub và đăng nhập bằng tài khoản đã lưu tiến độ này."
+            : "Your pending progress is saved. Reopen StudyHub and sign in to the account that saved it.",
         );
       } else if (outcome.conflictCount > 0) {
         setStatusMessage(
@@ -559,8 +559,8 @@ export function OfflineManagerPanel({
                 <Lock className="size-4 shrink-0" aria-hidden="true" />
                 <span>
                   {vi
-                    ? "Phiên đăng nhập đã hết hạn — đồng bộ tự động đang tạm dừng an toàn (không mất dữ liệu). Đăng nhập lại để đồng bộ."
-                    : "Your session expired — automatic sync is safely paused with all events preserved. Sign in again to sync."}
+                    ? "Đồng bộ tự động đang tạm dừng. Hãy mở lại StudyHub và đăng nhập bằng tài khoản đã lưu tiến độ này."
+                    : "Automatic sync is paused. Reopen StudyHub and sign in to the account that saved this progress."}
                 </span>
               </div>
               <Button size="sm" variant="outline" asChild>

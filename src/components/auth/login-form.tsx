@@ -5,44 +5,23 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthError, AuthMessage } from "@/components/auth/auth-error";
+import { AuthRequestError, postEmailAuth, useAuthRequest } from "@/components/auth/auth-request";
+import { providerErrorKey, SocialButtons } from "@/components/auth/social-buttons";
 import {
   getFriendlyErrorMessage,
   isServiceUnavailableError,
   isSupabaseConfiguredClient,
 } from "@/components/layout/api-client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import {
-  broadcastAuthEvent,
-  purgeAllUserClientState,
-} from "@/lib/auth/client-session-cleanup";
+import { broadcastAuthEvent, purgeAllUserClientState } from "@/lib/auth/client-session-cleanup";
+import { isSafeRelativeRedirect } from "@/lib/auth/redirect";
 import { useI18n } from "@/lib/i18n";
+import { authEmailSchema, loginPasswordSchema, type SocialProvider } from "@/lib/validation/auth";
 import type { Locale } from "@/types/domain";
-
-function sanitizeNextPath(raw: string | null): string {
-  if (!raw) return "/dashboard";
-  const trimmed = raw.trim();
-  if (
-    trimmed.startsWith("/") &&
-    !trimmed.startsWith("//") &&
-    !trimmed.startsWith("/\\") &&
-    !trimmed.includes("\\") &&
-    !trimmed.includes("://") &&
-    !/[\x00-\x1F\x7F]/.test(trimmed)
-  ) {
-    return trimmed;
-  }
-  return "/dashboard";
-}
 
 function mapCallbackError(
   rawCode: string | null,
@@ -137,14 +116,10 @@ export function mapLoginAuthError(
   }
 
   if (
-    status === 429 ||
-    code === "over_request_rate_limit" ||
-    code === "over_email_send_rate_limit" ||
-    msg.includes("too many requests") ||
-    msg.includes("rate limit")
+    status === 429
   ) {
     return vi
-      ? "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại."
+      ? "Thao tác này tạm thời bị giới hạn. Vui lòng thử lại sau."
       : "Too many sign-in attempts. Please wait a moment and try again.";
   }
 
@@ -185,135 +160,60 @@ export function mapLoginAuthError(
   );
 }
 
-const GOOGLE_OAUTH_ENABLED =
-  process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH === "true";
-
-type LoginErrorState =
-  | { kind: "service_unavailable" }
-  | { kind: "auth_error"; error: unknown };
-
-function LoginFormInner() {
+function LoginFormInner({ providers }: { providers: readonly SocialProvider[] }) {
   const { locale, t } = useI18n();
   const vi = locale === "vi";
   const searchParams = useSearchParams();
-
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
-  const [touched, setTouched] = React.useState<{ email: boolean; password: boolean }>({
-    email: false,
-    password: false,
-  });
+  const [touched, setTouched] = React.useState({ email: false, password: false });
   const [submitted, setSubmitted] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
   const [oauthLoading, setOauthLoading] = React.useState(false);
-  const [formErrorState, setFormErrorState] = React.useState<LoginErrorState | null>(
-    null,
-  );
-
+  const [resent, setResent] = React.useState(false);
+  const request = useAuthRequest();
+  const resend = useAuthRequest();
   const emailInputRef = React.useRef<HTMLInputElement>(null);
   const passwordInputRef = React.useRef<HTMLInputElement>(null);
 
   const configured = isSupabaseConfiguredClient();
-  const nextPath = sanitizeNextPath(searchParams.get("next"));
-  const callbackError = mapCallbackError(
-    searchParams.get("error"),
-    searchParams.get("error_description"),
-    vi,
-  );
+  const nextPath = isSafeRelativeRedirect(searchParams.get("next"));
+  const callbackCode = searchParams.get("error");
+  const socialError = providerErrorKey(callbackCode);
+  const callbackError = socialError
+    ? t(socialError)
+    : mapCallbackError(callbackCode, searchParams.get("error_description"), vi);
+  const validEmail = authEmailSchema.safeParse(email).success;
+  const validPassword = loginPasswordSchema.safeParse(password).success;
+  const emailInvalid = (touched.email || submitted) && !validEmail;
+  const passwordInvalid = (touched.password || submitted) && !validPassword;
+  const controlsDisabled = !configured || request.busy || oauthLoading;
+  const canResend = validEmail && request.error instanceof AuthRequestError
+    && request.error.code === "EMAIL_NOT_CONFIRMED";
 
-  const formError = React.useMemo(() => {
-    if (!formErrorState) return null;
-    if (formErrorState.kind === "service_unavailable") {
-      return t("common.serviceUnavailableDesc");
-    }
-    return mapLoginAuthError(formErrorState.error, locale);
-  }, [formErrorState, locale, t]);
-
-  const activeError = formError ?? callbackError;
-
-  const emailInvalid =
-    (touched.email || submitted) &&
-    (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()));
-  const passwordInvalid = (touched.password || submitted) && password.length < 6;
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (controlsDisabled || request.waiting) return;
     setSubmitted(true);
-    setFormErrorState(null);
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    setResent(false);
+    request.clearError();
+    if (!validEmail) {
       emailInputRef.current?.focus();
       return;
     }
-    if (password.length < 6) {
+    if (!validPassword) {
       passwordInputRef.current?.focus();
       return;
     }
-
-    setLoading(true);
-    try {
-      const { tryCreateClient } = await import("@/lib/supabase/client");
-      const supabase = tryCreateClient();
-      if (!supabase) {
-        setFormErrorState({ kind: "service_unavailable" });
-        return;
-      }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: trimmedEmail,
-        password,
-      });
-
-      if (error) {
-        setFormErrorState({ kind: "auth_error", error });
-        return;
-      }
-
-      // Purge any stale prior-account client caches before entering the authenticated shell (`SEC-01`/`SEC-02`)
-      const nextUserId = data.user?.id ?? null;
-      await purgeAllUserClientState(null, nextUserId, { broadcast: false });
-      broadcastAuthEvent("account-switch", nextUserId);
-
+    await request.run(async () => {
+      const { userId } = await postEmailAuth({ action: "login", input: { email, password } });
+      if (!userId) throw new AuthRequestError("AUTH_FAILED", 422);
+      await purgeAllUserClientState(null, userId, { broadcast: false });
+      broadcastAuthEvent("account-switch", userId);
       toast.success(vi ? "Đăng nhập thành công." : "Signed in successfully.");
       window.location.assign(nextPath);
-    } catch (err) {
-      setFormErrorState({ kind: "auth_error", error: err });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setFormErrorState(null);
-    setOauthLoading(true);
-    try {
-      const { tryCreateClient } = await import("@/lib/supabase/client");
-      const supabase = tryCreateClient();
-      if (!supabase) {
-        setFormErrorState({ kind: "service_unavailable" });
-        setOauthLoading(false);
-        return;
-      }
-      const origin = window.location.origin;
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-        },
-      });
-      if (error) {
-        setFormErrorState({ kind: "auth_error", error });
-        setOauthLoading(false);
-      }
-    } catch (err) {
-      setFormErrorState({ kind: "auth_error", error: err });
-      setOauthLoading(false);
-    }
-  };
-
-  const controlsDisabled = !configured || loading;
+    });
+  }
 
   return (
     <Card className="auth-form-sheet">
@@ -325,13 +225,26 @@ function LoginFormInner() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {activeError && (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive-subtle text-destructive-subtle-foreground flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm"
-          >
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>{activeError}</span>
+        <AuthError error={request.error} retrySeconds={request.retrySeconds} />
+        {!request.error && callbackError && <AuthMessage>{callbackError}</AuthMessage>}
+        {canResend && (
+          <div className="space-y-2">
+            <AuthError error={resend.error} retrySeconds={resend.retrySeconds} />
+            {resent && <p role="status" className="text-muted-foreground text-sm">{t("auth.confirmationEmailRequested")}</p>}
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full"
+              disabled={controlsDisabled || resend.busy || resend.waiting}
+              onClick={() => void resend.run(async () => {
+                setResent(false);
+                await postEmailAuth({ action: "resend", input: { email } });
+                setResent(true);
+              })}
+            >
+              {resend.busy && <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />}
+              {t("auth.resendConfirmation")}
+            </Button>
           </div>
         )}
 
@@ -351,7 +264,7 @@ function LoginFormInner() {
               required
               placeholder="name@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); request.clearError(); }}
               onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
               aria-invalid={emailInvalid ? "true" : "false"}
               aria-describedby={emailInvalid ? "login-email-error" : undefined}
@@ -393,7 +306,6 @@ function LoginFormInner() {
                 autoComplete="current-password"
                 enterKeyHint="done"
                 required
-                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
@@ -433,9 +345,7 @@ function LoginFormInner() {
               >
                 <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                  {vi
-                    ? "Mật khẩu phải có ít nhất 6 ký tự."
-                    : "Password must be at least 6 characters."}
+                  {vi ? "Vui lòng nhập mật khẩu." : "Please enter your password."}
                 </span>
               </p>
             )}
@@ -444,43 +354,14 @@ function LoginFormInner() {
           <Button
             type="submit"
             className="min-h-11 w-full sm:min-h-10"
-            disabled={!configured || loading || oauthLoading}
+            disabled={controlsDisabled || request.waiting}
           >
-            {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+            {request.busy && <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />}
             <span>{t("nav.signIn")}</span>
           </Button>
         </form>
 
-        {GOOGLE_OAUTH_ENABLED && (
-          <>
-            <div className="relative flex items-center justify-center py-1">
-              <Separator />
-              <span className="bg-card text-muted-foreground absolute px-2.5 text-xs">
-                {vi ? "hoặc" : "or"}
-              </span>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 w-full sm:min-h-10"
-              disabled={!configured || loading || oauthLoading}
-              onClick={() => void handleGoogleSignIn()}
-            >
-              {oauthLoading ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M21.35 11.1H12v2.92h5.35c-.24 1.38-1.44 4.05-5.35 4.05-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.84 0 3.07.78 3.77 1.46l2.57-2.48C16.7 3.63 14.56 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.15-1.12z"
-                  />
-                </svg>
-              )}
-              <span>{t("auth.continueWithGoogle")}</span>
-            </Button>
-          </>
-        )}
+        <SocialButtons providers={providers} disabled={request.busy} next={nextPath} onBusyChange={setOauthLoading} />
       </CardContent>
 
       <CardFooter className="justify-center border-t pt-4">
@@ -499,10 +380,10 @@ function LoginFormInner() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ providers = [] }: { providers?: readonly SocialProvider[] }) {
   return (
     <React.Suspense fallback={<div className="bg-card h-96 rounded-xl border" />}>
-      <LoginFormInner />
+      <LoginFormInner providers={providers} />
     </React.Suspense>
   );
 }

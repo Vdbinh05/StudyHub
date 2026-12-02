@@ -12,6 +12,7 @@ import {
 } from "@/lib/security/rate-limit";
 import { sanitizeRichTextDoc, sanitizeText } from "@/lib/security/sanitize";
 import { rpcSyncOfflineLearningEvents } from "@/lib/supabase/rpc";
+import { uuidSchema } from "@/lib/validation/common";
 import { syncEventsBatchSchema } from "@/lib/validation/v3";
 
 export const runtime = "nodejs";
@@ -26,6 +27,15 @@ export const maxDuration = 60;
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const { supabase, user } = await requireAuth();
+    const queueUser = uuidSchema.safeParse(request.headers.get("X-StudyHub-Sync-User"));
+    if (!queueUser.success || queueUser.data !== user.id) {
+      throw new AppError(
+        "UNAUTHORIZED",
+        "Reopen StudyHub and sign in to the account that saved this offline progress.",
+        401,
+      );
+    }
+
     const limited = await enforceDistributedRateLimit(
       request,
       RATE_LIMITS.SYNC_EVENTS,

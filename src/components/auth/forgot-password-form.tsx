@@ -3,10 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
-import {
-  getFriendlyErrorMessage,
-  isSupabaseConfiguredClient,
-} from "@/components/layout/api-client";
+import { AuthError } from "@/components/auth/auth-error";
+import { postEmailAuth, useAuthRequest } from "@/components/auth/auth-request";
+import { isSupabaseConfiguredClient } from "@/components/layout/api-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
+import { authEmailSchema } from "@/lib/validation/auth";
 
 export function ForgotPasswordForm() {
   const { locale, t } = useI18n();
@@ -26,49 +26,30 @@ export function ForgotPasswordForm() {
   const [email, setEmail] = React.useState("");
   const [touched, setTouched] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
   const [sent, setSent] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
+  const request = useAuthRequest();
 
   const emailRef = React.useRef<HTMLInputElement>(null);
 
   const configured = isSupabaseConfiguredClient();
-  const emailInvalid =
-    (touched || submitted) &&
-    (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()));
+  const validEmail = authEmailSchema.safeParse(email).success;
+  const emailInvalid = (touched || submitted) && !validEmail;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!configured || request.waiting) return;
     setSubmitted(true);
-    setFormError(null);
+    request.clearError();
 
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!validEmail) {
       emailRef.current?.focus();
       return;
     }
 
-    setLoading(true);
-    try {
-      const { tryCreateClient } = await import("@/lib/supabase/client");
-      const supabase = tryCreateClient();
-      if (!supabase) {
-        setFormError(t("common.serviceUnavailableDesc"));
-        return;
-      }
-      const origin = window.location.origin;
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${origin}/auth/callback?next=/reset-password`,
-      });
-      if (error) {
-        setFormError(getFriendlyErrorMessage(error, locale));
-        return;
-      }
+    await request.run(async () => {
+      await postEmailAuth({ action: "recovery", input: { email } });
       setSent(true);
-    } catch (err) {
-      setFormError(getFriendlyErrorMessage(err, locale, t("common.errorGeneric")));
-    } finally {
-      setLoading(false);
-    }
+    });
   };
 
   if (sent) {
@@ -108,15 +89,7 @@ export function ForgotPasswordForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {formError && (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive-subtle text-destructive-subtle-foreground flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm"
-          >
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>{formError}</span>
-          </div>
-        )}
+        <AuthError error={request.error} retrySeconds={request.retrySeconds} />
         <form method="post" onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="forgot-email">{t("auth.email")}</Label>
@@ -137,7 +110,7 @@ export function ForgotPasswordForm() {
               onBlur={() => setTouched(true)}
               aria-invalid={emailInvalid ? "true" : "false"}
               aria-describedby={emailInvalid ? "forgot-email-error" : undefined}
-              disabled={!configured || loading}
+              disabled={!configured || request.busy}
             />
             {emailInvalid && (
               <p
@@ -157,9 +130,9 @@ export function ForgotPasswordForm() {
           <Button
             type="submit"
             className="min-h-11 w-full sm:min-h-10"
-            disabled={!configured || loading}
+            disabled={!configured || request.busy || request.waiting}
           >
-            {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+            {request.busy && <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />}
             <span>{vi ? "Gửi liên kết đặt lại" : "Send reset link"}</span>
           </Button>
         </form>

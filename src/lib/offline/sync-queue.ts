@@ -46,6 +46,7 @@ const MAX_RETRY_BACKOFF_MS = 5 * 60_000;
 const MAX_AUTO_RETRY_ATTEMPTS = 8;
 const DEFAULT_SYNC_TIMEOUT_MS = 20_000;
 const MAX_STORED_NOTICES = 30;
+const SYNC_AUTH_REQUIRED_MESSAGE = "Sign in to the account that saved this offline progress and try again.";
 
 const inFlightByUser = new Map<string, Promise<SyncRunOutcome>>();
 let localEnqueueSeq = 0;
@@ -220,9 +221,17 @@ function parseSyncResponsePayload(raw: unknown): LearningSyncResponse {
   };
 }
 
+interface SyncRunOptions {
+  fetcher?: FetchLike;
+  force?: boolean;
+  timeoutMs?: number;
+  canStart?: () => boolean;
+  onStart?: () => void;
+}
+
 async function runSyncOnce(
   userId: string,
-  options: { fetcher?: FetchLike; force?: boolean; timeoutMs?: number } = {},
+  options: SyncRunOptions,
 ): Promise<SyncRunOutcome> {
   const fetcher: FetchLike = options.fetcher ?? ((i, init) => fetch(i, init));
   const timeoutMs =
@@ -232,9 +241,10 @@ async function runSyncOnce(
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
 
-  const allQueued = await listSyncQueue(userId);
-  const eligible = allQueued.filter((item) => {
-    if (item.queue_status === "conflict_hold") return false;
+  const pendingQueue = (await listSyncQueue(userId)).filter(
+    (item) => item.queue_status !== "conflict_hold",
+  );
+  const eligible = pendingQueue.filter((item) => {
     if (options.force) return true;
     // Pause gracefully on expired auth until user signs in again or explicitly forces retry
     if (item.queue_status === "auth_required") return false;
@@ -252,11 +262,8 @@ async function runSyncOnce(
     return true;
   });
 
-  if (eligible.length === 0) {
-    const remainingItems = allQueued.filter(
-      (q) => q.queue_status !== "conflict_hold",
-    );
-    const hasAuthRequired = remainingItems.some(
+  if (eligible.length === 0 || options.canStart?.() === false) {
+    const hasAuthRequired = pendingQueue.some(
       (q) => q.queue_status === "auth_required",
     );
     return {
@@ -270,24 +277,17 @@ async function runSyncOnce(
       inaccessibleCount: 0,
       conflictCount: 0,
       invalidCount: 0,
-      remainingPendingCount: remainingItems.length,
+      remainingPendingCount: pendingQueue.length,
       errorMessage:
         hasAuthRequired && !options.force
-          ? "Session expired. Sign in again to sync your offline study progress."
+          ? SYNC_AUTH_REQUIRED_MESSAGE
           : undefined,
     };
   }
 
   let meta = await getSyncMeta(userId);
-  await putSyncMeta(userId, {
-    ...meta,
-    last_sync_status: "syncing",
-    last_sync_error: null,
-    updated_at: nowIso,
-  });
-
   const outcome: SyncRunOutcome = {
-    status: "success",
+    status: "idle",
     processedCount: 0,
     appliedCount: 0,
     duplicateCount: 0,
@@ -297,10 +297,22 @@ async function runSyncOnce(
     inaccessibleCount: 0,
     conflictCount: 0,
     invalidCount: 0,
-    remainingPendingCount: eligible.length,
+    remainingPendingCount: pendingQueue.length,
   };
 
   for (let offset = 0; offset < eligible.length; offset += MAX_SYNC_BATCH_SIZE) {
+    // Visibility or the active account can change during metadata access or the prior batch.
+    if (options.canStart?.() === false) {
+      outcome.remainingPendingCount = Math.max(
+        0,
+        outcome.remainingPendingCount - outcome.processedCount,
+      );
+      return outcome;
+    }
+    if (offset === 0) {
+      options.onStart?.();
+      outcome.status = "success";
+    }
     const batch = eligible.slice(offset, offset + MAX_SYNC_BATCH_SIZE);
     const byId = new Map(batch.map((ev) => [ev.event_id, ev]));
 
@@ -320,7 +332,10 @@ async function runSyncOnce(
       response = await fetcher("/api/sync/events", {
         method: "POST",
         credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-StudyHub-Sync-User": userId,
+        },
         body: JSON.stringify({ events: batch.map(toWireEvent) }),
         signal: abortController?.signal,
       });
@@ -352,9 +367,9 @@ async function runSyncOnce(
       }
     }
 
-    // CRITICAL: Preserve pending queue intact when auth session expired (401)
+    // Keep the pending queue intact when the session expired or belongs to another account.
     if (response.status === 401) {
-      const msg = "Session expired. Sign in again to sync your offline study progress.";
+      const msg = SYNC_AUTH_REQUIRED_MESSAGE;
       const remainingEligible = eligible.slice(offset);
       for (const item of remainingEligible) {
         await putSyncQueueItem(userId, {
@@ -637,7 +652,7 @@ async function markBatchRetryWait(
  */
 export async function syncPendingEvents(
   userId: string,
-  options: { fetcher?: FetchLike; force?: boolean; timeoutMs?: number } = {},
+  options: SyncRunOptions = {},
 ): Promise<SyncRunOutcome> {
   const existing = inFlightByUser.get(userId);
   if (existing) {

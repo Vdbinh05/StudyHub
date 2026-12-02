@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
@@ -86,6 +87,7 @@ import {
 } from "@/lib/preferences";
 import { invalidateLearningCaches } from "@/lib/query-keys";
 import { tryCreateClient } from "@/lib/supabase/client";
+import type { SocialProvider } from "@/lib/validation/auth";
 import type {
   DiagramStudyMode,
   Locale,
@@ -94,6 +96,8 @@ import type {
 } from "@/types/domain";
 
 type SettingsTabKey = "preferences" | "modes" | "offline" | "reset" | "account";
+
+const ConnectedAccounts = dynamic(() => import("@/components/auth/connected-accounts").then((module) => module.ConnectedAccounts));
 
 const VALID_TABS = new Set<SettingsTabKey>([
   "preferences",
@@ -155,7 +159,7 @@ function readVerticalTabLayout(): boolean {
   return window.matchMedia?.(tabLayoutQuery).matches ?? false;
 }
 
-function SettingsViewInner() {
+function SettingsViewInner({ socialProviders }: { socialProviders: readonly SocialProvider[] }) {
   const verticalTabs = React.useSyncExternalStore(subscribeToTabLayout, readVerticalTabLayout, () => false);
   const { locale, setLocale, t } = useI18n();
   const vi = locale === "vi";
@@ -1303,6 +1307,7 @@ function SettingsViewInner() {
 
         {/* TAB 5: Account Security, JSON Backup & Danger Zone */}
         <TabsContent value="account" className="mt-2 min-w-0 xl:mt-0 space-y-6">
+          {socialProviders.length > 0 && <ConnectedAccounts providers={socialProviders} />}
           {/* Change Password */}
           <Card>
             <CardHeader>
@@ -1631,7 +1636,7 @@ function SettingsViewInner() {
   );
 }
 
-export function SettingsView() {
+export function SettingsView({ socialProviders = [] }: { socialProviders?: readonly SocialProvider[] }) {
   return (
     <React.Suspense
       fallback={
@@ -1641,7 +1646,7 @@ export function SettingsView() {
         </div>
       }
     >
-      <SettingsViewInner />
+      <SettingsViewInner socialProviders={socialProviders} />
     </React.Suspense>
   );
 }

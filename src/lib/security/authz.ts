@@ -5,6 +5,8 @@ import { tryCreateClient } from "@/lib/supabase/server";
 import { SUPABASE_NOT_CONFIGURED_MESSAGE } from "@/lib/supabase/env";
 import { AppError } from "./errors";
 
+export { isSafeRelativeRedirect } from "@/lib/auth/redirect";
+
 export interface AuthContext {
   supabase: SupabaseClient<Database>;
   user: User;
@@ -167,27 +169,4 @@ export async function requireStudySetAccess(
     isOwner,
     canClone,
   };
-}
-
-/**
- * Prevents open-redirect attacks by allowing ONLY clean relative app paths.
- */
-export function isSafeRelativeRedirect(
-  path: string | null | undefined,
-  fallback = "/dashboard",
-): string {
-  if (!path) {
-    return fallback;
-  }
-  const trimmed = path.trim();
-  if (!trimmed.startsWith("/")) {
-    return fallback;
-  }
-  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
-    return fallback;
-  }
-  if (/[\x00-\x1F\x7F\\]/.test(trimmed) || trimmed.includes("://")) {
-    return fallback;
-  }
-  return trimmed;
 }

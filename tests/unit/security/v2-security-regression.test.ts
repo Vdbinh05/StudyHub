@@ -479,6 +479,8 @@ describe("Security Regression: CSP/HSTS, Redirects, Sanitization & Route Defense
       "\\evil.com",
       "https://evil.com/dashboard",
       "javascript:alert(1)",
+      "/dashboard\\segment",
+      "/dashboard\t?tab=account",
       "/dashboard\r\nSet-Cookie: a=b",
       "/dashboard\x00evil",
     ];
@@ -489,10 +491,8 @@ describe("Security Regression: CSP/HSTS, Redirects, Sanitization & Route Defense
       "/exams/new?preset=1",
     );
 
-    // Login form client sanitizer must also explicitly block /\ and \
-    expect(loginFormSrc).toContain('!trimmed.startsWith("//")');
-    expect(loginFormSrc).toContain('!trimmed.startsWith("/\\\\")');
-    expect(loginFormSrc).toContain('!trimmed.includes("\\\\")');
+    expect(loginFormSrc).toContain('from "@/lib/auth/redirect"');
+    expect(loginFormSrc).toContain('isSafeRelativeRedirect(searchParams.get("next"))');
   });
 
   it("SEC-018 & SEC-021: strips PostgREST filter operators and enforces streaming JSON body caps (413)", async () => {

@@ -1023,6 +1023,8 @@ runLive(
       const eventBRevocableOkId = randomUUID();
       const eventBRevokedId = randomUUID();
       const eventAXssNoteId = randomUUID();
+      const syncHeadersA = { "Content-Type": "application/json", "X-StudyHub-Sync-User": userAId };
+      const syncHeadersB = { "Content-Type": "application/json", "X-StudyHub-Sync-User": userBId };
 
       // User A saves checkpoint + syncs an answer+confidence event
       if (LIVE_API_BASE_URL) {
@@ -1045,11 +1047,38 @@ runLive(
         );
         expect(cpRes.status).toBe(200);
 
+        const staleTabEventId = randomUUID();
+        const staleTabRes = await apiFetch(
+          "/api/sync/events",
+          {
+            method: "POST",
+            headers: syncHeadersA,
+            body: JSON.stringify({
+              events: [{
+                event_id: staleTabEventId,
+                event_type: "star",
+                study_set_id: setASharedViewerId,
+                question_id: qASharedViewerId,
+                client_timestamp: new Date().toISOString(),
+                payload: { starred: true },
+              }],
+            }),
+          },
+          cookieB,
+        );
+        expect(staleTabRes.status).toBe(401);
+        const staleTabWrite = await clientB
+          .from("learning_sync_events")
+          .select("event_id")
+          .eq("event_id", staleTabEventId);
+        expect(staleTabWrite.error).toBeNull();
+        expect(staleTabWrite.data).toEqual([]);
+
         const syncARes = await apiFetch(
           "/api/sync/events",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: syncHeadersA,
             body: JSON.stringify({
               events: [
                 {
@@ -1148,7 +1177,7 @@ runLive(
               "/api/sync/events",
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: syncHeadersA,
                 body: JSON.stringify({
                   events: [
                     {
@@ -1183,7 +1212,7 @@ runLive(
               "/api/sync/events",
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: syncHeadersB,
                 body: JSON.stringify({
                   events: [
                     {
@@ -1227,7 +1256,7 @@ runLive(
               "/api/sync/events",
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: syncHeadersB,
                 body: JSON.stringify({
                   events: [
                     {
@@ -1276,7 +1305,7 @@ runLive(
               "/api/sync/events",
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: syncHeadersB,
                 body: JSON.stringify({
                   events: [
                     {
@@ -1324,7 +1353,7 @@ runLive(
           "/api/sync/events",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: syncHeadersA,
             body: JSON.stringify({
               events: [
                 {

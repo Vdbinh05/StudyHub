@@ -18,7 +18,9 @@ export function createClient(): SupabaseClient<Database> {
   if (!env) {
     throw new Error(SUPABASE_NOT_CONFIGURED_MESSAGE);
   }
-  return createBrowserClient<Database>(env.url, env.publishableKey);
+  return createBrowserClient<Database>(env.url, env.publishableKey, {
+    cookieOptions: { secure: typeof window !== "undefined" && window.location.protocol === "https:" },
+  });
 }
 
 /**
@@ -29,5 +31,7 @@ export function tryCreateClient(): SupabaseClient<Database> | null {
   if (!env) {
     return null;
   }
-  return createBrowserClient<Database>(env.url, env.publishableKey);
+  return createBrowserClient<Database>(env.url, env.publishableKey, {
+    cookieOptions: { secure: typeof window !== "undefined" && window.location.protocol === "https:" },
+  });
 }

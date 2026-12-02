@@ -1640,14 +1640,17 @@ test.describe("StudyHub V3.0 Complete Learning Edition — Live E2E Verification
     // Fetch caller's current progress_generation (V3-T4 reset bumps it from 1 -> 2!)
     const prefRes = await page.request.get("/api/preferences");
     expect(prefRes.status()).toBe(200);
-    const currentGen = Number(
-      ((await prefRes.json()).data as { progress_generation?: number })
-        .progress_generation ?? 1,
-    );
+    const preferences = (await prefRes.json()).data as {
+      user_id: string;
+      progress_generation?: number;
+    };
+    const currentGen = Number(preferences.progress_generation ?? 1);
+    const syncHeaders = { "X-StudyHub-Sync-User": preferences.user_id };
 
     // If generation > 1, also prove `ignored_stale_reset` live on PostgreSQL 17.12!
     if (currentGen > 1) {
       const staleRes = await page.request.post("/api/sync/events", {
+        headers: syncHeaders,
         data: {
           events: [
             {
@@ -1684,14 +1687,14 @@ test.describe("StudyHub V3.0 Complete Learning Edition — Live E2E Verification
         },
       ],
     };
-    const sync1 = await page.request.post("/api/sync/events", { data: syncPayload });
+    const sync1 = await page.request.post("/api/sync/events", { headers: syncHeaders, data: syncPayload });
     expect(sync1.status()).toBe(200);
     const sync1Json = (await sync1.json()).data as {
       results: Array<{ status: string }>;
     };
     expect(sync1Json.results[0].status).toBe("applied");
 
-    const sync2 = await page.request.post("/api/sync/events", { data: syncPayload });
+    const sync2 = await page.request.post("/api/sync/events", { headers: syncHeaders, data: syncPayload });
     expect(sync2.status()).toBe(200);
     const sync2Json = (await sync2.json()).data as {
       results: Array<{ status: string }>;

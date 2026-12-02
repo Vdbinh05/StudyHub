@@ -1,20 +1,9 @@
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { tryCreateClient } from "@/lib/supabase/server";
+import { createAuthUpstream } from "@/lib/auth/server-request";
+import { getAuthRequestOrigin } from "@/lib/auth/request-origin";
+import { authConfirmSchema } from "@/lib/validation/auth";
 import { isSafeRelativeRedirect } from "@/lib/security/authz";
-import {
-  enforceDistributedRateLimit,
-  RATE_LIMITS,
-} from "@/lib/security/rate-limit";
-
-const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
-  "signup",
-  "invite",
-  "magiclink",
-  "recovery",
-  "email_change",
-  "email",
-]);
+import { limitAuthRequest } from "@/lib/security/auth-rate-limit";
 
 function redirectNoStore(url: string): NextResponse {
   const res = NextResponse.redirect(url);
@@ -23,37 +12,28 @@ function redirectNoStore(url: string): NextResponse {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const limited = await enforceDistributedRateLimit(
-    request,
-    RATE_LIMITS.AUTH_ACTION,
-  );
+  const limited = await limitAuthRequest(request, "confirm");
   if (limited) {
     limited.headers.set("Cache-Control", "no-store");
     return limited;
   }
 
-  const { searchParams, origin } = new URL(request.url);
-  const tokenHash = searchParams.get("token_hash");
-  const rawType = searchParams.get("type");
-  const safeNext = isSafeRelativeRedirect(searchParams.get("next"), "/dashboard");
+  const { searchParams } = request.nextUrl;
+  const origin = getAuthRequestOrigin(request) ?? request.nextUrl.origin;
+  const input = authConfirmSchema.safeParse(Object.fromEntries(searchParams));
+  if (!input.success) return redirectNoStore(`${origin}/login?error=confirmation_failed`);
+  const { token_hash, type, next } = input.data;
+  const safeNext = isSafeRelativeRedirect(next, "/dashboard");
 
-  const supabase = await tryCreateClient();
+  const { client: supabase } = await createAuthUpstream(request);
   if (!supabase) {
     return redirectNoStore(`${origin}/login?error=supabase_not_configured`);
   }
 
-  if (tokenHash && rawType && ALLOWED_OTP_TYPES.has(rawType as EmailOtpType)) {
-    const { error } = await supabase.auth.verifyOtp({
-      type: rawType as EmailOtpType,
-      token_hash: tokenHash,
-    });
-
-    if (!error) {
-      if (rawType === "recovery") {
-        return redirectNoStore(`${origin}/reset-password`);
-      }
-      return redirectNoStore(`${origin}${safeNext}`);
-    }
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash });
+  if (!error) {
+    if (type === "recovery") return redirectNoStore(`${origin}/reset-password`);
+    return redirectNoStore(`${origin}${safeNext}`);
   }
 
   return redirectNoStore(`${origin}/login?error=confirmation_failed`);

@@ -21,6 +21,7 @@ export interface ExamTimerProps {
 }
 
 const EXPIRE_RETRY_DELAY_MS = 5_000;
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /**
  * Isolated memoized countdown timer leaf.
@@ -81,6 +82,7 @@ export const ExamTimer = React.memo(function ExamTimer({
     }
 
     let cancelled = false;
+    let tickTimer: number | undefined;
 
     const triggerExpire = () => {
       if (cancelled || !activeRef.current || expiredTriggeredRef.current) return;
@@ -121,6 +123,8 @@ export const ExamTimer = React.memo(function ExamTimer({
     };
 
     const tick = () => {
+      window.clearTimeout(tickTimer);
+      tickTimer = undefined;
       const remMs = calculateRemainingMs(
         expiresAtIso,
         Date.now(),
@@ -128,6 +132,16 @@ export const ExamTimer = React.memo(function ExamTimer({
       );
       if (remMs === null) return;
       const secs = Math.max(0, Math.ceil(remMs / 1000));
+
+      if (document.visibilityState === "hidden") {
+        // Preserve the deadline without rendering every remaining second in the background.
+        if (secs > 0) {
+          tickTimer = window.setTimeout(tick, Math.min(remMs, MAX_TIMEOUT_MS));
+        } else {
+          triggerExpire();
+        }
+        return;
+      }
 
       setRemainingSeconds((prev) => (prev === secs ? prev : secs));
 
@@ -156,9 +170,16 @@ export const ExamTimer = React.memo(function ExamTimer({
         );
       }
 
-      if (secs <= 0 && !expiredTriggeredRef.current) {
+      if (secs > 0) {
+        const untilNextSecond = remMs % 1000 || 1000;
+        tickTimer = window.setTimeout(tick, untilNextSecond);
+      } else {
         triggerExpire();
       }
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) tick();
     };
 
     const handleOnline = () => {
@@ -167,22 +188,24 @@ export const ExamTimer = React.memo(function ExamTimer({
         Date.now(),
         serverClockOffsetMs,
       );
-      if (remMs !== null && remMs <= 0 && activeRef.current) {
-        if (retryTimerRef.current) {
-          clearTimeout(retryTimerRef.current);
-          retryTimerRef.current = null;
-        }
+      if (remMs === null || remMs > 0 || !activeRef.current) return;
+      if (retryTimerRef.current !== null) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
         expiredTriggeredRef.current = false;
-        triggerExpire();
       }
+      triggerExpire();
     };
 
     tick();
-    const interval = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("pageshow", handlePageShow);
     window.addEventListener("online", handleOnline);
     return () => {
       cancelled = true;
-      clearInterval(interval);
+      window.clearTimeout(tickTimer);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("pageshow", handlePageShow);
       window.removeEventListener("online", handleOnline);
       if (retryTimerRef.current) {
         clearTimeout(retryTimerRef.current);

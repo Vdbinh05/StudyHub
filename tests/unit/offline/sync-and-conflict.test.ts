@@ -88,6 +88,84 @@ afterEach(async () => {
 });
 
 describe("Sync Queue & Conflict Resolver (`src/lib/offline/sync-queue.ts` + `conflict-resolver.ts`)", () => {
+  it("keeps an empty or background queue dormant and preserves queued progress until foreground", async () => {
+    const onStart = vi.fn();
+    const fetcher = vi.fn();
+    const empty = await syncPendingEvents(USER_ID, { fetcher, onStart });
+    expect(empty.status).toBe("idle");
+    expect(onStart).not.toHaveBeenCalled();
+
+    const event = await enqueueOfflineEvent(USER_ID, {
+      event_type: "star",
+      study_set_id: SET_ID,
+      question_id: Q_1,
+      payload: { starred: true },
+    });
+    const hidden = await syncPendingEvents(USER_ID, { fetcher, onStart, canStart: () => false });
+    expect(hidden.status).toBe("idle");
+    expect(onStart).not.toHaveBeenCalled();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect((await listSyncQueue(USER_ID)).map((item) => item.event_id)).toEqual([event.event_id]);
+
+    fetcher.mockResolvedValue(Response.json({
+      data: {
+        results: [{ event_id: event.event_id, status: "applied" }],
+        server_now: "2026-12-01T12:30:00.000Z",
+        current_progress_generation: 1,
+      },
+    }));
+    const visible = await syncPendingEvents(USER_ID, { fetcher, onStart, canStart: () => true });
+    expect(visible.appliedCount).toBe(1);
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await listSyncQueue(USER_ID)).toEqual([]);
+  });
+
+  it("finishes the current sync batch and leaves the next batch queued if the page hides", async () => {
+    for (let index = 0; index < 101; index += 1) {
+      await enqueueOfflineEvent(USER_ID, {
+        event_type: "answer",
+        study_set_id: SET_ID,
+        question_id: Q_1,
+        payload: { is_correct: true, mode: "practice" },
+      });
+    }
+    let visible = true;
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      visible = false;
+      const payload = JSON.parse(String(init?.body)) as { events: LearningSyncEventInput[] };
+      return Response.json({
+        data: {
+          results: payload.events.map(({ event_id }, index) => ({
+            event_id,
+            status: payload.events.length === 100 && index === 0 ? "ignored_stale_reset" : "applied",
+          })),
+          server_now: "2026-12-01T12:30:00.000Z",
+          current_progress_generation: 4,
+        },
+      });
+    });
+
+    const partial = await syncPendingEvents(USER_ID, { fetcher, canStart: () => visible });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(partial).toMatchObject({
+      status: "success",
+      appliedCount: 99,
+      staleResetCount: 1,
+      remainingPendingCount: 1,
+    });
+    expect(await listSyncQueue(USER_ID)).toHaveLength(1);
+    const committedMeta = await getSyncMeta(USER_ID);
+    expect(committedMeta.last_sync_status).toBe("success");
+    expect(committedMeta.current_progress_generation).toBe(4);
+    expect(committedMeta.stale_reset_notices).toHaveLength(1);
+
+    visible = true;
+    const resumed = await syncPendingEvents(USER_ID, { fetcher, canStart: () => visible });
+    expect(resumed).toMatchObject({ status: "success", appliedCount: 1, remainingPendingCount: 0 });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("enqueues events with stable UUIDs, syncs idempotently, and clears applied/duplicate_ignored items", async () => {
     const e1 = await enqueueOfflineEvent(USER_ID, {
       event_type: "answer",
@@ -201,6 +279,59 @@ describe("Sync Queue & Conflict Resolver (`src/lib/offline/sync-queue.ts` + `con
     });
     expect(second.status).toBe("success");
     expect(second.appliedCount).toBe(1);
+    expect(await listSyncQueue(USER_ID)).toEqual([]);
+  });
+
+  it("keeps automatic and manual sync bound to the account that queued the event", async () => {
+    const event = await enqueueOfflineEvent(USER_ID, {
+      event_type: "answer",
+      study_set_id: SET_ID,
+      question_id: Q_1,
+      payload: { is_correct: true },
+    });
+    let signedInUserId = "22222222-2222-4222-8222-222222222222";
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const expectedUserId = new Headers(init?.headers).get("X-StudyHub-Sync-User");
+      const body = JSON.parse(String(init?.body)) as { events: LearningSyncEventInput[] };
+      expect(expectedUserId).toBe(USER_ID);
+      expect(body.events.map((item) => item.event_id)).toEqual([event.event_id]);
+
+      if (expectedUserId !== signedInUserId) {
+        return Response.json({ error: { code: "UNAUTHORIZED" } }, { status: 401 });
+      }
+      return Response.json({
+        data: {
+          results: [{ event_id: event.event_id, status: "applied" }],
+          server_now: "2026-12-01T12:30:00.000Z",
+          current_progress_generation: 1,
+        },
+      });
+    });
+
+    await expect(syncPendingEvents(USER_ID, { fetcher })).resolves.toMatchObject({
+      status: "auth_required", remainingPendingCount: 1,
+    });
+    await expect(syncPendingEvents(USER_ID, { fetcher })).resolves.toMatchObject({
+      status: "auth_required", remainingPendingCount: 1,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    await expect(syncPendingEvents(USER_ID, { fetcher, force: true })).resolves.toMatchObject({
+      status: "auth_required", remainingPendingCount: 1,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(await listSyncQueue(USER_ID)).toMatchObject([{
+      event_id: event.event_id,
+      attempt_count: 0,
+      queue_status: "auth_required",
+      next_retry_at: null,
+      payload: event.payload,
+    }]);
+
+    signedInUserId = USER_ID;
+    await expect(syncPendingEvents(USER_ID, { fetcher, force: true })).resolves.toMatchObject({
+      status: "success", appliedCount: 1, remainingPendingCount: 0,
+    });
     expect(await listSyncQueue(USER_ID)).toEqual([]);
   });
 

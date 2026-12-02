@@ -342,17 +342,21 @@ export function PwaProvider({
     userId: string;
     summary: SyncQueueSummary;
   } | null>(null);
-  const [isSyncing, setIsSyncing] = React.useState(false);
+  const [syncingUserId, setSyncingUserId] = React.useState<string | null>(null);
   const [offlineRevision, setOfflineRevision] = React.useState(0);
 
   // Initialize from stored pointer so an account transition on fresh mount (userA -> userB)
   // ALWAYS closes userA's IndexedDB handle before opening userB's partition (`SEC-01`).
   const prevUserIdRef = React.useRef<string | null>(readStoredActiveUserId());
   const partitionSwitchPromiseRef = React.useRef<Promise<void>>(Promise.resolve());
+  const syncInFlightRef = React.useRef(
+    new Map<string, Promise<SyncRunOutcome | null>>(),
+  );
   const reloadingForUpdateRef = React.useRef(false);
 
   // Strictly trust server-verified explicitUserId when provided (never fall back to stale localStorage)
   const activeUserId = hasExplicitUserId ? explicitUserId : resolvedUserId;
+  const isSyncing = activeUserId !== null && syncingUserId === activeUserId;
   // User-tagged syncSummary derivation prevents any 1-frame cross-account flash (`SEC-01`)
   const syncSummary =
     activeUserId && syncSummaryEntry?.userId === activeUserId
@@ -366,9 +370,14 @@ export function PwaProvider({
   const activeUserIdRef = React.useRef<string | null>(activeUserId);
   const isExamActiveRef = React.useRef<boolean>(isExamActive);
   const pendingSyncCountRef = React.useRef<number>(pendingSyncCount);
+  const offlineControlsVisibleRef = React.useRef(false);
+  const pendingLearningInvalidationRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     activeUserIdRef.current = activeUserId;
+    if (pendingLearningInvalidationRef.current !== activeUserId) {
+      pendingLearningInvalidationRef.current = null;
+    }
   }, [activeUserId]);
 
   React.useEffect(() => {
@@ -378,6 +387,14 @@ export function PwaProvider({
   React.useEffect(() => {
     pendingSyncCountRef.current = pendingSyncCount;
   }, [pendingSyncCount]);
+
+  React.useEffect(() => {
+    // Keep download controls and the offline manager fresh across tabs.
+    offlineControlsVisibleRef.current =
+      pathname === "/offline" ||
+      pathname === "/settings" ||
+      /^\/sets\/[^/]+$/.test(pathname ?? "");
+  }, [pathname]);
 
   // Capture beforeinstallprompt & appinstalled lifecycle events
   React.useEffect(() => {
@@ -687,31 +704,62 @@ export function PwaProvider({
   }, [activeUserId]);
 
   const syncNow = React.useCallback(
-    async (force: boolean = false): Promise<SyncRunOutcome | null> => {
-      if (!activeUserId || !getOnlineSnapshot()) {
-        return null;
-      }
-      setIsSyncing(true);
-      try {
-        await partitionSwitchPromiseRef.current;
-        if (activeUserIdRef.current !== activeUserId || !getOnlineSnapshot()) {
-          return null;
-        }
-        const { syncPendingEvents } = await import("@/lib/offline/sync-queue");
-        const outcome = await syncPendingEvents(activeUserId, { force });
-        if (activeUserIdRef.current !== activeUserId) {
+    (force: boolean = false): Promise<SyncRunOutcome | null> => {
+      const canStart = () =>
+        activeUserIdRef.current === activeUserId &&
+        getOnlineSnapshot() &&
+        (force || document.visibilityState !== "hidden");
+      if (!activeUserId || !canStart()) return Promise.resolve(null);
+
+      const existing = syncInFlightRef.current.get(activeUserId);
+      if (existing) return existing;
+
+      let started = false;
+      const run = (async () => {
+        try {
+          await partitionSwitchPromiseRef.current;
+          if (!canStart()) return null;
+          const { syncPendingEvents } = await import("@/lib/offline/sync-queue");
+          if (!canStart()) return null;
+          const outcome = await syncPendingEvents(activeUserId, {
+            force,
+            canStart,
+            onStart: () => {
+              started = true;
+              setSyncingUserId(activeUserId);
+            },
+          });
+          if (activeUserIdRef.current !== activeUserId) return outcome;
+          if (outcome.appliedCount > 0 && queryClient) {
+            pendingLearningInvalidationRef.current = activeUserId;
+          }
+          if (
+            queryClient &&
+            pendingLearningInvalidationRef.current === activeUserId &&
+            document.visibilityState !== "hidden"
+          ) {
+            pendingLearningInvalidationRef.current = null;
+            await invalidateLearningCaches(queryClient);
+          }
+          const summaryMayHaveChanged =
+            offlineControlsVisibleRef.current ||
+            outcome.status !== "idle" ||
+            outcome.remainingPendingCount !== pendingSyncCountRef.current;
+          if (started || force || (canStart() && summaryMayHaveChanged)) {
+            await refreshOfflineState();
+          }
           return outcome;
+        } catch {
+          return null;
+        } finally {
+          syncInFlightRef.current.delete(activeUserId);
+          if (started) {
+            setSyncingUserId((current) => (current === activeUserId ? null : current));
+          }
         }
-        if (outcome.appliedCount > 0 && queryClient) {
-          await invalidateLearningCaches(queryClient);
-        }
-        await refreshOfflineState();
-        return outcome;
-      } catch {
-        return null;
-      } finally {
-        setIsSyncing(false);
-      }
+      })();
+      syncInFlightRef.current.set(activeUserId, run);
+      return run;
     },
     [activeUserId, queryClient, refreshOfflineState],
   );
@@ -723,43 +771,53 @@ export function PwaProvider({
     }
 
     let active = true;
-    const cancelDeferred = scheduleAfterLoadIdle(() => {
-      void (async () => {
-        try {
-          await partitionSwitchPromiseRef.current;
-          if (!active || activeUserIdRef.current !== activeUserId) return;
-          const { getSyncQueueSummary } = await import("@/lib/offline/sync-queue");
-          const summary = await getSyncQueueSummary(activeUserId);
-          if (!active || activeUserIdRef.current !== activeUserId) return;
-          setSyncSummaryEntry({ userId: activeUserId, summary });
-          const hasAutoSyncablePending =
-            summary.pendingCount > summary.authRequiredCount;
-          if (isOnline && hasAutoSyncablePending) {
-            await syncNow(false);
-          }
-        } catch {
-          // Ignore IDB errors in restricted environments
-        }
-      })();
-    }, 2500);
-
-    const handleVisibility = () => {
-      if (
-        document.visibilityState === "visible" &&
-        getOnlineSnapshot() &&
-        activeUserIdRef.current === activeUserId
-      ) {
-        void syncNow(false);
+    let initialized = false;
+    let initializing = false;
+    const canRead = () =>
+      active &&
+      activeUserIdRef.current === activeUserId &&
+      document.visibilityState !== "hidden";
+    const initialize = async () => {
+      if (!canRead() || initialized || initializing) return;
+      initializing = true;
+      try {
+        await partitionSwitchPromiseRef.current;
+        if (!canRead()) return;
+        const { getSyncQueueSummary } = await import("@/lib/offline/sync-queue");
+        if (!canRead()) return;
+        const summary = await getSyncQueueSummary(activeUserId);
+        if (!canRead()) return;
+        initialized = true;
+        setSyncSummaryEntry({ userId: activeUserId, summary });
+        if (summary.pendingCount > summary.authRequiredCount) void syncNow(false);
+      } catch {
+        // Ignore IDB errors in restricted environments.
+      } finally {
+        initializing = false;
       }
     };
+    const cancelDeferred = scheduleAfterLoadIdle(() => void initialize(), 2500);
 
-    document.addEventListener("visibilitychange", handleVisibility);
+    const resume = () => {
+      if (!canRead()) return;
+      if (initialized) void syncNow(false);
+      else void initialize();
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) resume();
+    };
+
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
+    window.addEventListener("pageshow", restore);
     return () => {
       active = false;
       cancelDeferred();
-      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("pageshow", restore);
     };
-  }, [activeUserId, isOnline, syncNow]);
+  }, [activeUserId, syncNow]);
 
   const promptInstall = React.useCallback(async () => {
     if (!deferredPrompt) {

@@ -523,6 +523,59 @@ describe("V3.2 Mobile, PWA & Offline Stability Regressions", () => {
     });
   });
 
+  it("waits for foreground before syncing a queued event and coalesces Safari restore signals", async () => {
+    let visibility: DocumentVisibilityState = "hidden";
+    vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
+    setNavigatorOnline(true);
+    const offlineEvent = await enqueueOfflineEvent(USER_A, {
+      event_type: "star",
+      study_set_id: SET_ID,
+      question_id: Q_IMG_CHOICE,
+      payload: { starred: true },
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      Response.json({
+        data: {
+          results: [{ event_id: offlineEvent.event_id, status: "applied" }],
+          server_now: "2026-12-01T00:00:00.000Z",
+          current_progress_generation: 1,
+        },
+      }),
+    );
+    const syncingStates: boolean[] = [];
+    function SyncState() {
+      const { isSyncing } = usePwa();
+      React.useEffect(() => { syncingStates.push(isSyncing); }, [isSyncing]);
+      return null;
+    }
+
+    render(
+      <I18nProvider defaultLocale="en">
+        <PwaProvider userId={USER_A}>
+          <SyncState />
+        </PwaProvider>
+      </I18nProvider>,
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      expect(await listSyncQueue(USER_A)).toHaveLength(1);
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(syncingStates).toEqual([false]);
+
+    await act(async () => {
+      visibility = "visible";
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(async () => expect(await listSyncQueue(USER_A)).toEqual([]));
+    await waitFor(() => expect(syncingStates).toEqual([false, true, false]));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith("/api/sync/events", expect.objectContaining({ method: "POST" }));
+  });
+
   it("V32-042 (MEM-03): removes Service Worker updatefound, statechange, and controllerchange listeners cleanly on unmount", async () => {
     let updateFoundCb: (() => void) | null = null;
     const installingRemove = vi.fn();
