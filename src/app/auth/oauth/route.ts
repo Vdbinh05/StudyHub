@@ -1,3 +1,4 @@
+import { isManualIdentityLinkingVerified } from "@/lib/auth/connections";
 import { authPost, safeAuthError } from "@/lib/auth/server-request";
 import { getSocialProviders } from "@/lib/auth/social-config";
 import { allowedOAuthStartUrl, CONNECTED_ACCOUNTS_PATH, OAUTH_CALLBACK, OAUTH_COOKIE } from "@/lib/auth/social-flow";
@@ -14,6 +15,9 @@ export const POST = authPost("social", oauthStartSchema, async ({ provider, mode
   const linking = mode === "link";
   let userId: string | null = null;
   if (linking) {
+    if (!isManualIdentityLinkingVerified()) {
+      return apiError("AUTH_METHOD_UNAVAILABLE", "Manual account linking is unavailable.", 503);
+    }
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || user.is_anonymous) return apiError("AUTH_REQUIRED", "Sign in before linking an account.", 401);
     const limited = await limitAuthTarget(request, "social", user.id);
@@ -21,7 +25,12 @@ export const POST = authPost("social", oauthStartSchema, async ({ provider, mode
     userId = user.id;
   }
 
-  const options = { redirectTo: new URL(OAUTH_CALLBACK, upstream.origin).href, skipBrowserRedirect: true };
+  const options = {
+    redirectTo: new URL(OAUTH_CALLBACK, upstream.origin).href,
+    skipBrowserRedirect: true,
+    // Ask Google for an ID token so GoTrue can verify the Workspace hd claim.
+    ...(provider === "google" ? { scopes: "openid" } : {}),
+  };
   const result = linking
     ? await supabase.auth.linkIdentity({ provider, options })
     : await supabase.auth.signInWithOAuth({ provider, options });

@@ -108,7 +108,7 @@ export const enDictionary: Dictionary = {
     oauthExpired: "The authentication session expired or is invalid. Please try again.",
     oauthEmailConflict: "This account could not be used. Sign in to StudyHub with your current method to check your linked accounts.",
     oauthVerifyEmail: "Verify your email with the provider or check your inbox before trying again.",
-    oauthFailed: "Unable to finish authentication with the provider. Please try again.",
+    oauthFailed: "We couldn’t complete authentication with the provider. If you already have a StudyHub account, sign in with your email and password.",
     connectedAccounts: "Connected accounts",
     connectedAccountsDesc: "Manage the sign-in methods linked to this StudyHub account.",
     connectProvider: "Link {{provider}}",

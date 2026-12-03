@@ -45,6 +45,7 @@ export function ConnectedAccounts({ providers }: { providers: readonly SocialPro
 
   const pending = query.isPending || request.busy;
   const disabled = pending || query.isError || request.waiting;
+  const connections = query.data;
   return (
     <Card>
       <CardHeader>
@@ -64,27 +65,29 @@ export function ConnectedAccounts({ providers }: { providers: readonly SocialPro
           </Button>
         )}
         {pending && <Loader2 className="text-muted-foreground size-4 motion-safe:animate-spin" aria-hidden="true" />}
-        {query.data?.identities.map((identity) => (
+        {connections?.identities.map((identity) => (
           <div key={identity.id} className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm">
               <ProviderMark provider={identity.provider} />
               {providerNames[identity.provider]} · {t("auth.linkedProvider")}
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={disabled || !query.data?.hasEmailFallback}
-              onClick={() => void disconnect(identity.provider, identity.id)}
-            >
-              {t("auth.disconnectProvider", { provider: providerNames[identity.provider] })}
-            </Button>
+            {connections.manualLinkingAvailable && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={disabled || !connections.hasEmailFallback}
+                onClick={() => void disconnect(identity.provider, identity.id)}
+              >
+                {t("auth.disconnectProvider", { provider: providerNames[identity.provider] })}
+              </Button>
+            )}
           </div>
         ))}
-        {Boolean(query.data?.identities.length) && !query.data?.hasEmailFallback && (
+        {connections?.manualLinkingAvailable && connections.identities.length > 0 && !connections.hasEmailFallback && (
           <p className="text-muted-foreground text-sm">{t("auth.keepAuthMethod")}</p>
         )}
-        {query.data && providers.filter((provider) => !query.data.identities.some((identity) => identity.provider === provider)).map((provider) => (
+        {connections?.manualLinkingAvailable && providers.filter((provider) => !connections.identities.some((identity) => identity.provider === provider)).map((provider) => (
           <Button key={provider} type="button" variant="outline" className="mr-2 min-h-11" disabled={disabled} onClick={() => void connect(provider)}>
             <ProviderMark provider={provider} />
             {t("auth.connectProvider", { provider: providerNames[provider] })}

@@ -1,10 +1,13 @@
-import { connectedIdentities } from "@/lib/auth/connections";
+import { connectedIdentities, isManualIdentityLinkingVerified } from "@/lib/auth/connections";
 import { authPost, safeAuthError } from "@/lib/auth/server-request";
 import { limitAuthTarget } from "@/lib/security/auth-rate-limit";
 import { apiError, apiSuccess } from "@/lib/security/errors";
 import { unlinkIdentitySchema } from "@/lib/validation/auth";
 
 export const POST = authPost("disconnect", unlinkIdentitySchema, async ({ identityId }, supabase, request, upstream) => {
+  if (!isManualIdentityLinkingVerified()) {
+    return apiError("AUTH_METHOD_UNAVAILABLE", "Manual account linking is unavailable.", 503);
+  }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || user.is_anonymous) return apiError("AUTH_REQUIRED", "Sign in to manage accounts.", 401);
 

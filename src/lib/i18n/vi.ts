@@ -106,7 +106,7 @@ export const viDictionary = {
     oauthExpired: "Phiên xác thực đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.",
     oauthEmailConflict: "Không thể dùng tài khoản này. Hãy đăng nhập vào StudyHub bằng phương thức hiện tại để kiểm tra liên kết.",
     oauthVerifyEmail: "Vui lòng xác nhận email với nhà cung cấp hoặc kiểm tra hộp thư rồi thử lại.",
-    oauthFailed: "Không thể hoàn tất xác thực qua nhà cung cấp. Vui lòng thử lại.",
+    oauthFailed: "Không thể hoàn tất xác thực qua nhà cung cấp. Nếu đã có tài khoản StudyHub, hãy đăng nhập bằng email và mật khẩu.",
     connectedAccounts: "Tài khoản liên kết",
     connectedAccountsDesc: "Quản lý các phương thức đăng nhập đã liên kết với tài khoản StudyHub này.",
     connectProvider: "Liên kết {{provider}}",

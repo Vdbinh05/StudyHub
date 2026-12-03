@@ -63,6 +63,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
   vi.stubEnv("STUDYHUB_SOCIAL_AUTH_PROVIDERS", "google,facebook,apple");
   vi.stubEnv("STUDYHUB_SOCIAL_IDENTITY_POLICY_VERIFIED", "true");
+  vi.stubEnv("STUDYHUB_MANUAL_IDENTITY_LINKING_VERIFIED", undefined);
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () =>
     Response.json({ external: { google: true, facebook: true, apple: true } }),
   ));
@@ -102,7 +103,12 @@ describe("Social authentication redirects with mocked Supabase", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ data: { url: `${supabaseOrigin}/auth/v1/authorize?provider=${provider}` } });
     expect(auth.signInWithOAuth).toHaveBeenCalledWith({
-      provider, options: { redirectTo: `${origin}${OAUTH_CALLBACK}`, skipBrowserRedirect: true },
+      provider,
+      options: {
+        redirectTo: `${origin}${OAUTH_CALLBACK}`,
+        skipBrowserRedirect: true,
+        ...(provider === "google" ? { scopes: "openid" } : {}),
+      },
     });
     const cookie = response.cookies.get(OAUTH_COOKIE);
     expect(cookie).toMatchObject({ secure: true, httpOnly: true, path: OAUTH_CALLBACK, sameSite: "lax", maxAge: 600 });
@@ -141,6 +147,7 @@ describe("Social authentication redirects with mocked Supabase", () => {
   });
 
   it("requires an existing session at start and keeps explicit links attached to that UUID", async () => {
+    vi.stubEnv("STUDYHUB_MANUAL_IDENTITY_LINKING_VERIFIED", "true");
     auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null });
     expect((await startOAuth(requestStart({ provider: "google", mode: "link" }))).status).toBe(401);
     expect(auth.linkIdentity).not.toHaveBeenCalled();
@@ -151,6 +158,10 @@ describe("Social authentication redirects with mocked Supabase", () => {
     const transaction: unknown = JSON.parse(cookie?.value ?? "null");
     expect(transaction).toMatchObject({ userId, provider: "google" });
     expect(auth.linkIdentity).toHaveBeenCalledTimes(1);
+    expect(auth.linkIdentity).toHaveBeenCalledWith({
+      provider: "google",
+      options: { redirectTo: `${origin}${OAUTH_CALLBACK}`, skipBrowserRedirect: true, scopes: "openid" },
+    });
 
     auth.getUser.mockResolvedValueOnce({ data: { user: { id: differentUser } } });
     const invalid = await finishOAuth(requestCallback("code=unexpected", transaction));
@@ -177,6 +188,7 @@ describe("Social authentication redirects with mocked Supabase", () => {
   });
 
   it("requires an authenticated identity and independently recoverable email before unlinking", async () => {
+    vi.stubEnv("STUDYHUB_MANUAL_IDENTITY_LINKING_VERIFIED", "true");
     auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null });
     const rejectedList = await listConnections(new Request(`${origin}/auth/connections`));
     expect(rejectedList.status).toBe(401);
@@ -194,7 +206,22 @@ describe("Social authentication redirects with mocked Supabase", () => {
 
     const removed = await removeConnection(requestRemoval(googleIdentity.identity_id));
     expect(removed.status).toBe(200);
-    expect(await removed.json()).toEqual({ data: { identities: [], hasEmailFallback: true } });
+    expect(await removed.json()).toEqual({
+      data: { identities: [], hasEmailFallback: true, manualLinkingAvailable: true },
+    });
     expect(auth.unlinkIdentity).toHaveBeenCalledExactlyOnceWith(googleIdentity);
+  });
+
+  it("lists connected identities but keeps manual mutations unavailable by default", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: userId, identities: [googleIdentity] } } });
+    const listing = await listConnections(new Request(`${origin}/auth/connections`));
+    expect(await listing.json()).toMatchObject({
+      data: { identities: [{ id: googleIdentity.identity_id, provider: "google" }], manualLinkingAvailable: false },
+    });
+    expect((await startOAuth(requestStart({ provider: "google", mode: "link" }))).status).toBe(503);
+    expect((await removeConnection(requestRemoval(googleIdentity.identity_id))).status).toBe(503);
+    expect(auth.linkIdentity).not.toHaveBeenCalled();
+    expect(auth.unlinkIdentity).not.toHaveBeenCalled();
+    expect((await startOAuth(requestStart({ provider: "google" }))).status).toBe(200);
   });
 });

@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { User } from "@supabase/supabase-js";
 import { oauthProviderSchema, type SocialProvider } from "@/lib/validation/auth";
 
@@ -9,6 +11,11 @@ export interface ConnectedIdentity {
 export interface ConnectedIdentities {
   identities: ConnectedIdentity[];
   hasEmailFallback: boolean;
+  manualLinkingAvailable: boolean;
+}
+
+export function isManualIdentityLinkingVerified(): boolean {
+  return process.env.STUDYHUB_MANUAL_IDENTITY_LINKING_VERIFIED === "true";
 }
 
 export function connectedIdentities(user: User): ConnectedIdentities {
@@ -20,5 +27,6 @@ export function connectedIdentities(user: User): ConnectedIdentities {
     identities,
     hasEmailFallback: Boolean(user.email_confirmed_at && user.email
       && user.identities?.some((identity) => identity.provider === "email")),
+    manualLinkingAvailable: isManualIdentityLinkingVerified(),
   };
 }
