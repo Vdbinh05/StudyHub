@@ -15,10 +15,12 @@ export interface WriteNormalizationOptions {
 
 export interface WriteGradeOptions extends WriteNormalizationOptions {
   strict?: boolean;
+  allowTypos?: boolean;
 }
 
 export interface WriteGradeResult {
   isCorrect: boolean;
+  isApproximate?: true;
   matchedAnswer: string | null;
   normalizedUserAnswer: string;
 }
@@ -37,7 +39,6 @@ function stripDiacritics(input: string): string {
 
 /**
  * Deterministically normalize a typed text answer according to explicit flags.
- * Zero fuzzy matching or Levenshtein guessing.
  */
 export function normalizeWriteText(
   input: string,
@@ -139,6 +140,49 @@ export function normalizeShortAnswerSqlCompatible(
 }
 
 /**
+ * Allow up to one edit per ten characters, counting adjacent swaps as one edit.
+ */
+function isWithinTypoTolerance(user: string, target: string): boolean {
+  // Keep numbers and codes exact and bound the work for long pasted answers.
+  if (!user || !target || /\p{N}/u.test(user) || /\p{N}/u.test(target)) return false;
+
+  const userChars = Array.from(user);
+  const targetChars = Array.from(target);
+  const length = Math.max(userChars.length, targetChars.length);
+  const maxEdits = Math.floor(length / 10);
+  if (length > 256 || maxEdits === 0 || Math.abs(userChars.length - targetChars.length) > maxEdits) {
+    return false;
+  }
+
+  let twoRowsBack: number[] = [];
+  let previous = Array.from({ length: targetChars.length + 1 }, (_, i) => i);
+
+  for (let row = 1; row <= userChars.length; row += 1) {
+    const current = [row];
+    for (let column = 1; column <= targetChars.length; column += 1) {
+      const substitution = userChars[row - 1] === targetChars[column - 1] ? 0 : 1;
+      let distance = Math.min(
+        previous[column] + 1,
+        current[column - 1] + 1,
+        previous[column - 1] + substitution,
+      );
+      if (
+        row > 1 && column > 1 &&
+        userChars[row - 1] === targetChars[column - 2] &&
+        userChars[row - 2] === targetChars[column - 1]
+      ) {
+        distance = Math.min(distance, twoRowsBack[column - 2] + 1);
+      }
+      current.push(distance);
+    }
+    twoRowsBack = previous;
+    previous = current;
+  }
+
+  return previous[targetChars.length] <= maxEdits;
+}
+
+/**
  * Deterministically grade a user's written answer against pre-defined accepted answers.
  */
 export function gradeWriteAnswer(
@@ -163,6 +207,7 @@ export function gradeWriteAnswer(
     ignoreDiacritics: !strict && (options.ignoreDiacritics ?? false),
   });
 
+  let approximateMatch: WriteGradeResult | null = null;
   for (const accepted of acceptedAnswers) {
     const mode: AnswerMatchMode = accepted.match_mode ?? "case_insensitive";
 
@@ -215,9 +260,18 @@ export function gradeWriteAnswer(
         normalizedUserAnswer: normUser,
       };
     }
+
+    if (options.allowTypos && !approximateMatch && isWithinTypoTolerance(normUser, normTarget)) {
+      approximateMatch = {
+        isCorrect: true,
+        isApproximate: true,
+        matchedAnswer: accepted.answer_text,
+        normalizedUserAnswer: normUser,
+      };
+    }
   }
 
-  return {
+  return approximateMatch ?? {
     isCorrect: false,
     matchedAnswer: null,
     normalizedUserAnswer: fallbackNormalized,
@@ -237,6 +291,17 @@ export function isLongOpenAnswer(expectedAnswers: readonly string[]): boolean {
     const words = trimmed.split(/\s+/).filter(Boolean);
     return words.length >= 12;
   });
+}
+
+/**
+ * The front of a two-sided text flashcard becomes the answer when shown back-first.
+ */
+export function getReversedWriteAnswer(
+  question: Pick<Question, "question_type" | "prompt" | "back_text">,
+): AcceptedWriteAnswer | null {
+  if (question.question_type !== "flashcard" || !question.back_text?.trim()) return null;
+  const term = question.prompt.trim();
+  return term ? { answer_text: term, match_mode: "case_insensitive" } : null;
 }
 
 /**
