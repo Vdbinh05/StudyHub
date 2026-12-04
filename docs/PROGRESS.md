@@ -5,6 +5,11 @@
 
 ---
 
+## Write practice (2026-12-05)
+
+- Optional typo tolerance accepts written practice answers at 90% character similarity. Learners can confirm or override the result before it affects progress.
+- Text flashcards can show either side in Write practice, including definition-first prompts.
+
 ## Wave 1 — Specifications, Skills & Foundation
 
 | Deliverable | Owner | Status | Verified Notes |

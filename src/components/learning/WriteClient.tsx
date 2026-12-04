@@ -41,6 +41,8 @@ import {
   upsertQuestionProgress,
 } from "@/lib/learning/api-client";
 import {
+  attachmentToDisplayItem,
+  getQuestionBackAttachments,
   getQuestionExplanationDisplayItems,
   getQuestionPromptDisplayItems,
 } from "@/lib/learning/media-helpers";
@@ -48,6 +50,7 @@ import { createSeededRng, fisherYatesShuffle } from "@/lib/learning/shuffle";
 import { calculateNextReview } from "@/lib/learning/sm2";
 import {
   getExpectedWriteAnswers,
+  getReversedWriteAnswer,
   gradeWriteAnswer,
   isLongOpenAnswer,
 } from "@/lib/learning/write-grader";
@@ -94,6 +97,7 @@ export function WriteClient({ setId }: WriteClientProps) {
 
   const [selectedChapter, setSelectedChapter] = React.useState("all");
   const [strictMode, setStrictMode] = React.useState(false);
+  const [showBackFirst, setShowBackFirst] = React.useState(false);
   const [ignoreCase, setIgnoreCase] = React.useState<boolean>(
     () => writePrefs?.ignore_case ?? true,
   );
@@ -110,7 +114,7 @@ export function WriteClient({ setId }: WriteClientProps) {
     checked: boolean;
     isCorrect: boolean;
     awaitingSelfAssess: boolean;
-    pendingPersist: boolean;
+    isApproximate?: true;
     userAnswer: string;
     acceptedTexts: string[];
   } | null>(null);
@@ -124,6 +128,7 @@ export function WriteClient({ setId }: WriteClientProps) {
   const inputRef = React.useRef<HTMLTextAreaElement | null>(null);
   const lastCompositionEndRef = React.useRef<number | null>(null);
   const sessionIdRef = React.useRef<string | null>(null);
+  const pendingAnswerWritesRef = React.useRef(Promise.resolve());
   const startedAtRef = React.useRef<number>(0);
   const cardStartRef = React.useRef<number>(0);
 
@@ -199,10 +204,15 @@ export function WriteClient({ setId }: WriteClientProps) {
   ]);
 
   const currentQuestion: Question | null = questions[currentIndex] ?? null;
-  const expectedAnswers = React.useMemo(
-    () => (currentQuestion ? getExpectedWriteAnswers(currentQuestion) : []),
+  const reversedAnswer = React.useMemo(
+    () => (currentQuestion ? getReversedWriteAnswer(currentQuestion) : null),
     [currentQuestion],
   );
+  const isReversed = showBackFirst && reversedAnswer !== null;
+  const expectedAnswers = React.useMemo(() => {
+    if (showBackFirst && reversedAnswer) return [reversedAnswer];
+    return currentQuestion ? getExpectedWriteAnswers(currentQuestion) : [];
+  }, [currentQuestion, reversedAnswer, showBackFirst]);
   const isLongAnswer = React.useMemo(
     () => isLongOpenAnswer(expectedAnswers.map((a) => a.answer_text)),
     [expectedAnswers],
@@ -231,32 +241,7 @@ export function WriteClient({ setId }: WriteClientProps) {
       setCorrectIds(nextCorrect);
       setMissedIds(nextMissed);
 
-      if (sessionIdRef.current) {
-        recordStudySessionAnswer(sessionIdRef.current, {
-          question_id: question.id,
-          typed_answer: typed,
-          is_correct: isCorrect,
-          response_time_ms: responseTimeMs,
-          update_progress: true,
-        })
-          .then((res) => {
-            if (res.progress) updateLocalProgress(res.progress);
-          })
-          .catch(() => {
-            upsertQuestionProgress({
-              study_set_id: setId,
-              question_id: question.id,
-              is_correct: isCorrect,
-              mastery_level: nextSm2.mastery_level,
-              ease_factor: nextSm2.ease_factor,
-              interval_days: nextSm2.interval_days,
-              repetitions: nextSm2.repetitions,
-              next_review_at: nextSm2.next_review_at,
-            })
-              .then(updateLocalProgress)
-              .catch(() => {});
-          });
-      } else {
+      const persistProgress = () =>
         upsertQuestionProgress({
           study_set_id: setId,
           question_id: question.id,
@@ -269,7 +254,25 @@ export function WriteClient({ setId }: WriteClientProps) {
         })
           .then(updateLocalProgress)
           .catch(() => {});
-      }
+
+      const sessionId = sessionIdRef.current;
+      const answerWrite = sessionId
+        ? recordStudySessionAnswer(sessionId, {
+            question_id: question.id,
+            typed_answer: typed,
+            is_correct: isCorrect,
+            response_time_ms: responseTimeMs,
+            update_progress: true,
+          })
+            .then((res) => {
+              if (res.progress) updateLocalProgress(res.progress);
+            })
+            .catch(persistProgress)
+        : persistProgress();
+      pendingAnswerWritesRef.current = Promise.all([
+        pendingAnswerWritesRef.current,
+        answerWrite,
+      ]).then(() => {});
 
       return {
         correctCount: nextCorrect.size,
@@ -292,18 +295,20 @@ export function WriteClient({ setId }: WriteClientProps) {
         );
         setCompletedDurationSeconds(durationSeconds);
         setIsCompleted(true);
-        if (sessionIdRef.current) {
-          updateStudySession(sessionIdRef.current, {
-            status: "completed",
-            completed_items: finalCorrect + finalMissed,
-            correct_items: finalCorrect,
-            duration_seconds: durationSeconds,
+        const sessionId = sessionIdRef.current;
+        // Answer writes also increment the session counts. Finish them before setting totals.
+        void pendingAnswerWritesRef.current
+          .then(() => {
+            if (!sessionId) return;
+            return updateStudySession(sessionId, {
+              status: "completed",
+              completed_items: finalCorrect + finalMissed,
+              correct_items: finalCorrect,
+              duration_seconds: durationSeconds,
+            });
           })
-            .then(() => invalidateLearningCaches(queryClient, setId))
-            .catch(() => {});
-        } else {
-          invalidateLearningCaches(queryClient, setId);
-        }
+          .finally(() => invalidateLearningCaches(queryClient, setId))
+          .catch(() => {});
       } else {
         setCurrentIndex((i) => i + 1);
         setInputValue("");
@@ -332,55 +337,32 @@ export function WriteClient({ setId }: WriteClientProps) {
 
       const graded = gradeWriteAnswer(trimmed, expectedAnswers, {
         strict: strictMode,
+        allowTypos: !isLongAnswer,
         ignoreCase,
         collapseWhitespace,
         ignorePunctuation,
         ignoreDiacritics,
       });
 
-      const acceptedTexts = expectedAnswers.map((a) => a.answer_text);
-
-      // Long open-ended answer: await explicit self-assessment before persisting
-      if (!graded.isCorrect && isLongAnswer) {
-        setResult({
-          checked: true,
-          isCorrect: false,
-          awaitingSelfAssess: true,
-          pendingPersist: true,
-          userAnswer: trimmed,
-          acceptedTexts,
-        });
-        return;
-      }
-
-      // If graded wrong with a non-empty typed answer, defer DB persistence until user either
-      // clicks Next (commits false once) OR clicks "Override: I was right" (commits true once).
-      // Eliminates double-recording wrong+right and SM-2 corruption (SH-022)!
-      if (!graded.isCorrect) {
-        playFeedbackSound("wrong");
-        setResult({
-          checked: true,
-          isCorrect: false,
-          awaitingSelfAssess: false,
-          pendingPersist: true,
-          userAnswer: trimmed,
-          acceptedTexts,
-        });
-        return;
-      }
-
-      playFeedbackSound("correct");
+      const awaitingSelfAssess =
+        (allowOverride && (graded.isApproximate || !graded.isCorrect)) ||
+        (isLongAnswer && !graded.isCorrect);
       setResult({
         checked: true,
-        isCorrect: true,
-        awaitingSelfAssess: false,
-        pendingPersist: false,
+        isCorrect: graded.isCorrect,
+        isApproximate: graded.isApproximate,
+        awaitingSelfAssess,
         userAnswer: trimmed,
-        acceptedTexts,
+        acceptedTexts: expectedAnswers.map((answer) => answer.answer_text),
       });
-      persistWriteResult(currentQuestion, true, trimmed);
+
+      if (!awaitingSelfAssess) {
+        playFeedbackSound(graded.isCorrect ? "correct" : "wrong");
+        persistWriteResult(currentQuestion, graded.isCorrect, trimmed);
+      }
     },
     [
+      allowOverride,
       collapseWhitespace,
       currentQuestion,
       expectedAnswers,
@@ -396,33 +378,17 @@ export function WriteClient({ setId }: WriteClientProps) {
     ],
   );
 
-  const handleAdvance = React.useCallback(() => {
-    let counts: { correctCount: number; missedCount: number } | undefined;
-    if (currentQuestion && result?.pendingPersist) {
-      counts = persistWriteResult(
-        currentQuestion,
-        result.isCorrect,
-        result.userAnswer,
-      );
-    }
-    finalizeOrMoveNext(counts);
-  }, [currentQuestion, finalizeOrMoveNext, persistWriteResult, result]);
+  const handleAdvance = () => finalizeOrMoveNext();
 
   const handleSelfAssess = React.useCallback(
     (isRight: boolean) => {
-      if (!currentQuestion || !result) return;
+      if (!currentQuestion || !result?.awaitingSelfAssess) return;
       playFeedbackSound(isRight ? "correct" : "wrong");
       const counts = persistWriteResult(
         currentQuestion,
         isRight,
         result.userAnswer,
       );
-      setResult({
-        ...result,
-        isCorrect: isRight,
-        awaitingSelfAssess: false,
-        pendingPersist: false,
-      });
       finalizeOrMoveNext(counts);
     },
     [
@@ -445,6 +411,7 @@ export function WriteClient({ setId }: WriteClientProps) {
     startedAtRef.current = Date.now();
     cardStartRef.current = Date.now();
     sessionIdRef.current = null;
+    pendingAnswerWritesRef.current = Promise.resolve();
     setTimeout(() => inputRef.current?.focus(), 40);
   }, []);
 
@@ -467,6 +434,15 @@ export function WriteClient({ setId }: WriteClientProps) {
       </FocusModeShell>
     );
   }
+
+  const promptAlt = lText(locale, "Hình ảnh câu hỏi", "Question illustration");
+  const promptMedia = currentQuestion
+    ? isReversed
+      ? getQuestionBackAttachments(currentQuestion)
+          .map((attachment, index) => attachmentToDisplayItem(attachment, promptAlt, index))
+          .filter((item) => item !== null)
+      : getQuestionPromptDisplayItems(currentQuestion, promptAlt)
+    : [];
 
   return (
     <FocusModeShell
@@ -719,29 +695,41 @@ export function WriteClient({ setId }: WriteClientProps) {
                     </Button>
                   </div>
 
+                  {reversedAnswer ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11"
+                      disabled={Boolean(result?.checked)}
+                      onClick={() => {
+                        setShowBackFirst(!showBackFirst);
+                        setInputValue("");
+                        cardStartRef.current = Date.now();
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      {isReversed
+                        ? lText(locale, "Đổi sang xem từ, gõ nghĩa", "Switch to typing the definition")
+                        : lText(locale, "Đổi sang xem nghĩa, gõ từ", "Switch to typing the term")}
+                    </Button>
+                  ) : null}
+
                   <div className="space-y-3">
                     <h2 className="text-lg font-medium leading-relaxed">
                       <SafeRichText
-                        rich={currentQuestion.prompt_rich}
-                        fallbackText={currentQuestion.prompt}
+                        rich={isReversed ? currentQuestion.back_rich : currentQuestion.prompt_rich}
+                        fallbackText={isReversed ? currentQuestion.back_text : currentQuestion.prompt}
                       />
                     </h2>
-                    <MediaGallery
-                      items={getQuestionPromptDisplayItems(
-                        currentQuestion,
-                        lText(
-                          locale,
-                          "Hình ảnh câu hỏi",
-                          "Question illustration",
-                        ),
-                      )}
-                    />
+                    <MediaGallery items={promptMedia} />
                   </div>
 
                   <form onSubmit={handleCheck} className="space-y-3">
                     <div className="space-y-1.5">
                       <Label htmlFor="write-mode-input">
-                        {t("study.yourAnswer")}
+                        {isReversed
+                          ? lText(locale, "Nhập từ tương ứng", "Type the term")
+                          : t("study.yourAnswer")}
                       </Label>
                       <p
                         id="write-mode-hint"
@@ -812,7 +800,6 @@ export function WriteClient({ setId }: WriteClientProps) {
                               checked: true,
                               isCorrect: false,
                               awaitingSelfAssess: false,
-                              pendingPersist: false,
                               userAnswer: "",
                               acceptedTexts,
                             });
@@ -839,27 +826,29 @@ export function WriteClient({ setId }: WriteClientProps) {
                       aria-live="polite"
                       className={cn(
                         "rounded-lg border p-4 space-y-3",
-                        result.isCorrect
-                          ? "border-success/40 bg-success-subtle text-success-subtle-foreground"
-                          : result.awaitingSelfAssess
-                            ? "border-warning/40 bg-warning-subtle text-warning-subtle-foreground"
+                        result.awaitingSelfAssess
+                          ? "border-warning/40 bg-warning-subtle text-warning-subtle-foreground"
+                          : result.isCorrect
+                            ? "border-success/40 bg-success-subtle text-success-subtle-foreground"
                             : "border-destructive/40 bg-destructive-subtle text-destructive-subtle-foreground",
                       )}
                     >
                       <div className="flex items-center gap-2 text-sm font-semibold">
-                        {result.isCorrect ? (
+                        {result.awaitingSelfAssess ? (
+                          <span>
+                            {result.isApproximate
+                              ? lText(locale, "Đáp án gần khớp. Bạn muốn tính là đúng hay sai?", "Close match. Mark it correct or incorrect?")
+                              : lText(locale, "Đối chiếu đáp án rồi chọn đúng hoặc sai.", "Compare your answer and mark it correct or incorrect.")}
+                          </span>
+                        ) : result.isCorrect ? (
                           <>
                             <CheckCircle2 className="size-4" aria-hidden="true" />
-                            <span>{t("study.correct")}</span>
+                            <span>
+                              {result.isApproximate
+                                ? lText(locale, "Gần khớp, tính là đúng", "Close match, marked correct")
+                                : t("study.correct")}
+                            </span>
                           </>
-                        ) : result.awaitingSelfAssess ? (
-                          <span>
-                            {lText(
-                              locale,
-                              "So sánh với đáp án gốc và tự đánh giá:",
-                              "Compare with the original answer and self-assess:",
-                            )}
-                          </span>
                         ) : (
                           <>
                             <XCircle className="size-4" aria-hidden="true" />
@@ -924,20 +913,20 @@ export function WriteClient({ setId }: WriteClientProps) {
                       {result.awaitingSelfAssess ? (
                         <div className="flex flex-wrap gap-2 pt-1">
                           <Button
-                            variant="success"
-                            className="min-h-10"
+                            variant={result.isCorrect ? "success" : "outline"}
+                            className="min-h-11"
                             onClick={() => handleSelfAssess(true)}
                           >
                             <CheckCircle2 className="size-4" aria-hidden="true" />
-                            {lText(locale, "Tôi trả lời đúng", "I was right")}
+                            {lText(locale, "Tính là đúng", "Mark correct")}
                           </Button>
                           <Button
-                            variant="outline"
-                            className="min-h-10"
+                            variant={result.isCorrect ? "outline" : "default"}
+                            className="min-h-11"
                             onClick={() => handleSelfAssess(false)}
                           >
                             <XCircle className="size-4" aria-hidden="true" />
-                            {lText(locale, "Cần ôn lại", "Need review")}
+                            {lText(locale, "Tính là sai", "Mark incorrect")}
                           </Button>
                         </div>
                       ) : (
@@ -948,19 +937,6 @@ export function WriteClient({ setId }: WriteClientProps) {
                               : t("study.nextQuestion")}
                             <ArrowRight className="size-4" aria-hidden="true" />
                           </Button>
-                          {allowOverride && !result.isCorrect && result.userAnswer ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleSelfAssess(true)}
-                            >
-                              {lText(
-                                locale,
-                                "Ghi nhận: Tôi trả lời đúng",
-                                "Override: I was right",
-                              )}
-                            </Button>
-                          ) : null}
                         </div>
                       )}
                     </div>

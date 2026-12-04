@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getReversedWriteAnswer,
   gradeWriteAnswer,
   isLongOpenAnswer,
   normalizeNumericCanonical,
@@ -64,10 +65,55 @@ describe("Deterministic Write Mode Grader (write-grader.ts)", () => {
     expect(gradeWriteAnswer("dinh ly", acceptedWithD, { strict: false }).isCorrect).toBe(true);
   });
 
-  it("NEVER performs arbitrary fuzzy/Levenshtein matching on typos", () => {
+  it("keeps typo tolerance off unless the caller opts in", () => {
     const accepted = [{ answer_text: "mitochondria", match_mode: "case_insensitive" as const }];
-    // 1-character typo MUST still be marked wrong deterministically
     expect(gradeWriteAnswer("mitochondra", accepted, { strict: false }).isCorrect).toBe(false);
+  });
+
+  it("accepts a small typo when Write mode opts in", () => {
+    const accepted = [{ answer_text: "environment" }];
+    const options = { allowTypos: true };
+
+    expect(gradeWriteAnswer("enviroment", accepted, options)).toMatchObject({
+      isCorrect: true,
+      isApproximate: true,
+      matchedAnswer: "environment",
+    });
+    expect(gradeWriteAnswer("enviornment", accepted, options).isCorrect).toBe(true);
+    expect(gradeWriteAnswer("envirment", accepted, options).isCorrect).toBe(false);
+    expect(gradeWriteAnswer("hidered", [{ answer_text: "hindered" }], options).isCorrect).toBe(false);
+  });
+
+  it("prefers a listed exact answer over a near match", () => {
+    const accepted = [{ answer_text: "environment" }, { answer_text: "environments" }];
+
+    expect(gradeWriteAnswer("environments", accepted, { allowTypos: true })).toMatchObject({
+      isCorrect: true,
+      matchedAnswer: "environments",
+    });
+    expect(gradeWriteAnswer("environments", accepted, { allowTypos: true }).isApproximate).toBeUndefined();
+  });
+
+  it("keeps strict matches, numeric answers and digit-bearing answers out of typo grading", () => {
+    const options = { allowTypos: true };
+    expect(gradeWriteAnswer("enviroment", [{ answer_text: "environment" }], {
+      ...options,
+      strict: true,
+    }).isCorrect).toBe(false);
+    expect(gradeWriteAnswer("enviroment", [{ answer_text: "environment", match_mode: "exact" }], options).isCorrect).toBe(false);
+    expect(gradeWriteAnswer("1234567891", [{ answer_text: "1234567890", match_mode: "numeric" }], options).isCorrect).toBe(false);
+    expect(gradeWriteAnswer("Windows 10", [{ answer_text: "Windows 11" }], options).isCorrect).toBe(false);
+  });
+
+  it("uses the original term as the answer only for flashcards with two text faces", () => {
+    const card = { question_type: "flashcard" as const, prompt: " environment ", back_text: "môi trường" };
+    expect(getReversedWriteAnswer(card)).toEqual({
+      answer_text: "environment",
+      match_mode: "case_insensitive",
+    });
+    expect(getReversedWriteAnswer({ ...card, question_type: "short_answer" })).toBeNull();
+    expect(getReversedWriteAnswer({ ...card, back_text: " " })).toBeNull();
+    expect(getReversedWriteAnswer({ ...card, prompt: "" })).toBeNull();
   });
 
   it("supports deterministic numeric matching", () => {
