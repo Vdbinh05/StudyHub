@@ -30,11 +30,13 @@ See [implementation, screenshots, measurements, limitations and release report](
 - Optional typo tolerance accepts written practice answers at 90% character similarity. Learners can confirm or override the result before it affects progress.
 - Text flashcards can show either side in Write practice, including definition-first prompts.
 
-## Lossless Import release candidate (2026-12-05) — `[/]` pending RPC + migration gate
+## Lossless Import release candidate (2026-12-05) — `[/]` pending migration apply & deploy GO
 
 - [x] Root cause: duplicate policy defaulted to hidden `skip` and commit silently dropped exact-fingerprint matches (900 → 898, 500 → 493). The earlier fix stayed uncommitted and was excluded from the `62c99c3` release. [Recovery plan](audit/import-lossless-recovery/RECOVERY_PLAN.md) · [Independent verification](audit/import-lossless-recovery/INDEPENDENT_VERIFICATION_REPORT.md).
 - [x] Release branch `release/lossless-import` built in a clean worktree from `62c99c3` (Safari auth, native Google OAuth, Cyanotype UI) + `0bd0dcf` (Write practice) + the lossless import fix and migration `0022`. Mobile-energy work (preview-only) is excluded. See [`HANDOFF.md`](../HANDOFF.md).
-- [ ] Prove the `0022` RPC path on an isolated database, apply `0022` to production, deploy a preview, then promote.
+- [x] Proved `0022` RPC path (`commit_import_occurrences` + `get_import_session_status`, SHA-256 `622dadf927a627cb63b66c557f89bafa192e7ba050f04a5d67b510e52ccd760c`) on an isolated prod-mirrored PG 17.12 stack (`8/8` live RPC matrix + RLS + dry-run/rollback); ported the `42501` drift-guard fix, contiguous savepoint positions, `X-StudyHub-Commit-Path` header, and `lossless-import-rpc.test.ts` into `release/lossless-import`.
+- [x] Production migration plan, transactional `apply_0022.sql`, verified `rollback_0022.sql`, and metadata/checksum baseline (`questions=7,208`, `question_options=28,047`, `study_sets=39`, drift=`0`) prepared in [MIGRATION_PLAN.md](audit/release-lossless/MIGRATION_PLAN.md).
+- [ ] Verify Vercel Preview from `release/lossless-import`, apply `0022` to production on GO, then promote to production.
 - Production drift: production currently serves `0bd0dcf` (`dpl_E8svcDqLazb1ARLnxi9cHcS23ECA`, auto-deployed from `main`), which lacks the Safari auth / Google OAuth release `dpl_AiAuWErFZePGRNoV44Y5EPFXf5tq`. This release restores it.
 
 ## Wave 1 — Specifications, Skills & Foundation

@@ -3092,41 +3092,49 @@ export async function POST(request: Request) {
     const isIdempotentChunkReplay =
       outcomes.length > 0 && outcomes.every((o) => Boolean(o.replayed));
 
-    return apiSuccess({
-      importSessionId,
-      importJobId: effectiveImportJobId,
-      studySetId: body.studySetId,
-      chunkIndex: body.chunkIndex,
-      totalChunks: body.totalChunks,
-      importedCount: isIdempotentChunkReplay ? 0 : importedCount,
-      skippedCount,
-      replacedCount: isIdempotentChunkReplay ? 0 : replacedCount,
-      failedCount,
-      replayedCount,
-      totalSetQuestions,
-      idempotentReplay: isIdempotentChunkReplay,
-      outcomes,
-      chunkAccounting,
-      sessionAccounting,
-      sessionAccountingScope,
-      reconciliation: reconciliation ?? {
+    return apiSuccess(
+      {
         importSessionId,
-        initialStudySetCount: totalSetQuestions,
-        deletedExistingRecords: replacedCount,
-        expectedNewRecords:
-          sessionAccounting.persisted + sessionAccounting.failed,
-        actualCommittedNewRecords: sessionAccounting.persisted,
-        updatedExistingRecords: sessionAccounting.consolidated,
-        finalVisibleStudySetCount: totalSetQuestions,
-        dbQuestionCount: totalSetQuestions,
-        countTriggerSynced: true,
-        isReconciled: sessionAccounting.failed === 0,
-        isBalanced: sessionAccounting.failed === 0,
+        importJobId: effectiveImportJobId,
+        studySetId: body.studySetId,
+        chunkIndex: body.chunkIndex,
+        totalChunks: body.totalChunks,
+        importedCount: isIdempotentChunkReplay ? 0 : importedCount,
+        skippedCount,
+        replacedCount: isIdempotentChunkReplay ? 0 : replacedCount,
+        failedCount,
+        replayedCount,
+        totalSetQuestions,
+        idempotentReplay: isIdempotentChunkReplay,
+        outcomes,
+        chunkAccounting,
+        sessionAccounting,
+        sessionAccountingScope,
+        reconciliation: reconciliation ?? {
+          importSessionId,
+          initialStudySetCount: totalSetQuestions,
+          deletedExistingRecords: replacedCount,
+          expectedNewRecords:
+            sessionAccounting.persisted + sessionAccounting.failed,
+          actualCommittedNewRecords: sessionAccounting.persisted,
+          updatedExistingRecords: sessionAccounting.consolidated,
+          finalVisibleStudySetCount: totalSetQuestions,
+          dbQuestionCount: totalSetQuestions,
+          countTriggerSynced: true,
+          isReconciled: sessionAccounting.failed === 0,
+          isBalanced: sessionAccounting.failed === 0,
+        },
+        diagnostics: diagnostics.slice(0, MAX_DIAGNOSTICS_ENTRIES),
+        retainedTempPaths: Array.from(protectedTempPaths),
+        errors,
       },
-      diagnostics: diagnostics.slice(0, MAX_DIAGNOSTICS_ENTRIES),
-      retainedTempPaths: Array.from(protectedTempPaths),
-      errors,
-    });
+      undefined,
+      {
+        headers: {
+          "X-StudyHub-Commit-Path": usedRpc ? "rpc" : "fallback",
+        },
+      },
+    );
     });
   } catch (err) {
     return handleApiError(err);

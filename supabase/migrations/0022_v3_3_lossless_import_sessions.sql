@@ -258,6 +258,7 @@ DECLARE
   v_new_persisted_delta integer := 0;
   v_replayed_count integer := 0;
   v_base_position integer := 0;
+  v_next_position integer := 0;
   v_occurrences jsonb := '[]'::jsonb;
   v_existing_terminal_ids uuid[] := '{}'::uuid[];
   v_persist_items jsonb := '[]'::jsonb;
@@ -831,6 +832,8 @@ BEGIN
       v_new_persisted_delta := jsonb_array_length(v_persist_items);
     EXCEPTION WHEN OTHERS THEN
       -- Fast-path failed: isolate failures strictly to offending occurrences via per-item savepoints.
+      -- Advance position only on persisted items so failed items never leave position gaps.
+      v_next_position := v_base_position;
       FOR v_item IN SELECT value FROM jsonb_array_elements(v_persist_items)
       LOOP
         v_occ_id := (v_item->>'occurrence_id')::uuid;
@@ -857,7 +860,7 @@ BEGIN
             v_q_id,
             p_study_set_id,
             COALESCE(NULLIF(v_item->'question'->>'question_type', ''), 'single_choice'),
-            (v_item->>'assigned_position')::integer,
+            v_next_position,
             NULLIF(v_item->'question'->>'chapter', ''),
             COALESCE(v_item->'question'->>'prompt', ''),
             CASE
@@ -1053,6 +1056,7 @@ BEGIN
             updated_at = now();
 
           v_new_persisted_delta := v_new_persisted_delta + 1;
+          v_next_position := v_next_position + 1;
         EXCEPTION WHEN OTHERS THEN
           v_err_code := 'DB_' || COALESCE(NULLIF(SQLSTATE, ''), 'ERROR');
           INSERT INTO public.import_session_occurrences (
@@ -1315,9 +1319,16 @@ BEGIN
 
   v_count_trigger_synced := (v_cached_set_count IS NOT DISTINCT FROM v_db_question_count);
   IF NOT v_count_trigger_synced THEN
-    UPDATE public.study_sets
-    SET question_count = v_db_question_count
-    WHERE id = p_study_set_id;
+    BEGIN
+      UPDATE public.study_sets
+      SET question_count = v_db_question_count
+      WHERE id = p_study_set_id;
+      v_count_trigger_synced := true;
+    EXCEPTION WHEN insufficient_privilege THEN
+      -- guard_study_set_owner_fields rejects direct question_count updates when auth.uid() is set
+      -- and pg_trigger_depth() = 1; never abort a valid import chunk over pre-existing counter drift.
+      v_count_trigger_synced := false;
+    END;
   END IF;
 
   SELECT * INTO v_session

@@ -1,0 +1,1934 @@
+{
+    "captured_at":  "2026-12-05T07:36:47.112694+00:00",
+    "functions":  [
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "allocate_question_position(p_set_id uuid)",
+                          "md5":  "5548a6484835ec25fb3369f3b9828751",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "build_exam_breakdowns(p_attempt_id uuid)",
+                          "md5":  "b59ce7f7ab1c6d4584cb9c38eb8228ac",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "bump_study_set_content_version(p_set_id uuid)",
+                          "md5":  "93b466feccf9ccc06e3d7c698c084afb",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_access_study_media_path(p_folder1 text, p_folder2 text, p_require_edit boolean)",
+                          "md5":  "0cb2502fc5f8f66f1993e260135734bf",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_edit_media_asset(p_media_id uuid, p_user_id uuid)",
+                          "md5":  "50951c942ead9672c9254694d962c860",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_edit_study_set(p_set_id uuid, p_user_id uuid)",
+                          "md5":  "790864e9e5e7746b99efa1588c7f33a5",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_read_exam_snapshot_media(p_storage_path text, p_user_id uuid)",
+                          "md5":  "0349eddbc6b448e7020730d1636e2aac",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_read_media_asset(p_media_id uuid, p_user_id uuid)",
+                          "md5":  "be3ae419e482c54b12c206678332c424",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_read_study_set(p_set_id uuid, p_user_id uuid)",
+                          "md5":  "d58f293cf0d58c47f9406504e2d0211e",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_read_tag(p_tag_id uuid, p_user_id uuid)",
+                          "md5":  "288ec3c0daf6e7a68ab56d9362512053",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "can_view_profile(p_profile_id uuid, p_viewer_id uuid)",
+                          "md5":  "90b7c002b508817fbee7847714d2a82f",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "check_and_increment_rate_limit(p_bucket_key text, p_limit integer, p_window_seconds integer)",
+                          "md5":  "2d14b2b9def0883b16481591185c9b36",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "cleanup_entity_media_relations()",
+                          "md5":  "73c71ca512517a7d31eda8f88d2e7c58",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "cleanup_profile_media_relations()",
+                          "md5":  "12f57f4bef507e6dc6370defd6562539",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "clone_study_set(p_source_set_id uuid, p_title text, p_folder_id uuid)",
+                          "md5":  "3a593e60413a7a24d78ac7fc24eb2cec",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "create_coverage_cycle(p_title text, p_source_snapshot jsonb, p_filter_snapshot jsonb, p_allocation_strategy text, p_questions_per_exam integer, p_pool_items jsonb, p_preset_id uuid)",
+                          "md5":  "68f223c432b34322ae6607527ccd9fdd",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "create_exam_attempt(p_study_set_id uuid, p_title_snapshot text, p_config jsonb, p_duration_limit_seconds integer, p_pass_threshold integer, p_questions jsonb)",
+                          "md5":  "6d5c8d7ea0c6c727f910f0b9092a2c60",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "create_exam_attempt_v2(p_title_snapshot text, p_primary_study_set_id uuid, p_sources jsonb, p_selected_items jsonb, p_config jsonb, p_duration_limit_seconds integer, p_pass_threshold integer, p_allocation_strategy text, p_selection_policy text, p_requested_question_count integer, p_show_subject_names boolean, p_show_chapter_names boolean, p_allow_navigation boolean, p_allow_mark_for_review boolean, p_auto_submit_on_expire boolean, p_show_review_after_submit boolean, p_preset_id uuid, p_coverage_cycle_id uuid)",
+                          "md5":  "8ff673d5d76cdd9405fe41310ec2b0b5",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "current_jwt_role()",
+                          "md5":  "019570f143b856181a6bc5a307475701",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "discard_coverage_cycle_active_exam(p_cycle_id uuid)",
+                          "md5":  "8a9320b74b45771d97103691c2ff8f56",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "find_profile_by_username_or_email(p_query text)",
+                          "md5":  "e664ec9e872163ba8ee8b92d12ed1af2",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_coverage_cycle_subject_progress(p_cycle_ids uuid[])",
+                          "md5":  "5c2db41949e4847ecf36e9b73ee65866",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_dashboard_summary()",
+                          "md5":  "a95f14c8b4dfe1a53616cb10c1699278",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_exam_attempt_detail(p_attempt_id uuid)",
+                          "md5":  "c3e1b7df4db6b0004137ec65fd96e84a",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_exam_eligible_pool(p_folder_ids uuid[], p_study_set_ids uuid[], p_include_subfolders boolean, p_filters jsonb, p_selection_policy text)",
+                          "md5":  "f604f2b3b71eebf56f6711d5d7bba5f6",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_my_profile()",
+                          "md5":  "e028eb7340a7b334470b0931eb8d54c0",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_practice_question_pool(p_folder_ids uuid[], p_study_set_ids uuid[], p_include_subfolders boolean, p_filters jsonb, p_selection_policy text, p_count integer, p_shuffle boolean)",
+                          "md5":  "1a5dcada116c89cfbb896e70f9e52ba8",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_study_set_questions_page(p_set_id uuid, p_fields text, p_chapter text, p_difficulty text, p_question_type text, p_search text, p_starred_only boolean, p_tag_id uuid, p_page integer, p_page_size integer)",
+                          "md5":  "1fe86190aab79c49d9669252999a4259",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_study_set_questions_page_v2(p_set_id uuid, p_fields text, p_chapter text, p_difficulty text, p_question_type text, p_search text, p_starred_only boolean, p_tag_id uuid, p_page integer, p_page_size integer, p_media_filter text)",
+                          "md5":  "3e8d6e31a1677a30cc5beb01b0b48f2f",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_study_set_summary(p_set_id uuid)",
+                          "md5":  "1116253f575052f4344d842013ab97ee",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_user_mistakes_page(p_study_set_id uuid, p_subject text, p_chapter text, p_tag_id uuid, p_question_type text, p_days integer, p_min_wrong_count integer, p_min_consecutive_wrong integer, p_exam_attempt_id uuid, p_recent_exam_only boolean, p_confidence text, p_low_confidence boolean, p_high_conf_wrong boolean, p_guess_correct boolean, p_due_only boolean, p_starred_only boolean, p_mastery_level text, p_effective_tab text, p_include_resolved boolean, p_sort text, p_page integer, p_page_size integer)",
+                          "md5":  "1268a73ca23aa872ccedae5decea4a5e",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "get_user_statistics_summary(p_days integer)",
+                          "md5":  "57faf69efd688ce7b757b9498d3ca93b",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "global_library_search(p_query text, p_types text[], p_limit integer, p_offset integer)",
+                          "md5":  "4e44081214475033de29d62512907063",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "grade_v3_exam_answer(p_question_type text, p_correct_option_ids uuid[], p_accepted_answers jsonb, p_type_payload jsonb, p_selected_option_ids uuid[], p_typed_answer text, p_structured_response jsonb)",
+                          "md5":  "428f4f59dcf572211f4f384560fc03b3",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "guard_friendships_update()",
+                          "md5":  "5f4ec6803a6d24ec9e50e96c1469556f",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "guard_profiles_update()",
+                          "md5":  "2d9d30bf101866c4e9d90a63671fe5d6",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "guard_study_set_owner_fields()",
+                          "md5":  "39245164d863f53ed7a0bda1f676f237",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "handle_new_user()",
+                          "md5":  "e4628366e1aafa3e6c158010e1193516",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "has_exam_answer(p_question_type text, p_selected_option_ids uuid[], p_typed_answer text, p_structured_response jsonb)",
+                          "md5":  "b769b05a464e94ef8c9a84e1acb8ede6",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "is_exam_attempt_question_reviewable(p_eaq_id uuid, p_user_id uuid)",
+                          "md5":  "1f381f00a40fbb78ea7cf635114792e6",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "is_folder_owner(p_folder_id uuid, p_user_id uuid)",
+                          "md5":  "8368cddb0ae15be6f1e1cec68ff6cb1e",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "is_strict_uuid(p_val text)",
+                          "md5":  "07bc67129bcd96a0cb38312a8770815b",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "is_study_set_owner(p_set_id uuid, p_user_id uuid)",
+                          "md5":  "cd585363b5bf1eb0272144aa693e5106",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "issue_coverage_cycle_next_exam(p_cycle_id uuid, p_selected_items jsonb, p_sources jsonb, p_title_snapshot text, p_config jsonb, p_duration_limit_seconds integer, p_pass_threshold integer, p_show_subject_names boolean, p_show_chapter_names boolean, p_allow_navigation boolean, p_allow_mark_for_review boolean, p_auto_submit_on_expire boolean, p_show_review_after_submit boolean)",
+                          "md5":  "62ff2cd304a8bbbf185882e414b43d84",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "list_accessible_study_sets(p_scope text, p_search text, p_folder_id text, p_set_type text, p_visibility text, p_include_archived boolean, p_favorites_only boolean, p_sort text, p_page integer, p_page_size integer)",
+                          "md5":  "db8f4b49c9a658dada6d9bbb0285b50b",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "normalize_short_answer(p_input text, p_mode text)",
+                          "md5":  "c1bcf7acee68bd98cff758716ad578c2",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "patch_user_preferences(p_patch jsonb)",
+                          "md5":  "42ad1572ae11834b5eb445611b72e6dc",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "point_in_hotspot(p_x numeric, p_y numeric, p_shape text, p_geometry jsonb)",
+                          "md5":  "a5dbba82f357bc2ff0aa6f2b942ba0b1",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "prevent_exam_snapshot_update()",
+                          "md5":  "8a68b83da8e5f859ca221afee43c29a4",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "prevent_folder_cycle()",
+                          "md5":  "58154b6e1baf0bdf6ddbd5781311fd83",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "preview_share_link(p_token text)",
+                          "md5":  "d62d9d30d498df687f86600037f57a97",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "record_progress_answer(p_question_id uuid, p_study_set_id uuid, p_is_correct boolean, p_self_rating text, p_confidence text, p_hint_used boolean, p_mode text, p_response_time_ms integer, p_override_mastery_level text, p_override_mistake_status text, p_override_ease_factor numeric, p_override_interval_days integer, p_override_repetitions integer, p_override_next_review_at timestamp with time zone, p_has_override_next_review_at boolean)",
+                          "md5":  "ed8b853de9bf793081a44212531ada37",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "record_study_session_answer(p_session_id uuid, p_question_id uuid, p_selected_option_ids uuid[], p_typed_answer text, p_structured_response jsonb, p_is_correct boolean, p_self_rating text, p_confidence text, p_hint_used boolean, p_response_time_ms integer, p_update_progress boolean)",
+                          "md5":  "18a5d4d313ac54366ba6ae88bed5e2f2",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "redeem_share_link(p_token text)",
+                          "md5":  "c1ee31795d82ca967b47e6f255c3c830",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "release_coverage_cycle_on_attempt_delete()",
+                          "md5":  "c5307e87a070cc0d5dcc6c4c35f69392",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "reset_learning_progress(p_scope text, p_study_set_id uuid, p_subject text, p_chapter text, p_question_ids uuid[], p_mode text, p_clear_mistakes boolean, p_clear_starred boolean, p_clear_checkpoints boolean)",
+                          "md5":  "62629f0ce0e76d9c47fd52a8cdcc1db5",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "resolve_deduped_study_sets(p_folder_ids uuid[], p_study_set_ids uuid[], p_include_subfolders boolean)",
+                          "md5":  "1f51d8404fd627938170aa2fdd63d632",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "restart_coverage_cycle(p_cycle_id uuid, p_new_pool_items jsonb, p_force_discard_active boolean)",
+                          "md5":  "9b290060b0677ad7ac8eb9ddfaee5945",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sanitize_pre_submit_type_payload(p_question_type text, p_payload jsonb)",
+                          "md5":  "b59c8c6d25b71de05d18cdb950c96e04",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sanitize_pre_submit_type_payload_seeded(p_question_type text, p_payload jsonb, p_seed text)",
+                          "md5":  "787a7064c0d8511402413e49c349b92d",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "save_exam_attempt_answers(p_attempt_id uuid, p_answers jsonb)",
+                          "md5":  "0829010ee56807b3b0bae59fdc6455a8",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "set_updated_at()",
+                          "md5":  "496eca0900b15bde3e57d121311c90d9",
+                          "secdef":  false
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "submit_exam_attempt(p_attempt_id uuid)",
+                          "md5":  "5025624c2798b14e223afbba3dc153ff",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sync_offline_learning_events(p_events jsonb)",
+                          "md5":  "f1c46a8f0688d1c857c83e1dbe1e748b",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sync_profile_email_from_auth()",
+                          "md5":  "999a8a884728e3d43614f79d0143be38",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sync_study_set_question_count()",
+                          "md5":  "45c9e1a4c7193eb85996cab1fc0daf27",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sync_study_set_question_count_delete()",
+                          "md5":  "f5622d51ad4ef0c7d46b14e9abf4dbd9",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "sync_study_set_question_count_insert()",
+                          "md5":  "338990d482fd2c66ee2a76bcd4728ebe",
+                          "secdef":  true
+                      },
+                      {
+                          "config":  [
+                                         "search_path=\"\""
+                                     ],
+                          "fn":  "url_encode_query_param(p_val text)",
+                          "md5":  "23b622073b3d38684e20e0bd897ff54d",
+                          "secdef":  false
+                      }
+                  ],
+    "public_indexes":  [
+                           {
+                               "def":  "CREATE UNIQUE INDEX api_rate_limits_pkey ON public.api_rate_limits USING btree (bucket_key)",
+                               "md5":  "9af67a89a5ea14b297d875c24e99a658",
+                               "name":  "api_rate_limits_pkey",
+                               "table":  "api_rate_limits"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_api_rate_limits_expires_at ON public.api_rate_limits USING btree (expires_at)",
+                               "md5":  "3be443a3041ae020bdb09f8488da7111",
+                               "name":  "idx_api_rate_limits_expires_at",
+                               "table":  "api_rate_limits"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX content_media_relations_pkey ON public.content_media_relations USING btree (id)",
+                               "md5":  "1f86da0e0a8ea84543f85ec080d30e7e",
+                               "name":  "content_media_relations_pkey",
+                               "table":  "content_media_relations"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_content_media_rel_entity ON public.content_media_relations USING btree (entity_type, entity_id, sort_order)",
+                               "md5":  "f78e94361208a9d9ea58115eeea1e726",
+                               "name":  "idx_content_media_rel_entity",
+                               "table":  "content_media_relations"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_content_media_rel_media ON public.content_media_relations USING btree (media_id)",
+                               "md5":  "343f46a897cb612dba3e5076f17b8584",
+                               "name":  "idx_content_media_rel_media",
+                               "table":  "content_media_relations"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX uq_content_media_rel_unique ON public.content_media_relations USING btree (media_id, entity_type, entity_id, role)",
+                               "md5":  "1a0c54b6a3ffd0e788239d337046a78f",
+                               "name":  "uq_content_media_rel_unique",
+                               "table":  "content_media_relations"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycle_attempts_pkey ON public.coverage_cycle_attempts USING btree (id)",
+                               "md5":  "4140460b50727dbf10584ef2a3fa0367",
+                               "name":  "coverage_cycle_attempts_pkey",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycle_attempts_unique_pair ON public.coverage_cycle_attempts USING btree (cycle_id, attempt_id)",
+                               "md5":  "e5e746542e284a29780e90b674023c06",
+                               "name":  "coverage_cycle_attempts_unique_pair",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycle_attempts_unique_seq ON public.coverage_cycle_attempts USING btree (cycle_id, sequence_number)",
+                               "md5":  "3c73c80f23b9fd220e7460df5ee4dd89",
+                               "name":  "coverage_cycle_attempts_unique_seq",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_attempts_attempt ON public.coverage_cycle_attempts USING btree (attempt_id)",
+                               "md5":  "f03c7d910e0c42f3695027107c1baba4",
+                               "name":  "idx_coverage_cycle_attempts_attempt",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_attempts_cycle ON public.coverage_cycle_attempts USING btree (cycle_id, sequence_number DESC)",
+                               "md5":  "baee7bcaf1ce307cf8bb490b77c0664e",
+                               "name":  "idx_coverage_cycle_attempts_cycle",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_attempts_user ON public.coverage_cycle_attempts USING btree (user_id)",
+                               "md5":  "c0c4a24ae917e65117b7e83ba4090f64",
+                               "name":  "idx_coverage_cycle_attempts_user",
+                               "table":  "coverage_cycle_attempts"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycle_questions_pkey ON public.coverage_cycle_questions USING btree (id)",
+                               "md5":  "9e2368b38e7a734851d1b5e106bf8cb5",
+                               "name":  "coverage_cycle_questions_pkey",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycle_questions_unique_order ON public.coverage_cycle_questions USING btree (cycle_id, pool_order)",
+                               "md5":  "39ceb080f115e5b2cdcb1ad95dccadcd",
+                               "name":  "coverage_cycle_questions_unique_order",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_assigned_attempt ON public.coverage_cycle_questions USING btree (assigned_attempt_id) WHERE (assigned_attempt_id IS NOT NULL)",
+                               "md5":  "fd97e1ddf906b599aa2e23e58ed2e05f",
+                               "name":  "idx_coverage_cycle_questions_assigned_attempt",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_completed_attempt ON public.coverage_cycle_questions USING btree (completed_attempt_id) WHERE (completed_attempt_id IS NOT NULL)",
+                               "md5":  "7379246bf143d6f1e3067ff4902b2f45",
+                               "name":  "idx_coverage_cycle_questions_completed_attempt",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_pool ON public.coverage_cycle_questions USING btree (cycle_id, state, pool_order)",
+                               "md5":  "463f891aa638b83d433f66c8555dbfc2",
+                               "name":  "idx_coverage_cycle_questions_pool",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_question_id ON public.coverage_cycle_questions USING btree (question_id) WHERE (question_id IS NOT NULL)",
+                               "md5":  "448763abad7727f9c854cbdbbcf58068",
+                               "name":  "idx_coverage_cycle_questions_question_id",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_source_set ON public.coverage_cycle_questions USING btree (source_study_set_id) WHERE (source_study_set_id IS NOT NULL)",
+                               "md5":  "ed0cd62206753a66382c76c5fb009bcd",
+                               "name":  "idx_coverage_cycle_questions_source_set",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_source_state ON public.coverage_cycle_questions USING btree (cycle_id, source_study_set_id, state)",
+                               "md5":  "3e92a1e647a3da307ac96b6338015acc",
+                               "name":  "idx_coverage_cycle_questions_source_state",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycle_questions_user ON public.coverage_cycle_questions USING btree (user_id)",
+                               "md5":  "10b504a396361ff83de437c63772f12d",
+                               "name":  "idx_coverage_cycle_questions_user",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX uq_coverage_cycle_questions_q ON public.coverage_cycle_questions USING btree (cycle_id, question_id) WHERE (question_id IS NOT NULL)",
+                               "md5":  "f8d784b565ecf38c3c639b3ddb6d5878",
+                               "name":  "uq_coverage_cycle_questions_q",
+                               "table":  "coverage_cycle_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX coverage_cycles_pkey ON public.coverage_cycles USING btree (id)",
+                               "md5":  "7e0a68ac0ff53b4ba0e8ed79d359100b",
+                               "name":  "coverage_cycles_pkey",
+                               "table":  "coverage_cycles"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycles_active_attempt_id ON public.coverage_cycles USING btree (active_attempt_id) WHERE (active_attempt_id IS NOT NULL)",
+                               "md5":  "53046cdeccf289c579fee1561975e1d7",
+                               "name":  "idx_coverage_cycles_active_attempt_id",
+                               "table":  "coverage_cycles"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycles_preset_id ON public.coverage_cycles USING btree (preset_id) WHERE (preset_id IS NOT NULL)",
+                               "md5":  "d62ecbf2c435749222b801beaee8d0e4",
+                               "name":  "idx_coverage_cycles_preset_id",
+                               "table":  "coverage_cycles"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_coverage_cycles_user_status ON public.coverage_cycles USING btree (user_id, status, updated_at DESC)",
+                               "md5":  "ff5dd3d59cb1e43146295c99543c125f",
+                               "name":  "idx_coverage_cycles_user_status",
+                               "table":  "coverage_cycles"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX diagram_hotspots_pkey ON public.diagram_hotspots USING btree (id)",
+                               "md5":  "5b083539253bf3ffdc2badbec78cdd31",
+                               "name":  "diagram_hotspots_pkey",
+                               "table":  "diagram_hotspots"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_diagram_hotspots_diagram_order ON public.diagram_hotspots USING btree (diagram_id, sort_order)",
+                               "md5":  "0eb9f6c2662129c6669d9b4a7aa4990c",
+                               "name":  "idx_diagram_hotspots_diagram_order",
+                               "table":  "diagram_hotspots"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_diagram_hotspots_study_set ON public.diagram_hotspots USING btree (study_set_id)",
+                               "md5":  "cc422061d7258d8ce141a915de5a60bb",
+                               "name":  "idx_diagram_hotspots_study_set",
+                               "table":  "diagram_hotspots"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX diagram_sets_pkey ON public.diagram_sets USING btree (id)",
+                               "md5":  "f427d1eb0a2f7a29b3e4ede4cda57458",
+                               "name":  "diagram_sets_pkey",
+                               "table":  "diagram_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_diagram_sets_base_media ON public.diagram_sets USING btree (base_media_id) WHERE (base_media_id IS NOT NULL)",
+                               "md5":  "2d942cce3a37b7b1c6fb676ffb8b111b",
+                               "name":  "idx_diagram_sets_base_media",
+                               "table":  "diagram_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_diagram_sets_owner ON public.diagram_sets USING btree (owner_id)",
+                               "md5":  "f7d4f5a403189b68d1a8e3a15a01630a",
+                               "name":  "idx_diagram_sets_owner",
+                               "table":  "diagram_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_diagram_sets_study_set ON public.diagram_sets USING btree (study_set_id, created_at DESC)",
+                               "md5":  "80fccb80051bb4f1ab41c7cb34973b48",
+                               "name":  "idx_diagram_sets_study_set",
+                               "table":  "diagram_sets"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_answers_pkey ON public.exam_attempt_answers USING btree (id)",
+                               "md5":  "ec685b82d8e92e046528aa87dad5cbce",
+                               "name":  "exam_attempt_answers_pkey",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_answers_unique ON public.exam_attempt_answers USING btree (attempt_id, attempt_question_id)",
+                               "md5":  "ca1e5a86108f5855bc1bb85f8f861db0",
+                               "name":  "exam_attempt_answers_unique",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_answers_attempt_answered ON public.exam_attempt_answers USING btree (attempt_id) WHERE (is_answered = true)",
+                               "md5":  "528e2479df58bf2df53a99d0e227d7a9",
+                               "name":  "idx_exam_attempt_answers_attempt_answered",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_answers_attempt_id ON public.exam_attempt_answers USING btree (attempt_id)",
+                               "md5":  "48f7409aaadab4c7beb8d7d118932182",
+                               "name":  "idx_exam_attempt_answers_attempt_id",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_answers_attempt_question_id ON public.exam_attempt_answers USING btree (attempt_question_id)",
+                               "md5":  "967566b8d3309d99e1b50a6f9717cf82",
+                               "name":  "idx_exam_attempt_answers_attempt_question_id",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_answers_user_id ON public.exam_attempt_answers USING btree (user_id)",
+                               "md5":  "8d25bc1e4ed0449700621b8480a61fb9",
+                               "name":  "idx_exam_attempt_answers_user_id",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_answers_user_wrong ON public.exam_attempt_answers USING btree (user_id, attempt_id, attempt_question_id) WHERE (is_correct = false)",
+                               "md5":  "69aca5bbbce2fe27f4d33ad9f302e3fe",
+                               "name":  "idx_exam_attempt_answers_user_wrong",
+                               "table":  "exam_attempt_answers"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_questions_attempt_id_id_unique ON public.exam_attempt_questions USING btree (attempt_id, id)",
+                               "md5":  "bc7b12ccddbebfc94521f443e2b5df64",
+                               "name":  "exam_attempt_questions_attempt_id_id_unique",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_questions_pkey ON public.exam_attempt_questions USING btree (id)",
+                               "md5":  "7b0dd99247d8f7ae3f0578a85abfd2f4",
+                               "name":  "exam_attempt_questions_pkey",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_questions_unique_pos ON public.exam_attempt_questions USING btree (attempt_id, \"position\")",
+                               "md5":  "79101503339b7d218f0a56fc6a368c66",
+                               "name":  "exam_attempt_questions_unique_pos",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_questions_attempt_id ON public.exam_attempt_questions USING btree (attempt_id, \"position\")",
+                               "md5":  "af372e03bcad9294e60d78672e939f5f",
+                               "name":  "idx_exam_attempt_questions_attempt_id",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_questions_audio_media ON public.exam_attempt_questions USING btree (audio_media_id_snapshot) WHERE (audio_media_id_snapshot IS NOT NULL)",
+                               "md5":  "b057c5cee7e615272efdb4b5e59c33c2",
+                               "name":  "idx_exam_attempt_questions_audio_media",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_questions_question_id ON public.exam_attempt_questions USING btree (question_id) WHERE (question_id IS NOT NULL)",
+                               "md5":  "4cb7e8644e206299bf0cba730eebc7e1",
+                               "name":  "idx_exam_attempt_questions_question_id",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_questions_source_set ON public.exam_attempt_questions USING btree (attempt_id, source_study_set_id) WHERE (source_study_set_id IS NOT NULL)",
+                               "md5":  "bc81c793735b2168fe498dbd50b6a329",
+                               "name":  "idx_exam_attempt_questions_source_set",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_questions_source_study_set_id ON public.exam_attempt_questions USING btree (source_study_set_id) WHERE (source_study_set_id IS NOT NULL)",
+                               "md5":  "98ca682446912a46dfb97230c2e35aa6",
+                               "name":  "idx_exam_attempt_questions_source_study_set_id",
+                               "table":  "exam_attempt_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempt_sources_pkey ON public.exam_attempt_sources USING btree (id)",
+                               "md5":  "7316e200eccfd1dfd77de2d65e9645cd",
+                               "name":  "exam_attempt_sources_pkey",
+                               "table":  "exam_attempt_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_sources_attempt ON public.exam_attempt_sources USING btree (attempt_id, sort_order)",
+                               "md5":  "cbc0bcc734ca64b48e53ab893e3b7158",
+                               "name":  "idx_exam_attempt_sources_attempt",
+                               "table":  "exam_attempt_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_sources_folder ON public.exam_attempt_sources USING btree (folder_id) WHERE (folder_id IS NOT NULL)",
+                               "md5":  "1cd05d743550754debd5c815c40a61cc",
+                               "name":  "idx_exam_attempt_sources_folder",
+                               "table":  "exam_attempt_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_sources_study_set ON public.exam_attempt_sources USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "68a9785b859934124c95a81bd927809d",
+                               "name":  "idx_exam_attempt_sources_study_set",
+                               "table":  "exam_attempt_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempt_sources_user ON public.exam_attempt_sources USING btree (user_id)",
+                               "md5":  "7710685b5af93e6e23375e06a7b80922",
+                               "name":  "idx_exam_attempt_sources_user",
+                               "table":  "exam_attempt_sources"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_attempts_pkey ON public.exam_attempts USING btree (id)",
+                               "md5":  "6fb5c13fd4a2ce7e37ef05b3f104ebce",
+                               "name":  "exam_attempts_pkey",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_coverage_cycle_id ON public.exam_attempts USING btree (coverage_cycle_id) WHERE (coverage_cycle_id IS NOT NULL)",
+                               "md5":  "a931294dfe3819faa6a2bda0ec6e5ce3",
+                               "name":  "idx_exam_attempts_coverage_cycle_id",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_preset_id ON public.exam_attempts USING btree (preset_id) WHERE (preset_id IS NOT NULL)",
+                               "md5":  "f197dc12c841418fb3c37bd469ab4188",
+                               "name":  "idx_exam_attempts_preset_id",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_study_set_id ON public.exam_attempts USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "fb191dc5e689d3e9c91f132903eb8209",
+                               "name":  "idx_exam_attempts_study_set_id",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_user_created ON public.exam_attempts USING btree (user_id, created_at DESC)",
+                               "md5":  "9dff7416a3c78a34a8f112c1c5f4b492",
+                               "name":  "idx_exam_attempts_user_created",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_user_in_progress ON public.exam_attempts USING btree (user_id, created_at DESC) WHERE (status = \u0027in_progress\u0027::text)",
+                               "md5":  "deda1bd3bc827a1c25f235da0f5de79a",
+                               "name":  "idx_exam_attempts_user_in_progress",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_attempts_user_submitted ON public.exam_attempts USING btree (user_id, submitted_at DESC) WHERE (status = ANY (ARRAY[\u0027submitted\u0027::text, \u0027expired\u0027::text]))",
+                               "md5":  "cf9d93730ebb78d832495ad10f7d1f16",
+                               "name":  "idx_exam_attempts_user_submitted",
+                               "table":  "exam_attempts"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_preset_sources_pkey ON public.exam_preset_sources USING btree (id)",
+                               "md5":  "a4ba11da15731523d2c5ad7061330234",
+                               "name":  "exam_preset_sources_pkey",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_preset_sources_folder_id ON public.exam_preset_sources USING btree (folder_id) WHERE (folder_id IS NOT NULL)",
+                               "md5":  "8a445c8f279ba3919b3f7df1c1e7e29b",
+                               "name":  "idx_exam_preset_sources_folder_id",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_preset_sources_preset_id ON public.exam_preset_sources USING btree (preset_id, sort_order)",
+                               "md5":  "ea00f4f626784b65fcdbd7391c848c53",
+                               "name":  "idx_exam_preset_sources_preset_id",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_preset_sources_study_set_id ON public.exam_preset_sources USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "0adf63b45faea4200fcaddeecaa043ec",
+                               "name":  "idx_exam_preset_sources_study_set_id",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX uq_exam_preset_sources_folder ON public.exam_preset_sources USING btree (preset_id, folder_id) WHERE (folder_id IS NOT NULL)",
+                               "md5":  "9619b915abdbad55503510a30a7f56f7",
+                               "name":  "uq_exam_preset_sources_folder",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX uq_exam_preset_sources_set ON public.exam_preset_sources USING btree (preset_id, study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "42a485b847b24a54d592304298eb90eb",
+                               "name":  "uq_exam_preset_sources_set",
+                               "table":  "exam_preset_sources"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX exam_presets_pkey ON public.exam_presets USING btree (id)",
+                               "md5":  "ab759096c5c628e4a72a94569e1042aa",
+                               "name":  "exam_presets_pkey",
+                               "table":  "exam_presets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_exam_presets_user_fav_updated ON public.exam_presets USING btree (user_id, is_favorite DESC, updated_at DESC)",
+                               "md5":  "1024e8d2cca6d7b26da8e3f2f6f20570",
+                               "name":  "idx_exam_presets_user_fav_updated",
+                               "table":  "exam_presets"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX folders_pkey ON public.folders USING btree (id)",
+                               "md5":  "522425e05a1a06a2bace643fa45e62d1",
+                               "name":  "folders_pkey",
+                               "table":  "folders"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_folders_owner_id ON public.folders USING btree (owner_id, sort_order)",
+                               "md5":  "68f75a39383c9d0724bdff60aace3a3e",
+                               "name":  "idx_folders_owner_id",
+                               "table":  "folders"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_folders_parent_id ON public.folders USING btree (parent_id) WHERE (parent_id IS NOT NULL)",
+                               "md5":  "f5705047f9b12638f779bcf45fcc7a2b",
+                               "name":  "idx_folders_parent_id",
+                               "table":  "folders"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX friendships_pair_unique_idx ON public.friendships USING btree (LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))",
+                               "md5":  "b80015e623467c3a909f435521cc5bca",
+                               "name":  "friendships_pair_unique_idx",
+                               "table":  "friendships"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX friendships_pkey ON public.friendships USING btree (id)",
+                               "md5":  "c4433ee34b97c88d3402eae2a8c8eec2",
+                               "name":  "friendships_pkey",
+                               "table":  "friendships"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_friendships_addressee_id ON public.friendships USING btree (addressee_id, status)",
+                               "md5":  "ccbbad4baa34b3687f9e55dbc0b9e613",
+                               "name":  "idx_friendships_addressee_id",
+                               "table":  "friendships"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_friendships_blocked_by ON public.friendships USING btree (blocked_by) WHERE (blocked_by IS NOT NULL)",
+                               "md5":  "e8745c37b0b0080a94e616b4e6469621",
+                               "name":  "idx_friendships_blocked_by",
+                               "table":  "friendships"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_friendships_requester_id ON public.friendships USING btree (requester_id, status)",
+                               "md5":  "552fa55cd1d26bc4ccb02604a7b3ac74",
+                               "name":  "idx_friendships_requester_id",
+                               "table":  "friendships"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_import_jobs_batch_id ON public.import_jobs USING btree (batch_id) WHERE (batch_id IS NOT NULL)",
+                               "md5":  "2ac4e7ea0b4721e4ccf8c99642f7b990",
+                               "name":  "idx_import_jobs_batch_id",
+                               "table":  "import_jobs"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_import_jobs_study_set_id ON public.import_jobs USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "af9488dd546dd51dd743ae1ab3ee5915",
+                               "name":  "idx_import_jobs_study_set_id",
+                               "table":  "import_jobs"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_import_jobs_user_created ON public.import_jobs USING btree (user_id, created_at DESC)",
+                               "md5":  "00a463cd9aa3178ec120da74083edae0",
+                               "name":  "idx_import_jobs_user_created",
+                               "table":  "import_jobs"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX import_jobs_pkey ON public.import_jobs USING btree (id)",
+                               "md5":  "75702241ff8c307f5303ada3ad271bf7",
+                               "name":  "import_jobs_pkey",
+                               "table":  "import_jobs"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lce_question ON public.learning_confidence_events USING btree (question_id)",
+                               "md5":  "fa1cab1868125aa124d72a36a8a3faf6",
+                               "name":  "idx_lce_question",
+                               "table":  "learning_confidence_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lce_set_question ON public.learning_confidence_events USING btree (study_set_id, question_id)",
+                               "md5":  "3e4dd46504ce70dafc80f7c1bd8af454",
+                               "name":  "idx_lce_set_question",
+                               "table":  "learning_confidence_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lce_user_created ON public.learning_confidence_events USING btree (user_id, created_at DESC)",
+                               "md5":  "61df738bf83adb8f476691820c27ef2e",
+                               "name":  "idx_lce_user_created",
+                               "table":  "learning_confidence_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lce_user_set_q ON public.learning_confidence_events USING btree (user_id, study_set_id, question_id)",
+                               "md5":  "8695d7c1b83442592ba1dc474bea34af",
+                               "name":  "idx_lce_user_set_q",
+                               "table":  "learning_confidence_events"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX learning_confidence_events_pkey ON public.learning_confidence_events USING btree (id)",
+                               "md5":  "a17c502b05350eeebc75c3c3da38484a",
+                               "name":  "learning_confidence_events_pkey",
+                               "table":  "learning_confidence_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lsc_study_set ON public.learning_session_checkpoints USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "0c450eb4e8d8a85dc24e1742cdc53e2a",
+                               "name":  "idx_lsc_study_set",
+                               "table":  "learning_session_checkpoints"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lsc_user_updated ON public.learning_session_checkpoints USING btree (user_id, updated_at DESC)",
+                               "md5":  "5cc1978a8f113869fdff4137d885c3da",
+                               "name":  "idx_lsc_user_updated",
+                               "table":  "learning_session_checkpoints"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX learning_session_checkpoints_pkey ON public.learning_session_checkpoints USING btree (id)",
+                               "md5":  "15f45a172c2a2be8256e897836bc5ea4",
+                               "name":  "learning_session_checkpoints_pkey",
+                               "table":  "learning_session_checkpoints"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX learning_session_checkpoints_user_key_unique ON public.learning_session_checkpoints USING btree (user_id, session_key)",
+                               "md5":  "4f9e0670b52a5bb44230b564d5f52f12",
+                               "name":  "learning_session_checkpoints_user_key_unique",
+                               "table":  "learning_session_checkpoints"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lse_question ON public.learning_sync_events USING btree (question_id) WHERE (question_id IS NOT NULL)",
+                               "md5":  "d10f2afce97ae7e73d5893c2b3d591d1",
+                               "name":  "idx_lse_question",
+                               "table":  "learning_sync_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lse_study_set ON public.learning_sync_events USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "b2890cc132d40df897c50ee2fa5f895c",
+                               "name":  "idx_lse_study_set",
+                               "table":  "learning_sync_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_lse_user_processed ON public.learning_sync_events USING btree (user_id, processed_at DESC)",
+                               "md5":  "e6ae1cc52f727b650142ff7f04b90f62",
+                               "name":  "idx_lse_user_processed",
+                               "table":  "learning_sync_events"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX learning_sync_events_pkey ON public.learning_sync_events USING btree (event_id)",
+                               "md5":  "b148c24c2d7289837d0decd4745d7cd3",
+                               "name":  "learning_sync_events_pkey",
+                               "table":  "learning_sync_events"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_media_assets_orphaned ON public.media_assets USING btree (is_orphaned) WHERE (is_orphaned = true)",
+                               "md5":  "d82bae06a8ac22e91a5b9c0d1817c2b2",
+                               "name":  "idx_media_assets_orphaned",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_media_assets_owner_created ON public.media_assets USING btree (owner_id, created_at DESC)",
+                               "md5":  "51893e41e0f69d9b99f86bc7d030a81c",
+                               "name":  "idx_media_assets_owner_created",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_media_assets_owner_sha256 ON public.media_assets USING btree (owner_id, sha256_hash) WHERE (sha256_hash IS NOT NULL)",
+                               "md5":  "4bc8f3f46ca6477e212947428d3cdea5",
+                               "name":  "idx_media_assets_owner_sha256",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_media_assets_study_set ON public.media_assets USING btree (study_set_id) WHERE (study_set_id IS NOT NULL)",
+                               "md5":  "c135f85900a518c75f69433b27eea742",
+                               "name":  "idx_media_assets_study_set",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX media_assets_pkey ON public.media_assets USING btree (id)",
+                               "md5":  "88eaf359a8dd10cc85d927bc8622180f",
+                               "name":  "media_assets_pkey",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX uq_media_assets_bucket_path ON public.media_assets USING btree (storage_bucket, storage_path)",
+                               "md5":  "2a1ad652f7c3a36121ee19467d3bd87d",
+                               "name":  "uq_media_assets_bucket_path",
+                               "table":  "media_assets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_profiles_email_lower ON public.profiles USING btree (lower(email))",
+                               "md5":  "4bb76f2d5bb889325e952a80a56612c3",
+                               "name":  "idx_profiles_email_lower",
+                               "table":  "profiles"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)",
+                               "md5":  "b7142bbffc23de763c1bd9f00489ec05",
+                               "name":  "profiles_pkey",
+                               "table":  "profiles"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX profiles_username_key ON public.profiles USING btree (username)",
+                               "md5":  "4196af0166614478ffa3cec19a3671a1",
+                               "name":  "profiles_username_key",
+                               "table":  "profiles"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_accepted_answers_question_id ON public.question_accepted_answers USING btree (question_id)",
+                               "md5":  "04bf6a4a5a55e96359b658183ac9a1c7",
+                               "name":  "idx_question_accepted_answers_question_id",
+                               "table":  "question_accepted_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_accepted_answers_set_q ON public.question_accepted_answers USING btree (study_set_id, question_id)",
+                               "md5":  "7f6ed82505151f0cd8314f792ce7ed4c",
+                               "name":  "idx_question_accepted_answers_set_q",
+                               "table":  "question_accepted_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_accepted_answers_study_set_id ON public.question_accepted_answers USING btree (study_set_id)",
+                               "md5":  "90964454de636052845ab968bce61ce0",
+                               "name":  "idx_question_accepted_answers_study_set_id",
+                               "table":  "question_accepted_answers"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX question_accepted_answers_pkey ON public.question_accepted_answers USING btree (id)",
+                               "md5":  "3f59d6d7ff8d7a15c5d8dcbe6d10e331",
+                               "name":  "question_accepted_answers_pkey",
+                               "table":  "question_accepted_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_options_media_id ON public.question_options USING btree (media_id) WHERE (media_id IS NOT NULL)",
+                               "md5":  "4e77c89beb494d346b7527dde25d5726",
+                               "name":  "idx_question_options_media_id",
+                               "table":  "question_options"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_options_question_id ON public.question_options USING btree (question_id, \"position\")",
+                               "md5":  "f6431746e2e65eb1db7c4d3bb02e2613",
+                               "name":  "idx_question_options_question_id",
+                               "table":  "question_options"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_options_set_q ON public.question_options USING btree (study_set_id, question_id)",
+                               "md5":  "b46fffbe7477818b37b7f9988c421f37",
+                               "name":  "idx_question_options_set_q",
+                               "table":  "question_options"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_options_study_set_id ON public.question_options USING btree (study_set_id)",
+                               "md5":  "1fc82aaeaf9b9f6bfc07aa9be30043a7",
+                               "name":  "idx_question_options_study_set_id",
+                               "table":  "question_options"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX question_options_pkey ON public.question_options USING btree (id)",
+                               "md5":  "dd400c515fdde3aec45e3b897154d1ca",
+                               "name":  "question_options_pkey",
+                               "table":  "question_options"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_reports_question ON public.question_reports USING btree (question_id)",
+                               "md5":  "aa7c73e0817bb521a5c4e9d8781e3cfa",
+                               "name":  "idx_question_reports_question",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_reports_reporter ON public.question_reports USING btree (reporter_id, created_at DESC)",
+                               "md5":  "0520e2bacee64a48b8e1ab1145072244",
+                               "name":  "idx_question_reports_reporter",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_reports_resolved_by ON public.question_reports USING btree (resolved_by) WHERE (resolved_by IS NOT NULL)",
+                               "md5":  "1c0176276f0fff0918f6825893969e58",
+                               "name":  "idx_question_reports_resolved_by",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_reports_set_question ON public.question_reports USING btree (study_set_id, question_id)",
+                               "md5":  "92c60b4c77c2f4509ee35eff1a696ece",
+                               "name":  "idx_question_reports_set_question",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_reports_set_status ON public.question_reports USING btree (study_set_id, status, created_at DESC)",
+                               "md5":  "e8df8255161bc680dd4bc7aa12db3234",
+                               "name":  "idx_question_reports_set_status",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX question_reports_pkey ON public.question_reports USING btree (id)",
+                               "md5":  "b06e9d917620bc2aa1d7a1765584471c",
+                               "name":  "question_reports_pkey",
+                               "table":  "question_reports"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_tags_set_q ON public.question_tags USING btree (study_set_id, question_id)",
+                               "md5":  "971e44aa56135c4e11d8822ece815c05",
+                               "name":  "idx_question_tags_set_q",
+                               "table":  "question_tags"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_tags_study_set_id ON public.question_tags USING btree (study_set_id)",
+                               "md5":  "eb806f7c55c171ba87ebb57622351020",
+                               "name":  "idx_question_tags_study_set_id",
+                               "table":  "question_tags"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_question_tags_tag_id ON public.question_tags USING btree (tag_id)",
+                               "md5":  "33f6c1b637798b009e0f667feb4348ff",
+                               "name":  "idx_question_tags_tag_id",
+                               "table":  "question_tags"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX question_tags_pkey ON public.question_tags USING btree (question_id, tag_id)",
+                               "md5":  "48c3350670464c58fedf36a81a023e8d",
+                               "name":  "question_tags_pkey",
+                               "table":  "question_tags"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_audio_media_id ON public.questions USING btree (audio_media_id) WHERE (audio_media_id IS NOT NULL)",
+                               "md5":  "34e00e0f8590c3fef89bdf346815d6c7",
+                               "name":  "idx_questions_audio_media_id",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_created_at ON public.questions USING btree (created_at DESC)",
+                               "md5":  "120aef4f61da977d75f4e377b14d6c35",
+                               "name":  "idx_questions_created_at",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_diagram_id ON public.questions USING btree (diagram_id) WHERE (diagram_id IS NOT NULL)",
+                               "md5":  "bca54a7b23407a60b9e0d19f63e703b8",
+                               "name":  "idx_questions_diagram_id",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_passage_id ON public.questions USING btree (passage_id) WHERE (passage_id IS NOT NULL)",
+                               "md5":  "fc569982b089b1ab29943184eb4c150a",
+                               "name":  "idx_questions_passage_id",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_prompt_trgm ON public.questions USING gin (prompt extensions.gin_trgm_ops)",
+                               "md5":  "8dab9bd47b3407dbb49bbc16d2b9221f",
+                               "name":  "idx_questions_prompt_trgm",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_set_type_chapter ON public.questions USING btree (study_set_id, question_type, chapter)",
+                               "md5":  "600e577c87376b587807c80c1706e234",
+                               "name":  "idx_questions_set_type_chapter",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_source_batch_id ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_batch_id\u0027::text))) WHERE ((source_metadata -\u003e\u003e \u0027import_batch_id\u0027::text) IS NOT NULL)",
+                               "md5":  "c7d0fd9da7166d4a85595dacb6abce1a",
+                               "name":  "idx_questions_source_batch_id",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_source_metadata_idem ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text))) WHERE (source_metadata ? \u0027import_idempotency_key\u0027::text)",
+                               "md5":  "f188ef21c4f3f101a0312c1d525dc544",
+                               "name":  "idx_questions_source_metadata_idem",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_source_metadata_idem_v32 ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text))) WHERE ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text) IS NOT NULL)",
+                               "md5":  "4f7edbf72635da4a242f37b87588069c",
+                               "name":  "idx_questions_source_metadata_idem_v32",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_study_set_chapter ON public.questions USING btree (study_set_id, chapter) WHERE (chapter IS NOT NULL)",
+                               "md5":  "edde67e5bc485ef57b7130eacf9fe26a",
+                               "name":  "idx_questions_study_set_chapter",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_questions_study_set_position ON public.questions USING btree (study_set_id, \"position\")",
+                               "md5":  "7805bec155e765cd596e110e3fa60cf1",
+                               "name":  "idx_questions_study_set_position",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX questions_pkey ON public.questions USING btree (id)",
+                               "md5":  "6bc7bc72fb94654a7493b30b5ed8eec4",
+                               "name":  "questions_pkey",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX questions_set_id_id_unique ON public.questions USING btree (study_set_id, id)",
+                               "md5":  "b3eb1015f880d4f383431b6348f5cff2",
+                               "name":  "questions_set_id_id_unique",
+                               "table":  "questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_shared_passages_audio_media ON public.shared_passages USING btree (audio_media_id) WHERE (audio_media_id IS NOT NULL)",
+                               "md5":  "b82bd88be484e199cebda3122a54131a",
+                               "name":  "idx_shared_passages_audio_media",
+                               "table":  "shared_passages"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_shared_passages_owner ON public.shared_passages USING btree (owner_id)",
+                               "md5":  "4351c00581411f95f6d5eed1eea12685",
+                               "name":  "idx_shared_passages_owner",
+                               "table":  "shared_passages"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_shared_passages_set_order ON public.shared_passages USING btree (study_set_id, sort_order)",
+                               "md5":  "1210d9cdcd2c0298af117d7530cbd466",
+                               "name":  "idx_shared_passages_set_order",
+                               "table":  "shared_passages"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX shared_passages_pkey ON public.shared_passages USING btree (id)",
+                               "md5":  "13b0a8f2e78fa8a64109a4c191f6b466",
+                               "name":  "shared_passages_pkey",
+                               "table":  "shared_passages"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_starred_questions_question_id ON public.starred_questions USING btree (question_id)",
+                               "md5":  "4823c83a074f357cce658b7d2ffcdb2c",
+                               "name":  "idx_starred_questions_question_id",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_starred_questions_set_q ON public.starred_questions USING btree (study_set_id, question_id)",
+                               "md5":  "12d980677e3e7463f903271272fb3a9f",
+                               "name":  "idx_starred_questions_set_q",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_starred_questions_study_set_id ON public.starred_questions USING btree (study_set_id)",
+                               "md5":  "d5e003c4ca1fbe78bfec4a9acb2964e6",
+                               "name":  "idx_starred_questions_study_set_id",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_starred_questions_user_created ON public.starred_questions USING btree (user_id, created_at DESC)",
+                               "md5":  "18e007f8b0977614acba88f67741cf91",
+                               "name":  "idx_starred_questions_user_created",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_starred_questions_user_set ON public.starred_questions USING btree (user_id, study_set_id)",
+                               "md5":  "7a07ac06fff243ed86d0706e1d3f2cda",
+                               "name":  "idx_starred_questions_user_set",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX starred_questions_pkey ON public.starred_questions USING btree (user_id, question_id)",
+                               "md5":  "507400f084ede026cb3f1e89984a052e",
+                               "name":  "starred_questions_pkey",
+                               "table":  "starred_questions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_question_id ON public.study_session_answers USING btree (question_id)",
+                               "md5":  "c0c1db891f530a32f7d201c3d3fabff5",
+                               "name":  "idx_study_session_answers_question_id",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_session_correct ON public.study_session_answers USING btree (session_id, user_id, is_correct)",
+                               "md5":  "5be6b79eaeab5373e3013d587f3e1717",
+                               "name":  "idx_study_session_answers_session_correct",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_session_id ON public.study_session_answers USING btree (session_id)",
+                               "md5":  "baec29b6a02a6eacc3e66872470ac36b",
+                               "name":  "idx_study_session_answers_session_id",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_set_q ON public.study_session_answers USING btree (study_set_id, question_id)",
+                               "md5":  "f54473602c5fdf0c3994b596ec62f382",
+                               "name":  "idx_study_session_answers_set_q",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_study_set_id ON public.study_session_answers USING btree (study_set_id)",
+                               "md5":  "6ba2b060ca6e41af35fdf9b60fa35378",
+                               "name":  "idx_study_session_answers_study_set_id",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_session_answers_user_answered ON public.study_session_answers USING btree (user_id, answered_at DESC)",
+                               "md5":  "b48e4cf47210d078a14ebd78866f5276",
+                               "name":  "idx_study_session_answers_user_answered",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_session_answers_pkey ON public.study_session_answers USING btree (id)",
+                               "md5":  "2991f931b538c566c75724c5f57721ef",
+                               "name":  "study_session_answers_pkey",
+                               "table":  "study_session_answers"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sessions_study_set_id ON public.study_sessions USING btree (study_set_id)",
+                               "md5":  "d4ea11fa00e677a43da18894048bb92f",
+                               "name":  "idx_study_sessions_study_set_id",
+                               "table":  "study_sessions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sessions_user_created ON public.study_sessions USING btree (user_id, created_at DESC)",
+                               "md5":  "8ef7aaf353f6c5b866b53933d59d981b",
+                               "name":  "idx_study_sessions_user_created",
+                               "table":  "study_sessions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sessions_user_started ON public.study_sessions USING btree (user_id, started_at DESC)",
+                               "md5":  "8a80d6c725cd273ba110861dce5e782e",
+                               "name":  "idx_study_sessions_user_started",
+                               "table":  "study_sessions"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_sessions_pkey ON public.study_sessions USING btree (id)",
+                               "md5":  "adeb55ff237026b383d6e1b2118b2329",
+                               "name":  "study_sessions_pkey",
+                               "table":  "study_sessions"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_set_members_invited_by ON public.study_set_members USING btree (invited_by) WHERE (invited_by IS NOT NULL)",
+                               "md5":  "c0cc4d0c77de17dfda939a724bebd164",
+                               "name":  "idx_study_set_members_invited_by",
+                               "table":  "study_set_members"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_set_members_study_set_id ON public.study_set_members USING btree (study_set_id)",
+                               "md5":  "1e96afaec0a563b5160a931a3d0998f0",
+                               "name":  "idx_study_set_members_study_set_id",
+                               "table":  "study_set_members"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_set_members_user_id ON public.study_set_members USING btree (user_id)",
+                               "md5":  "faec95c224bef2b0e7fe26b3db98b7cf",
+                               "name":  "idx_study_set_members_user_id",
+                               "table":  "study_set_members"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_set_members_pkey ON public.study_set_members USING btree (id)",
+                               "md5":  "b55d5d6e08de4ec1b8c0eebbbaec78e2",
+                               "name":  "study_set_members_pkey",
+                               "table":  "study_set_members"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_set_members_unique ON public.study_set_members USING btree (study_set_id, user_id)",
+                               "md5":  "73c2fa54c890c72c47180dc9c8733b13",
+                               "name":  "study_set_members_unique",
+                               "table":  "study_set_members"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_set_share_links_created_by ON public.study_set_share_links USING btree (created_by)",
+                               "md5":  "ce64ef4792a172ce797a835e5c00f699",
+                               "name":  "idx_study_set_share_links_created_by",
+                               "table":  "study_set_share_links"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_set_share_links_study_set_id ON public.study_set_share_links USING btree (study_set_id)",
+                               "md5":  "b195815bc69f63cf98accf88c46f53f6",
+                               "name":  "idx_study_set_share_links_study_set_id",
+                               "table":  "study_set_share_links"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_set_share_links_pkey ON public.study_set_share_links USING btree (id)",
+                               "md5":  "4b7adbcc439bfff99c401fa128d3ba7e",
+                               "name":  "study_set_share_links_pkey",
+                               "table":  "study_set_share_links"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_set_share_links_token_key ON public.study_set_share_links USING btree (token)",
+                               "md5":  "6f2910b24437bc3a776bd01eb97203a1",
+                               "name":  "study_set_share_links_token_key",
+                               "table":  "study_set_share_links"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_created_at ON public.study_sets USING btree (created_at DESC)",
+                               "md5":  "32d8df08b452f1f846b4c5fdca50b644",
+                               "name":  "idx_study_sets_created_at",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_folder_id ON public.study_sets USING btree (folder_id) WHERE (folder_id IS NOT NULL)",
+                               "md5":  "b94fe423afc014cea92b52d397681ca3",
+                               "name":  "idx_study_sets_folder_id",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_owner_favorite ON public.study_sets USING btree (owner_id, is_favorite DESC, updated_at DESC)",
+                               "md5":  "087e016887c3fc33ef802cb882979f1c",
+                               "name":  "idx_study_sets_owner_favorite",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_owner_id ON public.study_sets USING btree (owner_id, updated_at DESC)",
+                               "md5":  "2ad6b424517c7f7d5f444b342941ad4e",
+                               "name":  "idx_study_sets_owner_id",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_owner_last_studied ON public.study_sets USING btree (owner_id, last_studied_at DESC) WHERE ((is_archived = false) AND (last_studied_at IS NOT NULL))",
+                               "md5":  "bec65c9b1c54af3af1383d13f10dd5b9",
+                               "name":  "idx_study_sets_owner_last_studied",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_title_trgm ON public.study_sets USING gin (title extensions.gin_trgm_ops)",
+                               "md5":  "4098f8a53717463821d137d62d344a2e",
+                               "name":  "idx_study_sets_title_trgm",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_study_sets_visibility ON public.study_sets USING btree (visibility, created_at DESC) WHERE (visibility = \u0027public\u0027::text)",
+                               "md5":  "383edd5e3c17b91de0123c51842c1b76",
+                               "name":  "idx_study_sets_visibility",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX study_sets_pkey ON public.study_sets USING btree (id)",
+                               "md5":  "e0ba75a9e0d2d35efbab12af36df1f44",
+                               "name":  "study_sets_pkey",
+                               "table":  "study_sets"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_tags_owner_id ON public.tags USING btree (owner_id)",
+                               "md5":  "21dbc59a8130446c6db3f3a05e451b86",
+                               "name":  "idx_tags_owner_id",
+                               "table":  "tags"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX tags_owner_slug_unique ON public.tags USING btree (owner_id, slug)",
+                               "md5":  "8a5b1f9bd10f0700352320d13c7ccb23",
+                               "name":  "tags_owner_slug_unique",
+                               "table":  "tags"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX tags_pkey ON public.tags USING btree (id)",
+                               "md5":  "1f6e830048a065499fe5c934e0dfde55",
+                               "name":  "tags_pkey",
+                               "table":  "tags"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX user_preferences_pkey ON public.user_preferences USING btree (user_id)",
+                               "md5":  "2d65f739686aef8f932d60c273c07a6b",
+                               "name":  "user_preferences_pkey",
+                               "table":  "user_preferences"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_notes_question ON public.user_question_notes USING btree (question_id)",
+                               "md5":  "38e983cdc7e544f21d678588792f3afe",
+                               "name":  "idx_user_question_notes_question",
+                               "table":  "user_question_notes"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_notes_set_question ON public.user_question_notes USING btree (study_set_id, question_id)",
+                               "md5":  "2d4de377e6c2dbacff1d924cf21574c6",
+                               "name":  "idx_user_question_notes_set_question",
+                               "table":  "user_question_notes"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_notes_user_updated ON public.user_question_notes USING btree (user_id, updated_at DESC)",
+                               "md5":  "1b15630b5fddd43bc738ac227e9e42b8",
+                               "name":  "idx_user_question_notes_user_updated",
+                               "table":  "user_question_notes"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX user_question_notes_pkey ON public.user_question_notes USING btree (id)",
+                               "md5":  "56ab330a3649b08a81a9841b7c33a25f",
+                               "name":  "user_question_notes_pkey",
+                               "table":  "user_question_notes"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX user_question_notes_unique_user_q ON public.user_question_notes USING btree (user_id, question_id)",
+                               "md5":  "90efcece762916d17d30d854eb84df75",
+                               "name":  "user_question_notes_unique_user_q",
+                               "table":  "user_question_notes"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_uqp_user_mistake_status ON public.user_question_progress USING btree (user_id, mistake_status, updated_at DESC) WHERE (wrong_count \u003e 0)",
+                               "md5":  "6d7379e454967e894ea76c3dd9d5ffd1",
+                               "name":  "idx_uqp_user_mistake_status",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_progress_question_id ON public.user_question_progress USING btree (question_id)",
+                               "md5":  "be3e03db527d9952fe7edf9a47c06f42",
+                               "name":  "idx_user_question_progress_question_id",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_progress_set_q ON public.user_question_progress USING btree (study_set_id, question_id)",
+                               "md5":  "3b0d6641cc165d72401afc5983ece5c1",
+                               "name":  "idx_user_question_progress_set_q",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_progress_study_set_id ON public.user_question_progress USING btree (study_set_id)",
+                               "md5":  "adaf0a03859f6e753dbde57e1428d4b0",
+                               "name":  "idx_user_question_progress_study_set_id",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_progress_user_due ON public.user_question_progress USING btree (user_id, next_review_at) WHERE (next_review_at IS NOT NULL)",
+                               "md5":  "4e92539697a7888d2ddb15e13f25f95d",
+                               "name":  "idx_user_question_progress_user_due",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE INDEX idx_user_question_progress_user_set ON public.user_question_progress USING btree (user_id, study_set_id, mastery_level)",
+                               "md5":  "d3f558c41c7f2e2c5020b5c87812f125",
+                               "name":  "idx_user_question_progress_user_set",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX user_question_progress_pkey ON public.user_question_progress USING btree (id)",
+                               "md5":  "6884d208d7f296081695e1826d223352",
+                               "name":  "user_question_progress_pkey",
+                               "table":  "user_question_progress"
+                           },
+                           {
+                               "def":  "CREATE UNIQUE INDEX user_question_progress_unique ON public.user_question_progress USING btree (user_id, question_id)",
+                               "md5":  "d8f31a2a2f9b9391621d7aa3052e7f03",
+                               "name":  "user_question_progress_unique",
+                               "table":  "user_question_progress"
+                           }
+                       ],
+    "sync_fns":  [
+                     {
+                         "def":  "CREATE OR REPLACE FUNCTION public.sync_study_set_question_count()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO \u0027\u0027\nAS $function$\nBEGIN\n  IF TG_OP = \u0027INSERT\u0027 THEN\n    UPDATE public.study_sets\n    SET question_count = question_count + 1\n    WHERE id = NEW.study_set_id;\n    RETURN NEW;\n  ELSIF TG_OP = \u0027DELETE\u0027 THEN\n    UPDATE public.study_sets\n    SET question_count = GREATEST(0, question_count - 1)\n    WHERE id = OLD.study_set_id;\n    RETURN OLD;\n  END IF;\n  RETURN NULL;\nEND;\n$function$\n",
+                         "fn":  "sync_study_set_question_count()"
+                     },
+                     {
+                         "def":  "CREATE OR REPLACE FUNCTION public.sync_study_set_question_count_delete()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO \u0027\u0027\nAS $function$\nBEGIN\n  UPDATE public.study_sets s\n  SET question_count = GREATEST(0, s.question_count - agg.cnt)\n  FROM (SELECT study_set_id, count(*)::integer AS cnt FROM old_rows GROUP BY study_set_id) agg\n  WHERE s.id = agg.study_set_id;\n  RETURN NULL;\nEND;\n$function$\n",
+                         "fn":  "sync_study_set_question_count_delete()"
+                     },
+                     {
+                         "def":  "CREATE OR REPLACE FUNCTION public.sync_study_set_question_count_insert()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO \u0027\u0027\nAS $function$\nBEGIN\n  UPDATE public.study_sets s\n  SET question_count = s.question_count + agg.cnt\n  FROM (SELECT study_set_id, count(*)::integer AS cnt FROM new_rows GROUP BY study_set_id) agg\n  WHERE s.id = agg.study_set_id;\n  RETURN NULL;\nEND;\n$function$\n",
+                         "fn":  "sync_study_set_question_count_insert()"
+                     }
+                 ],
+    "sync_study_set_question_count_def":  "CREATE OR REPLACE FUNCTION public.sync_study_set_question_count()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO \u0027\u0027\nAS $function$\nBEGIN\n  IF TG_OP = \u0027INSERT\u0027 THEN\n    UPDATE public.study_sets\n    SET question_count = question_count + 1\n    WHERE id = NEW.study_set_id;\n    RETURN NEW;\n  ELSIF TG_OP = \u0027DELETE\u0027 THEN\n    UPDATE public.study_sets\n    SET question_count = GREATEST(0, question_count - 1)\n    WHERE id = OLD.study_set_id;\n    RETURN OLD;\n  END IF;\n  RETURN NULL;\nEND;\n$function$\n",
+    "triggers":  [
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_coverage_cycles BEFORE UPDATE ON public.coverage_cycles FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "7860b073ecc32b1875b0aa25f778db8f",
+                         "table":  "coverage_cycles",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_coverage_cycles"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_diagram_hotspots BEFORE UPDATE ON public.diagram_hotspots FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "bb28bd54d0512609c320aa5ab9b94783",
+                         "table":  "diagram_hotspots",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_diagram_hotspots"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_diagram BEFORE DELETE ON public.diagram_sets FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027diagram_set\u0027)",
+                         "md5":  "00d1567af0408d58350e1d10845da961",
+                         "table":  "diagram_sets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_diagram"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_diagram_sets BEFORE UPDATE ON public.diagram_sets FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "39f4f58dbcda340a9a097ee26a2d3677",
+                         "table":  "diagram_sets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_diagram_sets"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_exam_attempt_answers BEFORE UPDATE ON public.exam_attempt_answers FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "1e87daf173bedd177daf6340cf8d9c43",
+                         "table":  "exam_attempt_answers",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_exam_attempt_answers"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_exam_q BEFORE DELETE ON public.exam_attempt_questions FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027exam_attempt_question\u0027)",
+                         "md5":  "c42aff040ea92c8aa183c53cac8ac186",
+                         "table":  "exam_attempt_questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_exam_q"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_prevent_exam_snapshot_update BEFORE UPDATE ON public.exam_attempt_questions FOR EACH ROW EXECUTE FUNCTION prevent_exam_snapshot_update()",
+                         "md5":  "ae2be18d53b481a7198a344f66938007",
+                         "table":  "exam_attempt_questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_prevent_exam_snapshot_update"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_release_coverage_cycle_on_attempt_delete BEFORE DELETE ON public.exam_attempts FOR EACH ROW EXECUTE FUNCTION release_coverage_cycle_on_attempt_delete()",
+                         "md5":  "0421d38e997e150183202e73f180c8bb",
+                         "table":  "exam_attempts",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_release_coverage_cycle_on_attempt_delete"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_exam_presets BEFORE UPDATE ON public.exam_presets FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "a215a873ea6f14617eaac27c93274279",
+                         "table":  "exam_presets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_exam_presets"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_prevent_folder_cycle BEFORE INSERT OR UPDATE OF parent_id ON public.folders FOR EACH ROW EXECUTE FUNCTION prevent_folder_cycle()",
+                         "md5":  "b016c980d5d6430d98abb6b10531fcd5",
+                         "table":  "folders",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_prevent_folder_cycle"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_folders BEFORE UPDATE ON public.folders FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "daa3b028fac90678a1c207f0af4728ad",
+                         "table":  "folders",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_folders"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_guard_friendships_update BEFORE UPDATE ON public.friendships FOR EACH ROW EXECUTE FUNCTION guard_friendships_update()",
+                         "md5":  "1aa3f3cd8b258fdccaebad14846f7b4c",
+                         "table":  "friendships",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_guard_friendships_update"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_friendships BEFORE UPDATE ON public.friendships FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "b781e511612928d08b47cd0ad8569a18",
+                         "table":  "friendships",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_friendships"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_lsc BEFORE UPDATE ON public.learning_session_checkpoints FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "bcb7c0f54744c3806036c5fce662e8ef",
+                         "table":  "learning_session_checkpoints",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_lsc"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_media_assets BEFORE UPDATE ON public.media_assets FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "e60dabbf1deca10ac434f200f1477bf4",
+                         "table":  "media_assets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_media_assets"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_profile BEFORE DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION cleanup_profile_media_relations()",
+                         "md5":  "bcb69e300d5baafb2c0f5c316be49323",
+                         "table":  "profiles",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_profile"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_guard_profiles_update BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION guard_profiles_update()",
+                         "md5":  "97448464916e5b57b5f4f27a4705c0a1",
+                         "table":  "profiles",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_guard_profiles_update"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_profiles BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "0618bffb1fa74ee61d37d61d5957257e",
+                         "table":  "profiles",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_profiles"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_option BEFORE DELETE ON public.question_options FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027question_option\u0027)",
+                         "md5":  "9fea497c115b3404f75f399086c74821",
+                         "table":  "question_options",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_option"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_question_reports BEFORE UPDATE ON public.question_reports FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "df87ca9fb075c3755f0928c5ad2bbb1c",
+                         "table":  "question_reports",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_question_reports"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_question BEFORE DELETE ON public.questions FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027question\u0027)",
+                         "md5":  "e3fa8f1864db4ec4b69db73aee26446f",
+                         "table":  "questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_question"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_questions BEFORE UPDATE ON public.questions FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "6a235896d8c54c039fb56497f0956aa4",
+                         "table":  "questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_questions"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_sync_study_set_question_count AFTER INSERT OR DELETE ON public.questions FOR EACH ROW EXECUTE FUNCTION sync_study_set_question_count()",
+                         "md5":  "515fe2e27393a6d15ed7de5f89d283c5",
+                         "table":  "questions",
+                         "tgenabled":  "D",
+                         "trigger":  "trg_sync_study_set_question_count"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_sync_study_set_question_count_del AFTER DELETE ON public.questions REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION sync_study_set_question_count_delete()",
+                         "md5":  "a1b37a135cb6a27b3fbf6db331a4fde0",
+                         "table":  "questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_sync_study_set_question_count_del"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_sync_study_set_question_count_ins AFTER INSERT ON public.questions REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION sync_study_set_question_count_insert()",
+                         "md5":  "4c4ca82d05c8a40183cbf64c91b26ad9",
+                         "table":  "questions",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_sync_study_set_question_count_ins"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_cleanup_media_rel_passage BEFORE DELETE ON public.shared_passages FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027shared_passage\u0027)",
+                         "md5":  "09f5887b1988a0ef7d1f88ffae871cc1",
+                         "table":  "shared_passages",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_cleanup_media_rel_passage"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_shared_passages BEFORE UPDATE ON public.shared_passages FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "ae6338c3a71152f4fb03a418cbfcc020",
+                         "table":  "shared_passages",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_shared_passages"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_guard_study_set_owner_fields BEFORE UPDATE ON public.study_sets FOR EACH ROW EXECUTE FUNCTION guard_study_set_owner_fields()",
+                         "md5":  "a84377a9de04c4b5d7d5e1c95688f873",
+                         "table":  "study_sets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_guard_study_set_owner_fields"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_study_sets BEFORE UPDATE ON public.study_sets FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "450d9355b2f9887cdced894683248605",
+                         "table":  "study_sets",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_study_sets"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_user_preferences BEFORE UPDATE ON public.user_preferences FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "422f00d98bf29bce24c8fb3eebc049b9",
+                         "table":  "user_preferences",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_user_preferences"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_user_question_notes BEFORE UPDATE ON public.user_question_notes FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "24ddefd2ace6207c3c69768d3031eef3",
+                         "table":  "user_question_notes",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_user_question_notes"
+                     },
+                     {
+                         "def":  "CREATE TRIGGER trg_set_updated_at_user_question_progress BEFORE UPDATE ON public.user_question_progress FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                         "md5":  "c1d7aef4e97e6d0836627173353b15e1",
+                         "table":  "user_question_progress",
+                         "tgenabled":  "O",
+                         "trigger":  "trg_set_updated_at_user_question_progress"
+                     }
+                 ]
+}

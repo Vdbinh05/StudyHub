@@ -1,0 +1,430 @@
+{
+    "captured_at":  "2026-12-05T07:19:12.345357+00:00",
+    "counts_and_checksums":  {
+                                 "content_media_relations":  {
+                                                                 "count":  28,
+                                                                 "md5":  "e44c8568d5513aaf192f6266cf4c55cb"
+                                                             },
+                                 "exam_attempt_questions":  {
+                                                                "count":  868,
+                                                                "md5":  "93bbfc1d6fc7c932878caaffdf7f7d5a"
+                                                            },
+                                 "exam_attempts":  {
+                                                       "count":  15,
+                                                       "md5":  "91432c046b9500b8368577d71444feb1"
+                                                   },
+                                 "media_assets":  {
+                                                      "count":  12,
+                                                      "md5":  "057ebb6300b64f00dada75eacbfe38d2"
+                                                  },
+                                 "question_accepted_answers":  {
+                                                                   "count":  144,
+                                                                   "md5":  "4a93e4d3a0e51de65e08ff91206aeb7f"
+                                                               },
+                                 "question_options":  {
+                                                          "count":  28047,
+                                                          "md5":  "0dcc6045c1911814afe9bff564fce009"
+                                                      },
+                                 "question_tags":  {
+                                                       "count":  4,
+                                                       "md5":  "d736518d3d84ae4bb1de0e384b45faf7"
+                                                   },
+                                 "questions":  {
+                                                   "count":  7208,
+                                                   "md5":  "5311d0ce440c0dd5a99f4f7d041e4544"
+                                               },
+                                 "study_sets":  {
+                                                    "count":  39,
+                                                    "md5":  "69b5f200c6086850665b48620e464a70"
+                                                },
+                                 "tags":  {
+                                              "count":  4,
+                                              "md5":  "04bff20b4ded9fa3dd77b42390483dee"
+                                          },
+                                 "user_question_progress":  {
+                                                                "count":  479,
+                                                                "md5":  "19a7e60e9ef6c719b9b9549ec4dabb4d"
+                                                            }
+                             },
+    "public_rls_disabled":  [
+
+                            ],
+    "public_table_count":  37,
+    "questions_constraints":  [
+                                  {
+                                      "def":  "FOREIGN KEY (audio_media_id) REFERENCES media_assets(id) ON DELETE SET NULL",
+                                      "name":  "questions_audio_media_id_fkey"
+                                  },
+                                  {
+                                      "def":  "CHECK (((audio_url IS NULL) OR (audio_url ~* \u0027^(https://|/[^/\\\\]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)\u0027::text)))",
+                                      "name":  "questions_audio_url_safe_chk"
+                                  },
+                                  {
+                                      "def":  "CHECK (((back_image_url IS NULL) OR (back_image_url ~* \u0027^(https://|/[^/\\\\]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)\u0027::text))) NOT VALID",
+                                      "name":  "questions_back_image_url_safe_chk"
+                                  },
+                                  {
+                                      "def":  "CHECK (((chapter IS NULL) OR (char_length(chapter) \u003c= 200)))",
+                                      "name":  "questions_chapter_check"
+                                  },
+                                  {
+                                      "def":  "FOREIGN KEY (diagram_id) REFERENCES diagram_sets(id) ON DELETE SET NULL",
+                                      "name":  "questions_diagram_id_fkey"
+                                  },
+                                  {
+                                      "def":  "CHECK ((difficulty = ANY (ARRAY[\u0027easy\u0027::text, \u0027medium\u0027::text, \u0027hard\u0027::text])))",
+                                      "name":  "questions_difficulty_check"
+                                  },
+                                  {
+                                      "def":  "FOREIGN KEY (passage_id) REFERENCES shared_passages(id) ON DELETE SET NULL",
+                                      "name":  "questions_passage_id_fkey"
+                                  },
+                                  {
+                                      "def":  "PRIMARY KEY (id)",
+                                      "name":  "questions_pkey"
+                                  },
+                                  {
+                                      "def":  "CHECK ((\"position\" \u003e= 0))",
+                                      "name":  "questions_position_check"
+                                  },
+                                  {
+                                      "def":  "CHECK (((prompt_image_url IS NULL) OR (prompt_image_url ~* \u0027^(https://|/[^/\\\\]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)\u0027::text))) NOT VALID",
+                                      "name":  "questions_prompt_image_url_safe_chk"
+                                  },
+                                  {
+                                      "def":  "CHECK (((char_length(prompt) \u003c= 10000) AND ((char_length(TRIM(BOTH FROM prompt)) \u003e= 1) OR (prompt_image_url IS NOT NULL) OR (audio_media_id IS NOT NULL) OR (audio_url IS NOT NULL) OR (diagram_id IS NOT NULL))))",
+                                      "name":  "questions_prompt_or_media_v3_chk"
+                                  },
+                                  {
+                                      "def":  "CHECK ((question_type = ANY (ARRAY[\u0027single_choice\u0027::text, \u0027multiple_choice\u0027::text, \u0027true_false\u0027::text, \u0027flashcard\u0027::text, \u0027short_answer\u0027::text, \u0027fill_in_blank\u0027::text, \u0027numerical\u0027::text, \u0027image_choice\u0027::text, \u0027ordering\u0027::text, \u0027matching\u0027::text, \u0027image_hotspot\u0027::text, \u0027reading_passage\u0027::text, \u0027listening\u0027::text])))",
+                                      "name":  "questions_question_type_v3_chk"
+                                  },
+                                  {
+                                      "def":  "UNIQUE (study_set_id, id)",
+                                      "name":  "questions_set_id_id_unique"
+                                  },
+                                  {
+                                      "def":  "FOREIGN KEY (study_set_id) REFERENCES study_sets(id) ON DELETE CASCADE",
+                                      "name":  "questions_study_set_id_fkey"
+                                  }
+                              ],
+    "questions_indexes":  [
+                              {
+                                  "def":  "CREATE INDEX idx_questions_audio_media_id ON public.questions USING btree (audio_media_id) WHERE (audio_media_id IS NOT NULL)",
+                                  "name":  "idx_questions_audio_media_id"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_created_at ON public.questions USING btree (created_at DESC)",
+                                  "name":  "idx_questions_created_at"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_diagram_id ON public.questions USING btree (diagram_id) WHERE (diagram_id IS NOT NULL)",
+                                  "name":  "idx_questions_diagram_id"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_passage_id ON public.questions USING btree (passage_id) WHERE (passage_id IS NOT NULL)",
+                                  "name":  "idx_questions_passage_id"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_prompt_trgm ON public.questions USING gin (prompt extensions.gin_trgm_ops)",
+                                  "name":  "idx_questions_prompt_trgm"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_set_type_chapter ON public.questions USING btree (study_set_id, question_type, chapter)",
+                                  "name":  "idx_questions_set_type_chapter"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_source_batch_id ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_batch_id\u0027::text))) WHERE ((source_metadata -\u003e\u003e \u0027import_batch_id\u0027::text) IS NOT NULL)",
+                                  "name":  "idx_questions_source_batch_id"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_source_metadata_idem ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text))) WHERE (source_metadata ? \u0027import_idempotency_key\u0027::text)",
+                                  "name":  "idx_questions_source_metadata_idem"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_source_metadata_idem_v32 ON public.questions USING btree (study_set_id, ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text))) WHERE ((source_metadata -\u003e\u003e \u0027import_idempotency_key\u0027::text) IS NOT NULL)",
+                                  "name":  "idx_questions_source_metadata_idem_v32"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_study_set_chapter ON public.questions USING btree (study_set_id, chapter) WHERE (chapter IS NOT NULL)",
+                                  "name":  "idx_questions_study_set_chapter"
+                              },
+                              {
+                                  "def":  "CREATE INDEX idx_questions_study_set_position ON public.questions USING btree (study_set_id, \"position\")",
+                                  "name":  "idx_questions_study_set_position"
+                              },
+                              {
+                                  "def":  "CREATE UNIQUE INDEX questions_pkey ON public.questions USING btree (id)",
+                                  "name":  "questions_pkey"
+                              },
+                              {
+                                  "def":  "CREATE UNIQUE INDEX questions_set_id_id_unique ON public.questions USING btree (study_set_id, id)",
+                                  "name":  "questions_set_id_id_unique"
+                              }
+                          ],
+    "questions_policies":  [
+                               {
+                                   "cmd":  "DELETE",
+                                   "name":  "questions_delete_editable",
+                                   "qual":  "can_edit_study_set(study_set_id, ( SELECT auth.uid() AS uid))",
+                                   "roles":  [
+                                                 "authenticated"
+                                             ],
+                                   "with_check":  null
+                               },
+                               {
+                                   "cmd":  "INSERT",
+                                   "name":  "questions_insert_editable",
+                                   "qual":  null,
+                                   "roles":  [
+                                                 "authenticated"
+                                             ],
+                                   "with_check":  "can_edit_study_set(study_set_id, ( SELECT auth.uid() AS uid))"
+                               },
+                               {
+                                   "cmd":  "SELECT",
+                                   "name":  "questions_select_public_anon",
+                                   "qual":  "can_read_study_set(study_set_id, NULL::uuid)",
+                                   "roles":  [
+                                                 "anon"
+                                             ],
+                                   "with_check":  null
+                               },
+                               {
+                                   "cmd":  "SELECT",
+                                   "name":  "questions_select_readable",
+                                   "qual":  "can_read_study_set(study_set_id, ( SELECT auth.uid() AS uid))",
+                                   "roles":  [
+                                                 "authenticated"
+                                             ],
+                                   "with_check":  null
+                               },
+                               {
+                                   "cmd":  "UPDATE",
+                                   "name":  "questions_update_editable",
+                                   "qual":  "can_edit_study_set(study_set_id, ( SELECT auth.uid() AS uid))",
+                                   "roles":  [
+                                                 "authenticated"
+                                             ],
+                                   "with_check":  "can_edit_study_set(study_set_id, ( SELECT auth.uid() AS uid))"
+                               }
+                           ],
+    "questions_triggers":  [
+                               {
+                                   "def":  "CREATE TRIGGER trg_cleanup_media_rel_question BEFORE DELETE ON public.questions FOR EACH ROW EXECUTE FUNCTION cleanup_entity_media_relations(\u0027question\u0027)",
+                                   "name":  "trg_cleanup_media_rel_question"
+                               },
+                               {
+                                   "def":  "CREATE TRIGGER trg_set_updated_at_questions BEFORE UPDATE ON public.questions FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+                                   "name":  "trg_set_updated_at_questions"
+                               },
+                               {
+                                   "def":  "CREATE TRIGGER trg_sync_study_set_question_count AFTER INSERT OR DELETE ON public.questions FOR EACH ROW EXECUTE FUNCTION sync_study_set_question_count()",
+                                   "name":  "trg_sync_study_set_question_count"
+                               },
+                               {
+                                   "def":  "CREATE TRIGGER trg_sync_study_set_question_count_del AFTER DELETE ON public.questions REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION sync_study_set_question_count_delete()",
+                                   "name":  "trg_sync_study_set_question_count_del"
+                               },
+                               {
+                                   "def":  "CREATE TRIGGER trg_sync_study_set_question_count_ins AFTER INSERT ON public.questions REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION sync_study_set_question_count_insert()",
+                                   "name":  "trg_sync_study_set_question_count_ins"
+                               }
+                           ],
+    "schema_migrations":  [
+                              {
+                                  "name":  "0001_initial_schema",
+                                  "version":  "20261124111936"
+                              },
+                              {
+                                  "name":  "0002_rls_policies",
+                                  "version":  "20261124112034"
+                              },
+                              {
+                                  "name":  "0003_functions_and_triggers",
+                                  "version":  "20261124112259"
+                              },
+                              {
+                                  "name":  "0004_storage_and_buckets",
+                                  "version":  "20261124112302"
+                              },
+                              {
+                                  "name":  "0005a_v2_security_hardening",
+                                  "version":  "20261124112455"
+                              },
+                              {
+                                  "name":  "0005b_v2_schema_and_rls",
+                                  "version":  "20261124112551"
+                              },
+                              {
+                                  "name":  "0005c_v2_rpcs_part1",
+                                  "version":  "20261124113114"
+                              },
+                              {
+                                  "name":  "0005d_v2_rpcs_part2",
+                                  "version":  "20261124113118"
+                              },
+                              {
+                                  "name":  "0005e_v2_restart_coverage",
+                                  "version":  "20261124113153"
+                              },
+                              {
+                                  "name":  "0005f_v2_study_sessions_nullable",
+                                  "version":  "20261124113204"
+                              },
+                              {
+                                  "name":  "0005g_v2_exam_attempts_discarded",
+                                  "version":  "20261124113207"
+                              },
+                              {
+                                  "name":  "0006_v2_1_supabase_cloud_hardening",
+                                  "version":  "20261124113304"
+                              },
+                              {
+                                  "name":  "0007_v2_1_fix_folders_rls_recursion",
+                                  "version":  "20261124113946"
+                              },
+                              {
+                                  "name":  "0008_v2_1_fix_study_sets_insert_returning_rls",
+                                  "version":  "20261124114052"
+                              },
+                              {
+                                  "name":  "0009_v2_1_fix_tags_rls_recursion",
+                                  "version":  "20261124114308"
+                              },
+                              {
+                                  "name":  "0010_v2_1_fix_clone_study_set_window",
+                                  "version":  "20261124114358"
+                              },
+                              {
+                                  "name":  "0011_v2_1_allow_fk_set_null_on_exam_snapshot",
+                                  "version":  "20261124114836"
+                              },
+                              {
+                                  "name":  "0012_v2_1_fix_coverage_delete_cascade",
+                                  "version":  "20261124120057"
+                              },
+                              {
+                                  "name":  "0013_v3_media_richtext_questions_schema",
+                                  "version":  "20261124131349"
+                              },
+                              {
+                                  "name":  "0014_v3_learning_notes_reports_sync_tables",
+                                  "version":  "20261124131608"
+                              },
+                              {
+                                  "name":  "0015a_v3_grading_and_exam_create_save_get",
+                                  "version":  "20261124131612"
+                              },
+                              {
+                                  "name":  "0015b_v3_submit_exam_and_clone_set",
+                                  "version":  "20261124131819"
+                              },
+                              {
+                                  "name":  "0015c_v3_global_search",
+                                  "version":  "20261124131934"
+                              },
+                              {
+                                  "name":  "0015e_v3_sync_offline_events",
+                                  "version":  "20261124131941"
+                              },
+                              {
+                                  "name":  "0015d_v3_reset_learning_progress",
+                                  "version":  "20261124132011"
+                              },
+                              {
+                                  "name":  "0016a_v3_drop_legacy_prompt_checks_and_submit_clone",
+                                  "version":  "20261124140700"
+                              },
+                              {
+                                  "name":  "0016b_v3_sync_offline_guards",
+                                  "version":  "20261124140706"
+                              },
+                              {
+                                  "name":  "0017_v3_production_vercel_hardening",
+                                  "version":  "20261124161644"
+                              },
+                              {
+                                  "name":  "0018_v3_1_performance_rpcs_and_indexes",
+                                  "version":  "20261124182902"
+                              },
+                              {
+                                  "name":  "0019f_v3_2_summary_rpcs",
+                                  "version":  "20261125143619"
+                              },
+                              {
+                                  "name":  "0019g_v3_2_sets_and_questions_page_rpcs",
+                                  "version":  "20261125143831"
+                              },
+                              {
+                                  "name":  "0019h_v3_2_statistics_and_mistakes_rpcs",
+                                  "version":  "20261125143836"
+                              },
+                              {
+                                  "name":  "0019i_v3_2_atomic_mutations_and_search_rpcs",
+                                  "version":  "20261125143840"
+                              },
+                              {
+                                  "name":  "0019j_v3_2_indexes_constraints_autosave_sanitize_detail",
+                                  "version":  "20261125144049"
+                              },
+                              {
+                                  "name":  "0019k_v3_2_learning_progress_and_coverage_progress_rpcs",
+                                  "version":  "20261125144053"
+                              },
+                              {
+                                  "name":  "0019l_v3_2_exam_create_and_coverage_next_exam",
+                                  "version":  "20261125144220"
+                              },
+                              {
+                                  "name":  "0020_v3_2_post_import_multimedia_editor",
+                                  "version":  "20261125181242"
+                              },
+                              {
+                                  "name":  "v3_3_batch_import_metadata_and_indexes",
+                                  "version":  "20261127183501"
+                              },
+                              {
+                                  "name":  "0023_v3_3_google_native_identity_guard",
+                                  "version":  "20261203150000"
+                              }
+                          ],
+    "storage_buckets_study_temp":  {
+                                       "allowed_mime_types":  [
+                                                                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                                                  "application/pdf",
+                                                                  "text/csv",
+                                                                  "text/tab-separated-values",
+                                                                  "text/plain",
+                                                                  "application/json",
+                                                                  "application/octet-stream",
+                                                                  "image/png",
+                                                                  "image/jpeg",
+                                                                  "image/webp",
+                                                                  "image/gif",
+                                                                  "audio/mpeg",
+                                                                  "audio/wav",
+                                                                  "audio/x-wav",
+                                                                  "audio/mp4",
+                                                                  "audio/m4a",
+                                                                  "audio/x-m4a",
+                                                                  "audio/aac",
+                                                                  "audio/webm",
+                                                                  "audio/ogg"
+                                                              ],
+                                       "avif_autodetection":  false,
+                                       "created_at":  "2026-11-24T16:16:44.852327+00:00",
+                                       "file_size_limit":  20971520,
+                                       "id":  "study-temp",
+                                       "lifecycle_configuration":  null,
+                                       "lifecycle_configuration_generation":  null,
+                                       "name":  "study-temp",
+                                       "public":  false,
+                                       "type":  "STANDARD",
+                                       "updated_at":  "2026-11-24T16:16:44.852327+00:00",
+                                       "versioning_status":  "DISABLED"
+                                   },
+    "study_sets_question_count_drift":  0,
+    "study_temp_allowed_mime_types_literal":  "\u0027{application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf,text/csv,text/tab-separated-values,text/plain,application/json,application/octet-stream,image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/x-m4a,audio/aac,audio/webm,audio/ogg}\u0027"
+}
