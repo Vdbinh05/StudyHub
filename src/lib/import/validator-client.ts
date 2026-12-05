@@ -42,3 +42,27 @@ export {
   type QuestionImageCounts,
   type SuspectedMissingImageResult,
 } from "./media-diagnostics";
+export {
+  buildDuplicateFlags,
+  createEmptySessionAccounting,
+  createOccurrenceId,
+  extractRetainedTempPaths,
+  getOccurrenceId,
+  getUserDecision,
+  getValidationStatus,
+  isAccountingBalanced,
+  sanitizeDiagnosticErrorCode,
+  summarizeOutcomesAccounting,
+  toCommitQuestionPayload,
+  truncatePromptSnippet,
+  withUserDecision,
+} from "./occurrence-utils";
+export {
+  buildLosslessCommitChunks,
+  buildVercelSafeCommitChunks,
+  estimateCommitPayloadBytes,
+  estimateQuestionPayloadBytes,
+  MAX_COMMIT_QUESTIONS_PER_CHUNK,
+  VERCEL_SAFE_COMMIT_CHUNK_BYTES,
+  type LosslessCommitChunk,
+} from "./commit-chunker";

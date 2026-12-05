@@ -213,7 +213,7 @@ function isProtectedContentLine(line: string): boolean {
   const trimmed = line.trim();
   return (
     /^(?:Câu|Cau|Question|Q)\s*\d+/i.test(trimmed) ||
-    /^\*?\s*(?:\([A-Ha-h]\)|[A-Ha-h]\s*[.)\]:\-])/.test(trimmed) ||
+    /^\*?\s*(?:\([A-Ja-j]\)|[A-Ja-j]\s*[.)\]:\-])/.test(trimmed) ||
     /^(?:ANSWER|ANS|ĐÁP\s*ÁN|DAP\s*AN|KEY)\b/i.test(trimmed)
   );
 }
@@ -451,7 +451,7 @@ export async function parsePdfBuffer(
 
     // Parse deterministically using asterisk/inline/end-answer-key engines
     const hasAsteriskPattern =
-      /^\s*\*\s*(?:\(?[A-Ha-h]\)|[A-Ha-h]\s*[.)\]:\-])/m.test(fullText);
+      /^\s*\*\s*(?:\(?[A-Ja-j]\)|[A-Ja-j]\s*[.)\]:\-])/m.test(fullText);
 
     const parsed =
       ruleUsed.mode === "asterisk_prefix" ||

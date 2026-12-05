@@ -1,0 +1,11 @@
+535. In which month does the humid monsoon in India start?
+a) In October.
+*b) In June
+c) In December.
+d) In March.
+
+893. Which constant pressure chart is standard for FL 100?
+a) 300 hPa
+*b) 700 hPa.
+c) 500 hPa
+d) 850 hPa

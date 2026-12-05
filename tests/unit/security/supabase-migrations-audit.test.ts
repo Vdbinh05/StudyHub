@@ -84,6 +84,10 @@ const sql0021 = readFileSync(
   path.join(MIGRATIONS_DIR, "0021_v3_3_batch_import_metadata_and_indexes.sql"),
   "utf8",
 );
+const sql0022 = readFileSync(
+  path.join(MIGRATIONS_DIR, "0022_v3_3_lossless_import_sessions.sql"),
+  "utf8",
+);
 const allSql = [sql0001, sql0002, sql0003, sql0004].join("\n");
 
 const ALL_20_TABLES = [
@@ -646,5 +650,100 @@ describe("Security: Supabase SQL Migrations Structural Audit", () => {
     expect(exec0021).toMatch(/ADD COLUMN IF NOT EXISTS batch_metadata jsonb NOT NULL DEFAULT '\{\}'::jsonb/i);
     expect(exec0021).toMatch(/CREATE INDEX IF NOT EXISTS idx_import_jobs_batch_id/i);
     expect(exec0021).toMatch(/CREATE INDEX IF NOT EXISTS idx_questions_source_batch_id/i);
+  });
+
+  it("V3.3 migration 0022 is 100% additive/idempotent, enables RLS with (SELECT auth.uid()) & USING+WITH CHECK on import_sessions and import_session_occurrences, indexes all FKs, and hardens SECURITY DEFINER RPCs with savepoint isolation", () => {
+    const exec0022 = sql0022
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
+
+    // Zero destructive DDL or temp tables
+    expect(exec0022).not.toMatch(/\bDROP\s+POLICY\b/i);
+    expect(exec0022).not.toMatch(/\bDROP\s+TRIGGER\b/i);
+    expect(exec0022).not.toMatch(/\bDROP\s+TABLE\b/i);
+    expect(exec0022).not.toMatch(/\bCREATE\s+TEMP\s+TABLE\b/i);
+    expect(exec0022).not.toMatch(/\bauth\.role\s*\(\s*\)/i);
+
+    // 100% wrapped (SELECT auth.uid())
+    const wrapped = exec0022.match(/\(\s*SELECT\s+auth\.uid\s*\(\s*\)\s*\)/gi) ?? [];
+    const total = exec0022.match(/\bauth\.uid\s*\(\s*\)/gi) ?? [];
+    expect(total.length).toBeGreaterThanOrEqual(10);
+    expect(wrapped.length).toBe(total.length);
+
+    // Both new tables have RLS enabled, explicit PUBLIC/anon revoke, and authenticated CRUD policies
+    for (const table of ["import_sessions", "import_session_occurrences"]) {
+      expect(exec0022).toMatch(
+        new RegExp(`CREATE TABLE IF NOT EXISTS public\\.${table}\\b`, "i"),
+      );
+      expect(exec0022).toMatch(
+        new RegExp(`ALTER TABLE public\\.${table}\\s+ENABLE ROW LEVEL SECURITY;`, "i"),
+      );
+      expect(exec0022).toMatch(
+        new RegExp(`REVOKE ALL ON public\\.${table} FROM PUBLIC,\\s*anon;`, "i"),
+      );
+    }
+
+    // UPDATE policies enforce both USING and WITH CHECK
+    const policyStatements = exec0022
+      .split(/CREATE POLICY\s+/i)
+      .slice(1)
+      .map((stmt) => stmt.split(";")[0] ?? "");
+    const updatePolicies = policyStatements.filter((stmt) =>
+      /\bFOR\s+UPDATE\b/i.test(stmt),
+    );
+    expect(updatePolicies).toHaveLength(2);
+    for (const stmt of updatePolicies) {
+      expect(stmt).toMatch(/\bTO\s+authenticated\b/i);
+      expect(stmt).toMatch(/\bUSING\s*\(/i);
+      expect(stmt).toMatch(/\bWITH CHECK\s*\(/i);
+    }
+
+    // All FK columns indexed + occurrence-scoped unique index (NOT content hash!)
+    for (const idx of [
+      "idx_import_sessions_user_id",
+      "idx_import_sessions_import_job_id",
+      "idx_iso_session_row",
+      "idx_iso_committed_question",
+      "idx_iso_merged_target_question",
+      "idx_iso_session_result",
+      "uq_questions_import_session_occurrence",
+    ]) {
+      expect(exec0022, `Missing index ${idx}`).toMatch(
+        new RegExp(`CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+${idx}\\b`, "i"),
+      );
+    }
+
+    // Both SECURITY DEFINER RPCs enforce SET search_path = '', REVOKE FROM PUBLIC, anon, and per-item savepoint isolation
+    const fnBlocks = exec0022.split(/CREATE OR REPLACE FUNCTION\s+/i).slice(1);
+    expect(fnBlocks).toHaveLength(2);
+    for (const block of fnBlocks) {
+      const header = block.split(/AS \$\$/i)[0] ?? "";
+      expect(header).toMatch(/\bSECURITY DEFINER\b/i);
+      expect(header).toMatch(/SET\s+search_path\s*=\s*''/i);
+    }
+
+    expect(exec0022).toMatch(
+      /REVOKE ALL ON FUNCTION public\.commit_import_occurrences\([^)]*\) FROM PUBLIC,\s*anon;/i,
+    );
+    expect(exec0022).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.commit_import_occurrences\([^)]*\) TO authenticated;/i,
+    );
+    expect(exec0022).toMatch(
+      /REVOKE ALL ON FUNCTION public\.get_import_session_status\([^)]*\) FROM PUBLIC,\s*anon;/i,
+    );
+    expect(exec0022).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.get_import_session_status\([^)]*\) TO authenticated;/i,
+    );
+
+    // Per-occurrence subtransaction savepoint isolation (EXCEPTION WHEN OTHERS inside FOR v_item LOOP)
+    expect(exec0022).toMatch(/FOR\s+v_item\s+IN\s+SELECT\s+value\s+FROM\s+jsonb_array_elements\(v_persist_items\)[\s\S]*?EXCEPTION\s+WHEN\s+OTHERS\s+THEN/i);
+
+    // Allows text/markdown & text/x-markdown in study-temp without introducing SVG/HTML
+    expect(exec0022).toContain("'study-temp'");
+    expect(exec0022).toContain("'text/markdown'");
+    expect(exec0022).toContain("'text/x-markdown'");
+    expect(exec0022).not.toContain("image/svg+xml");
+    expect(exec0022).not.toContain("text/html");
   });
 });

@@ -30,6 +30,13 @@ See [implementation, screenshots, measurements, limitations and release report](
 - Optional typo tolerance accepts written practice answers at 90% character similarity. Learners can confirm or override the result before it affects progress.
 - Text flashcards can show either side in Write practice, including definition-first prompts.
 
+## Lossless Import release candidate (2026-12-05) — `[/]` pending RPC + migration gate
+
+- [x] Root cause: duplicate policy defaulted to hidden `skip` and commit silently dropped exact-fingerprint matches (900 → 898, 500 → 493). The earlier fix stayed uncommitted and was excluded from the `62c99c3` release. [Recovery plan](audit/import-lossless-recovery/RECOVERY_PLAN.md) · [Independent verification](audit/import-lossless-recovery/INDEPENDENT_VERIFICATION_REPORT.md).
+- [x] Release branch `release/lossless-import` built in a clean worktree from `62c99c3` (Safari auth, native Google OAuth, Cyanotype UI) + `0bd0dcf` (Write practice) + the lossless import fix and migration `0022`. Mobile-energy work (preview-only) is excluded. See [`HANDOFF.md`](../HANDOFF.md).
+- [ ] Prove the `0022` RPC path on an isolated database, apply `0022` to production, deploy a preview, then promote.
+- Production drift: production currently serves `0bd0dcf` (`dpl_E8svcDqLazb1ARLnxi9cHcS23ECA`, auto-deployed from `main`), which lacks the Safari auth / Google OAuth release `dpl_AiAuWErFZePGRNoV44Y5EPFXf5tq`. This release restores it.
+
 ## Wave 1 — Specifications, Skills & Foundation
 
 | Deliverable | Owner | Status | Verified Notes |

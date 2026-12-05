@@ -2,6 +2,7 @@
 
 > **Authoritative Engineering Contract** for every developer and Swarm agent working in `d:\Code Web\StudyHub`.
 > Before writing code, **READ** `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, and `docs/SECURITY.md`.
+> Before release/git/deploy work, **READ** [`HANDOFF.md`](HANDOFF.md) (current release state, owners, risks).
 
 ---
 
@@ -99,6 +100,11 @@ A task is **NOT DONE** until ALL of the following pass with exit code `0`:
 5. For UI changes: verified across Light & Dark mode, Vietnamese & English, keyboard navigation, and mobile (360px/390px) + desktop (1440px) viewports.
 6. For security-sensitive features (auth, RLS, exams, imports, share links): verified against `docs/SECURITY.md` checklist.
 7. Update `docs/PROGRESS.md` (via coordinator or owning doc task) and report concrete command outputs in your board post.
+
+## 7. Release & Handoff Rules
+
+- Read [`HANDOFF.md`](HANDOFF.md) before any git, Vercel or Supabase release work; it records the current release branch, gates, owners and open risks.
+- **Never ship from a tree with uncommitted feature work.** Release only from a clean worktree at a named, pushed commit; pushing GitHub `main` auto-deploys production.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

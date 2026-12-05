@@ -157,7 +157,7 @@ export function StepSourceInput({
                 aria-label={locale === "en" ? "Choose question files" : "Chọn tệp câu hỏi"}
                 type="file"
                 multiple
-                accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
+                accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.md,.json,.doc,.xls"
                 className="sr-only"
                 disabled={isParsing}
                 onChange={(e) => {
@@ -194,8 +194,8 @@ export function StepSourceInput({
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                     {locale === "en"
-                      ? "Word (.docx with images), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — up to 15 MB/file"
-                      : "Word (.docx có ảnh), Excel (.xlsx), PDF, CSV, Quizlet, TXT, JSON — tối đa 15 MB/tệp"}
+                      ? "Word (.docx with images), Excel (.xlsx), PDF, CSV, Quizlet (.tsv), TXT, Markdown (.md), JSON — up to 15 MB/file"
+                      : "Word (.docx có ảnh), Excel (.xlsx), PDF, CSV, Quizlet (.tsv), TXT, Markdown (.md), JSON — tối đa 15 MB/tệp"}
                   </p>
 
                   <Button
@@ -237,8 +237,8 @@ export function StepSourceInput({
             <TabsContent value="paste" className="mt-4 space-y-2.5">
               <Label htmlFor="import-raw-textarea" className="block text-sm">
                 {locale === "en"
-                  ? "Paste questions (EduQuiz *B., Answer Key, Quizlet Tab, CSV, or JSON)"
-                  : "Dán nội dung câu hỏi (EduQuiz *B., Đáp án cuối, Quizlet Tab, CSV hoặc JSON)"}
+                  ? "Paste questions (EduQuiz *B., Answer Key, Markdown, Quizlet Tab, CSV, or JSON)"
+                  : "Dán nội dung câu hỏi (EduQuiz *B., Đáp án cuối, Markdown, Quizlet Tab, CSV hoặc JSON)"}
               </Label>
               <Textarea
                 id="import-raw-textarea"

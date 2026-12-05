@@ -26,7 +26,7 @@ test("production import worker returns its analysis and saves the parsed questio
     await fs.mkdir(evidenceDir, { recursive: true });
     await page.screenshot({ path: path.join(evidenceDir, "import-worker-preview.png"), animations: "disabled" });
     await commit.click();
-    await expect(page.getByText("Nhập câu hỏi thành công!", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /^(Hoàn tất nhập câu hỏi|Import Complete)$/ })).toBeVisible({ timeout: 30_000 });
     const saved = await page.request.get(`/api/sets/${fixture.choiceSetId}/questions?pageSize=100`);
     expect(saved.ok()).toBe(true);
     expect((await saved.json()).data).toHaveLength(10);
@@ -61,7 +61,7 @@ test("a failed file parse can be retried without selecting or losing the file", 
     await expect.poll(() => calls).toBe(2);
     await expect(page.getByRole("group", { name: /Bảng phân loại và lọc thông minh/ })).toBeVisible();
     await page.getByRole("button", { name: /^Nhập 1 câu hỏi$/ }).first().click();
-    await expect(page.getByText("Nhập câu hỏi thành công!", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /^(Hoàn tất nhập câu hỏi|Import Complete)$/ })).toBeVisible({ timeout: 30_000 });
     const saved = await page.request.get(`/api/sets/${fixture.choiceSetId}/questions?pageSize=100`);
     expect((await saved.json()).data).toHaveLength(9);
   } finally {

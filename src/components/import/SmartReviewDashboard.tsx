@@ -4,12 +4,15 @@ import * as React from "react";
 import {
   AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
   CheckSquare,
   Copy,
+  EyeOff,
   FileImage,
   FileText,
   Filter,
+  GitMerge,
   HelpCircle,
   Image as ImageIcon,
   Images,
@@ -59,6 +62,8 @@ export interface SmartReviewDashboardProps {
   onSelectAllFiltered: () => void;
   onDeselectFiltered: () => void;
   onSelectValidOnly: () => void;
+  onIncludeSelected?: () => void;
+  onExcludeSelected?: () => void;
   onDeleteSelected: () => void;
   allowEdit?: boolean;
 }
@@ -85,6 +90,8 @@ export function SmartReviewDashboard({
   onSelectAllFiltered,
   onDeselectFiltered,
   onSelectValidOnly,
+  onIncludeSelected,
+  onExcludeSelected,
   onDeleteSelected,
   allowEdit = true,
 }: SmartReviewDashboardProps) {
@@ -206,6 +213,112 @@ export function SmartReviewDashboard({
           );
         })}
       </div>
+
+      {/* Decision Status & Duplicate Type Breakdown (kept outside #review-categories) */}
+      {(counts.excludedCount > 0 ||
+        counts.mergedCount > 0 ||
+        counts.pendingCorrectionCount > 0 ||
+        counts.duplicates > 0) && (
+        <div className="space-y-1.5 border-t border-border/60 pt-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="outline" className="gap-1 font-normal tabular-nums">
+              <CheckCircle2 className="size-3 text-success" aria-hidden="true" />
+              <span>
+                {vi
+                  ? `Giữ nhập: ${counts.keptCount.toLocaleString()}`
+                  : `Keep: ${counts.keptCount.toLocaleString()}`}
+              </span>
+            </Badge>
+            {(counts.excludedCount > 0 || activeFilters.has("excluded")) && (
+              <button
+                type="button"
+                aria-pressed={activeFilters.has("excluded")}
+                onClick={() => onToggleFilter("excluded")}
+                className={cn(
+                  "inline-flex min-h-[44px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[32px]",
+                  activeFilters.has("excluded")
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-muted/40 text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <EyeOff className="size-3" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {vi
+                    ? `Đã loại trừ: ${counts.excludedCount.toLocaleString()}`
+                    : `Excluded: ${counts.excludedCount.toLocaleString()}`}
+                </span>
+              </button>
+            )}
+            {(counts.mergedCount > 0 || activeFilters.has("merged")) && (
+              <button
+                type="button"
+                aria-pressed={activeFilters.has("merged")}
+                onClick={() => onToggleFilter("merged")}
+                className={cn(
+                  "inline-flex min-h-[44px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[32px]",
+                  activeFilters.has("merged")
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-muted/40 text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <GitMerge className="size-3" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {vi
+                    ? `Đã gộp: ${counts.mergedCount.toLocaleString()}`
+                    : `Merged: ${counts.mergedCount.toLocaleString()}`}
+                </span>
+              </button>
+            )}
+            {counts.pendingCorrectionCount > 0 && (
+              <Badge
+                variant="outline"
+                className="border-warning/50 bg-warning-subtle/40 text-warning-subtle-foreground tabular-nums"
+              >
+                {vi
+                  ? `Chờ sửa lỗi: ${counts.pendingCorrectionCount.toLocaleString()}`
+                  : `Pending fix: ${counts.pendingCorrectionCount.toLocaleString()}`}
+              </Badge>
+            )}
+          </div>
+
+          {counts.duplicates > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span>{vi ? "Chi tiết trùng lặp:" : "Duplicate breakdown:"}</span>
+              <button
+                type="button"
+                aria-pressed={activeFilters.has("exact_duplicates")}
+                onClick={() => onToggleFilter("exact_duplicates")}
+                className={cn(
+                  "inline-flex min-h-[44px] items-center gap-1 rounded-md border px-2 py-0.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[28px]",
+                  activeFilters.has("exact_duplicates")
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-background text-foreground hover:bg-muted",
+                )}
+              >
+                <span className="tabular-nums">
+                  {vi
+                    ? `Trùng hoàn toàn: ${counts.exactDuplicates.toLocaleString()}`
+                    : `Exact: ${counts.exactDuplicates.toLocaleString()}`}
+                </span>
+              </button>
+              {counts.nearDuplicates + counts.sameTextDifferentImage > 0 && (
+                <Badge variant="outline" className="text-[11px] font-normal tabular-nums">
+                  {vi
+                    ? `Tương tự: ${(counts.nearDuplicates + counts.sameTextDifferentImage).toLocaleString()}`
+                    : `Similar: ${(counts.nearDuplicates + counts.sameTextDifferentImage).toLocaleString()}`}
+                </Badge>
+              )}
+              {counts.existingBankDuplicates > 0 && (
+                <Badge variant="outline" className="text-[11px] font-normal tabular-nums">
+                  {vi
+                    ? `Trùng bộ cũ: ${counts.existingBankDuplicates.toLocaleString()}`
+                    : `Existing bank: ${counts.existingBankDuplicates.toLocaleString()}`}
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Source File Filter + Search Row */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-stretch">
@@ -352,8 +465,8 @@ export function SmartReviewDashboard({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs">
           <span className="font-medium text-muted-foreground tabular-nums">
             {vi
-              ? `Hiển thị ${filteredCount.toLocaleString()} / ${counts.total.toLocaleString()} câu · Đã chọn ${selectedTempIds.size.toLocaleString()}`
-              : `Showing ${filteredCount.toLocaleString()} of ${counts.total.toLocaleString()} · ${selectedTempIds.size.toLocaleString()} selected`}
+              ? `Hiển thị ${filteredCount.toLocaleString()} / ${counts.total.toLocaleString()} câu · Đã tick ${selectedTempIds.size.toLocaleString()} · Sẽ giữ ${(counts.keptCount + counts.mergedCount).toLocaleString()}`
+              : `Showing ${filteredCount.toLocaleString()} of ${counts.total.toLocaleString()} · ${selectedTempIds.size.toLocaleString()} checked · ${(counts.keptCount + counts.mergedCount).toLocaleString()} included`}
           </span>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -392,6 +505,40 @@ export function SmartReviewDashboard({
               <CheckCircle2 className="mr-1.5 size-3.5 text-success" aria-hidden="true" />
               <span>{vi ? "Chỉ chọn câu hợp lệ" : "Select valid only"}</span>
             </Button>
+            {onIncludeSelected && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={selectedTempIds.size === 0}
+                onClick={onIncludeSelected}
+                className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+              >
+                <Check className="mr-1.5 size-3.5 text-success" aria-hidden="true" />
+                <span>
+                  {vi
+                    ? `Giữ đã chọn (${selectedTempIds.size})`
+                    : `Keep checked (${selectedTempIds.size})`}
+                </span>
+              </Button>
+            )}
+            {onExcludeSelected && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={selectedTempIds.size === 0}
+                onClick={onExcludeSelected}
+                className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+              >
+                <EyeOff className="mr-1.5 size-3.5" aria-hidden="true" />
+                <span>
+                  {vi
+                    ? `Loại trừ đã chọn (${selectedTempIds.size})`
+                    : `Exclude checked (${selectedTempIds.size})`}
+                </span>
+              </Button>
+            )}
             <Button
               type="button"
               variant="destructive"

@@ -112,11 +112,13 @@ export async function GET(
         mastery.mistakes += 1;
       }
     }
+    const liveQuestionCount = chapterRows.length;
     const trackedCount = progressRows.length;
-    mastery.new = Math.max(0, access.studySet.question_count - trackedCount) + mastery.new;
+    mastery.new = Math.max(0, liveQuestionCount - trackedCount) + mastery.new;
 
     return apiSuccess({
       ...access.studySet,
+      question_count: liveQuestionCount,
       role: access.role,
       can_edit: access.canEdit,
       is_owner: access.isOwner,

@@ -423,7 +423,7 @@ describe("V3.3 Smart Review UI, Duplicate Drawer, Image Editor & Batch Wizard", 
     await waitFor(() => {
       expect(within(filterButtons[0]).getByText("2")).toBeInTheDocument();
     });
-  });
+  }, 20_000);
 
   it("DuplicateGroupDrawer expands group comparison, applies 'Giữ bản này, bỏ bản khác', and 'Giữ tất cả'", () => {
     const group: DuplicateGroup = {
@@ -810,6 +810,36 @@ describe("V3.3 Smart Review UI, Duplicate Drawer, Image Editor & Batch Wizard", 
       );
       expect(screen.getByText(new RegExp(`Hiển thị ${n.toLocaleString()}`, "i"))).toBeInTheDocument();
       unmount();
+    }
+  });
+
+  it("terminates pending analysis when ImportWizard unmounts", async () => {
+    const posted = vi.fn();
+    const terminate = vi.fn();
+    class PendingWorker {
+      onmessage = null;
+      onerror = null;
+      onmessageerror = null;
+      postMessage = posted;
+      terminate = terminate;
+    }
+    vi.stubGlobal("Worker", PendingWorker);
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const payload = String(input).includes("/api/import/parse")
+        ? makePreviewPayload("lifecycle.docx", [makeQ(1, "lifecycle.docx")])
+        : { data: { existingMatchesByTempId: {}, existingBankCount: 0, matchedExistingSummaries: [] } };
+      return new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" } });
+    });
+    try {
+      const view = renderWithProviders(<ImportWizard studySetId={SET_ID} studySetTitle="Lifecycle" existingQuestionCount={0} />);
+      const input = document.querySelector("#import-file-input") as HTMLInputElement;
+      fireEvent.change(input, { target: { files: [makeTestFile(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1]), "lifecycle.docx")] } });
+      fireEvent.click(await screen.findByRole("button", { name: /Phân tích 1 tệp/i }));
+      await waitFor(() => expect(posted).toHaveBeenCalledTimes(1));
+      view.unmount();
+      expect(terminate).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 

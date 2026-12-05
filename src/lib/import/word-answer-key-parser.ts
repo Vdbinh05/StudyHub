@@ -4,6 +4,9 @@ import type {
   ParsedQuestion,
 } from "@/types/import";
 import {
+  matchInlineAnswerLine,
+  matchOptionLine,
+  matchQuestionHeader,
   parseEduQuizText,
   type TextParseOutput,
   type TextParserConfig,
@@ -26,9 +29,9 @@ export const END_ANSWER_KEY_HEADER_REGEX =
  *  - "1.A", "1. A", "1) B", "1-C", "1: D", "Câu 1: A", "Q1. B", "1A", "1. A, C"
  */
 const ANSWER_KEY_PAIR_REGEX =
-  /(?:(?:Câu|Cau|CÂU|Question|Q)\s*)?(\d{1,6})\s*(?:[:.)\-–—]\s*|\s+)([A-Ha-h](?:\s*(?:,|;|&|\+|\/)\s*[A-Ha-h])*)(?=\s|$|\||;)/gi;
+  /(?:(?:Câu|Cau|CÂU|Question|Q)\s*)?(\d{1,6})\s*(?:[:.)\-–—]\s*|\s+)([A-Ja-j](?:\s*(?:,|;|&|\+|\/)\s*[A-Ja-j])*)(?=\s|$|\||;)/gi;
 
-const COMPACT_NUMBER_LETTER_REGEX = /\b(\d{1,6})([A-Ha-h])\b/g;
+const COMPACT_NUMBER_LETTER_REGEX = /\b(\d{1,6})([A-Ja-j])\b/g;
 
 export interface ParsedAnswerKeyEntry {
   chapterTitle: string | null;
@@ -86,7 +89,7 @@ export function parseEndAnswerKeyBlock(
     while (m !== null) {
       matchedAny = true;
       const num = Number.parseInt(m[1], 10);
-      const rawLetters = m[2].match(/[A-Ha-h]/g) ?? [];
+      const rawLetters = m[2].match(/[A-Ja-j]/g) ?? [];
       const letters = Array.from(new Set(rawLetters.map((l) => l.toUpperCase())));
 
       // Deterministic multi-chapter reset detection when chapter headers were omitted in key:
@@ -327,9 +330,52 @@ export function applyEndAnswerKeyToQuestions(
   return issues;
 }
 
+function looksLikePureAnswerKeyLine(trimmed: string): boolean {
+  if (!trimmed) return true;
+  if (END_ANSWER_KEY_HEADER_REGEX.test(trimmed)) return true;
+  ANSWER_KEY_PAIR_REGEX.lastIndex = 0;
+  let remaining = trimmed;
+  let hits = 0;
+  let m = ANSWER_KEY_PAIR_REGEX.exec(trimmed);
+  while (m !== null) {
+    hits += 1;
+    remaining = remaining.replace(m[0], " ");
+    m = ANSWER_KEY_PAIR_REGEX.exec(trimmed);
+  }
+  if (hits > 0 && remaining.replace(/[\s|;,.\-–—]+/g, "").length === 0) {
+    return true;
+  }
+  const tokens = trimmed.split(/[\s|,;]+/).filter(Boolean);
+  if (
+    tokens.length > 0 &&
+    tokens.every((t) => /^\d{1,6}[A-Ja-j]$/.test(t))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function upcomingBlockHasQuestions(
+  lines: readonly string[],
+  startIndex: number,
+): boolean {
+  for (let k = startIndex; k < Math.min(lines.length, startIndex + 25); k += 1) {
+    const t = lines[k].trim();
+    if (!t) continue;
+    if (END_ANSWER_KEY_HEADER_REGEX.test(t)) return false;
+    if (matchOptionLine(t) || matchInlineAnswerLine(t)) return true;
+    const qh = matchQuestionHeader(t);
+    if (qh && !looksLikePureAnswerKeyLine(t)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Split raw text into [questionBodyText, endAnswerKeyLines] if an end-of-document
- * answer key section header is present.
+ * or intermediate per-chapter answer key section header is present.
+ * Preserves any trailing chapters/questions that follow an intermediate answer key.
  */
 export function splitEndAnswerKeySection(rawText: string): {
   bodyText: string;
@@ -338,30 +384,73 @@ export function splitEndAnswerKeySection(rawText: string): {
   const normalized = normalizeText(rawText);
   const lines = normalized.split("\n");
 
-  // Search from the bottom up or find the last standalone Answer Key section header
-  // that occurs after at least some question content.
-  let splitIndex = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    const trimmed = lines[i].trim();
-    if (END_ANSWER_KEY_HEADER_REGEX.test(trimmed)) {
-      // Ensure there is non-empty question content before this header
-      const hasContentBefore = lines
-        .slice(0, i)
-        .some((l) => l.trim().length > 0);
-      if (hasContentBefore) {
-        splitIndex = i;
-        break;
-      }
-    }
-  }
+  const bodyLines: string[] = [];
+  const keyLines: string[] = [];
+  let inKeySection = false;
+  let currentBodyChapter: string | null = null;
+  let chapterHeadersSeenInBody = 0;
+  let keySectionsSeen = 0;
+  let hasBodyContent = false;
 
-  if (splitIndex === -1) {
-    return { bodyText: normalized, keyLines: [] };
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (!inKeySection) {
+      if (END_ANSWER_KEY_HEADER_REGEX.test(trimmed) && hasBodyContent) {
+        inKeySection = true;
+        keySectionsSeen += 1;
+        // Inject current chapter only for repeated per-chapter keys or single-chapter mid-file keys
+        // followed later by more chapters, NEVER when a single end-of-doc key covers >=2 chapters.
+        const shouldInjectChapter =
+          Boolean(currentBodyChapter) &&
+          (keySectionsSeen > 1 ||
+            (chapterHeadersSeenInBody <= 1 &&
+              upcomingBlockHasQuestions(lines, i + 1)));
+        if (shouldInjectChapter && currentBodyChapter) {
+          keyLines.push(currentBodyChapter);
+        }
+        continue;
+      }
+      if (trimmed) {
+        hasBodyContent = true;
+        const chap = matchChapterHeader(trimmed);
+        if (chap) {
+          currentBodyChapter = trimmed;
+          chapterHeadersSeenInBody += 1;
+        }
+      }
+      bodyLines.push(rawLine);
+      continue;
+    }
+
+    // Currently inside an answer-key section: check if a new question/chapter block resumes
+    const chapterMatch = matchChapterHeader(trimmed);
+    const optMatch = matchOptionLine(trimmed);
+    const qh = matchQuestionHeader(trimmed);
+    const resumesQuestionBlock =
+      Boolean(optMatch) ||
+      (Boolean(chapterMatch) && upcomingBlockHasQuestions(lines, i + 1)) ||
+      (Boolean(qh) &&
+        !looksLikePureAnswerKeyLine(trimmed) &&
+        upcomingBlockHasQuestions(lines, i + 1));
+
+    if (resumesQuestionBlock) {
+      inKeySection = false;
+      if (chapterMatch) {
+        currentBodyChapter = trimmed;
+        chapterHeadersSeenInBody += 1;
+      }
+      bodyLines.push(rawLine);
+      continue;
+    }
+
+    keyLines.push(rawLine);
   }
 
   return {
-    bodyText: lines.slice(0, splitIndex).join("\n"),
-    keyLines: lines.slice(splitIndex + 1),
+    bodyText: bodyLines.join("\n"),
+    keyLines,
   };
 }
 

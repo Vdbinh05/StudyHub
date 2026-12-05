@@ -39,7 +39,39 @@ export type DuplicateMatchKind =
   | "same_text_different_image"
   | "near_duplicate";
 
+export type NearDuplicateSubReason =
+  | "reordered_options"
+  | "different_correct_answer"
+  | "similar_text";
+
 export type DuplicateScope = "same_file" | "cross_file" | "existing_bank";
+
+export type DuplicatePolicy = "keep_both" | "skip" | "replace";
+
+export type ImportValidationStatus = "valid" | "warning" | "error";
+
+export type QuestionUserDecisionAction = "keep" | "exclude" | "merge_into";
+
+export type QuestionExclusionReason =
+  | "manual"
+  | "duplicate_skip"
+  | "invalid_skip";
+
+export type QuestionUserDecision =
+  | { action: "keep" }
+  | { action: "exclude"; reason?: QuestionExclusionReason }
+  | {
+      action: "merge_into";
+      targetQuestionId?: string;
+      targetOccurrenceId?: string;
+    };
+
+export type OccurrencePersistenceResult =
+  | "persisted"
+  | "excluded"
+  | "consolidated"
+  | "pending_correction"
+  | "failed";
 
 export interface QuestionSourceTracking {
   batchId?: string;
@@ -56,14 +88,26 @@ export interface QuestionSourceTracking {
 
 export interface QuestionDuplicateMeta {
   kind: DuplicateMatchKind;
+  subReason?: NearDuplicateSubReason;
   scope?: DuplicateScope;
   groupId?: string;
   similarity?: number;
   matchedTempId?: string;
+  matchedOccurrenceId?: string;
   matchedExistingQuestionId?: string;
   matchedFileName?: string;
   matchedQuestionNumber?: number;
+  matchedPromptPreview?: string;
   reason?: string;
+}
+
+export interface QuestionDuplicateFlags {
+  isExactDuplicateInBatch: boolean;
+  isExactDuplicateInSet: boolean;
+  isNearDuplicate: boolean;
+  isSameTextDifferentImage: boolean;
+  fingerprint?: string;
+  matches: QuestionDuplicateMeta[];
 }
 
 export type SmartReviewFilterKey =
@@ -73,18 +117,29 @@ export type SmartReviewFilterKey =
   | "has_explanation_images"
   | "media_issues"
   | "duplicates"
+  | "exact_duplicates"
   | "missing_answer"
   | "format_errors"
+  | "excluded"
+  | "merged"
   | "ready";
 
 export interface SmartReviewCounts {
   total: number;
   selectedCount: number;
+  keptCount: number;
+  excludedCount: number;
+  mergedCount: number;
+  pendingCorrectionCount: number;
   hasImages: number;
   hasOptionImages: number;
   hasExplanationImages: number;
   mediaIssues: number;
   duplicates: number;
+  exactDuplicates: number;
+  nearDuplicates: number;
+  sameTextDifferentImage: number;
+  existingBankDuplicates: number;
   missingAnswer: number;
   formatErrors: number;
   ready: number;
@@ -172,10 +227,17 @@ export type ImportValidationIssueCode =
   | "UNPARSED_BLOCK"
   | "INVALID_FORMAT"
   | "BROKEN_OR_MISSING_IMAGE"
+  | "BROKEN_OPTION_IMAGE"
   | "SUSPECTED_MISSING_IMAGE"
   | "NEAR_DUPLICATE_QUESTION"
   | "SAME_TEXT_DIFFERENT_IMAGE"
-  | "LEGACY_DOC_UNSUPPORTED";
+  | "LEGACY_DOC_UNSUPPORTED"
+  | "EMPTY_ACCEPTED_ANSWER"
+  | "EMPTY_TAG_SLUG"
+  | "TAG_TOO_LONG"
+  | "PROMPT_TOO_LONG"
+  | "TOO_MANY_OPTIONS"
+  | "TOO_MANY_MEDIA";
 
 export interface ParsedMediaAttachment {
   /** Deterministic temporary attachment ID for preview UI editing & reassignment */
@@ -243,8 +305,11 @@ export interface ParsedOption {
   id: string;
   label: string;
   content: string;
+  contentRich?: Record<string, unknown> | null;
   isCorrect: boolean;
   imageUrl?: string | null;
+  mediaId?: string | null;
+  imageAlt?: string | null;
   /** V3 extracted multimedia attachments belonging to this option */
   media?: ParsedMediaAttachment[];
   detectedBy: AnswerDetectionSource[];
@@ -258,23 +323,41 @@ export interface ParsedAcceptedAnswer {
 
 export interface ParsedQuestion {
   tempId: string;
+  /**
+   * Immutable per-occurrence UUID assigned once at parse time, strictly independent
+   * of prompt text, options, or media hashes. Equal to `tempId`.
+   */
+  occurrenceId?: string;
+  /** 0-based order of the detected occurrence within the import session */
+  occurrenceIndex?: number;
   index: number;
   chapter?: string | null;
   chapterIndex?: number;
   localQuestionNumber?: number | null;
   questionType: QuestionType;
   prompt: string;
+  promptRich?: Record<string, unknown> | null;
   promptImageUrl?: string | null;
   /** V3 extracted multimedia attachments (supports multiple images per question) */
   promptMedia?: ParsedMediaAttachment[];
   /** True when floating/uncertain media placement needs manual user confirmation */
   ambiguousMedia?: boolean;
   backText?: string | null;
+  backRich?: Record<string, unknown> | null;
   backImageUrl?: string | null;
   explanation?: string | null;
+  explanationRich?: Record<string, unknown> | null;
   /** V32-053 explanation multimedia attachments */
   explanationMedia?: ParsedMediaAttachment[];
   hint?: string | null;
+  hintRich?: Record<string, unknown> | null;
+  audioMediaId?: string | null;
+  audioUrl?: string | null;
+  audioTranscript?: string | null;
+  passageId?: string | null;
+  diagramId?: string | null;
+  typePayload?: Record<string, unknown> | null;
+  sourceMetadata?: Record<string, unknown>;
   difficulty: DifficultyLevel;
   tags: string[];
   options: ParsedOption[];
@@ -286,6 +369,17 @@ export interface ParsedQuestion {
   issues: ImportValidationIssue[];
   source?: QuestionSourceTracking;
   duplicateMeta?: QuestionDuplicateMeta;
+  /** Advisory duplicate classification; never silently excludes or merges occurrences */
+  duplicateFlags?: QuestionDuplicateFlags;
+  /** Derived validation tier from blocking/warning issues */
+  validationStatus?: ImportValidationStatus;
+  /** Authoritative user decision for commit; defaults to `{ action: "keep" }` */
+  userDecision?: QuestionUserDecision;
+  /** Authoritative commit outcome returned by server ledger */
+  persistenceResult?: OccurrencePersistenceResult;
+  committedQuestionId?: string | null;
+  mergedIntoQuestionId?: string | null;
+  commitErrorCode?: string | null;
   brokenMedia?: ParsedMediaAttachment[];
   suspectedMissingImage?: boolean;
   suspectedMissingImageReason?: string;
@@ -302,6 +396,10 @@ export interface ColumnMapping {
   optionD?: string | null;
   optionE?: string | null;
   optionF?: string | null;
+  optionG?: string | null;
+  optionH?: string | null;
+  optionI?: string | null;
+  optionJ?: string | null;
   optionsColumn?: string | null;
   correctAnswer: string | null;
   backText?: string | null;
@@ -323,13 +421,19 @@ export interface ImportPreviewSummary {
   optionImagesCount?: number;
   explanationImagesCount?: number;
   mediaIssueCount?: number;
+  exactDuplicateCount?: number;
   nearDuplicateCount?: number;
   sameTextDiffImageCount?: number;
   formatErrorCount?: number;
+  keptCount?: number;
+  excludedCount?: number;
+  mergedCount?: number;
+  pendingCorrectionCount?: number;
 }
 
 export interface ImportPreviewResult {
   format: ImportFormat;
+  importSessionId?: string;
   fileName?: string;
   fileSizeBytes?: number;
   sheetNames?: string[];
@@ -371,6 +475,7 @@ export interface ImportOptions {
   skipInvalidRows?: boolean;
   skipExistingDuplicateCheck?: boolean;
   batchId?: string;
+  importSessionId?: string;
 }
 
 export interface ImportJob {
@@ -398,4 +503,286 @@ export interface ExportOptions {
   includeTags?: boolean;
   includeDifficulty?: boolean;
   includeChapters?: boolean;
+}
+
+export type UnimportedReasonKind =
+  | "manual_excluded"
+  | "duplicate_policy_skip"
+  | "missing_correct_answer"
+  | "validation_error"
+  | "media_upload_failed"
+  | "merge_target_unavailable"
+  | "db_write_error";
+
+export type SessionAccountingScope = "session" | "chunk_fallback";
+
+export interface OccurrenceCommitOutcome {
+  occurrenceId: string;
+  occurrenceIndex?: number;
+  /** 1-based source index in the imported file / batch */
+  sourceIndex?: number;
+  sourceFileName?: string;
+  promptSnippet?: string;
+  persistenceResult: OccurrencePersistenceResult;
+  committedQuestionId?: string | null;
+  mergedIntoQuestionId?: string | null;
+  errorCode?: string | null;
+  reasonKind?: UnimportedReasonKind;
+  reasonDetail?: string;
+  duplicateOfSourceIndex?: number;
+  duplicateOfQuestionId?: string;
+  duplicateOfPromptSnippet?: string;
+  replayed?: boolean;
+}
+
+/**
+ * Lossless accounting summary invariant:
+ * `detected === persisted + excluded + consolidated + pendingCorrection + failed`
+ */
+export interface ImportSessionAccounting {
+  detected: number;
+  persisted: number;
+  excluded: number;
+  consolidated: number;
+  pendingCorrection: number;
+  failed: number;
+}
+
+export interface ImportDbReconciliation {
+  importSessionId: string;
+  initialStudySetCount: number;
+  deletedExistingRecords: number;
+  expectedNewRecords: number;
+  actualCommittedNewRecords: number;
+  updatedExistingRecords: number;
+  finalVisibleStudySetCount: number;
+  dbQuestionCount: number;
+  countTriggerSynced: boolean;
+  isReconciled: boolean;
+  isBalanced?: boolean;
+}
+
+export type ImportDiagnosticStage =
+  | "parse"
+  | "dup_check"
+  | "validate"
+  | "chunk"
+  | "media_upload"
+  | "commit_rpc"
+  | "reconcile"
+  | "cleanup";
+
+export interface ImportDiagnosticEntry {
+  stage: ImportDiagnosticStage;
+  chunkIndex?: number;
+  occurrenceId?: string;
+  occurrenceIndex?: number;
+  outcome:
+    | OccurrencePersistenceResult
+    | "chunk_ok"
+    | "chunk_error"
+    | "replayed"
+    | "warning";
+  errorCode: string;
+}
+
+export interface DuplicateCheckCandidateItem {
+  tempId: string;
+  occurrenceId?: string;
+  questionType?: QuestionType;
+  prompt: string;
+  backText?: string | null;
+  explanation?: string | null;
+  hint?: string | null;
+  chapter?: string | null;
+  audioUrl?: string | null;
+  passageId?: string | null;
+  diagramId?: string | null;
+  typePayload?: Record<string, unknown> | null;
+  options: Array<{
+    content: string;
+    isCorrect: boolean;
+    media?: Array<{
+      contentHash?: string | null;
+      tempStoragePath?: string | null;
+      previewUrl?: string | null;
+      url?: string | null;
+      dataUrl?: string | null;
+      fileName?: string | null;
+    }>;
+  }>;
+  acceptedAnswers?: Array<{ answerText: string }>;
+  promptMedia?: Array<{
+    contentHash?: string | null;
+    tempStoragePath?: string | null;
+    previewUrl?: string | null;
+    url?: string | null;
+    dataUrl?: string | null;
+    fileName?: string | null;
+  }>;
+  explanationMedia?: Array<{
+    contentHash?: string | null;
+    tempStoragePath?: string | null;
+    previewUrl?: string | null;
+    url?: string | null;
+    dataUrl?: string | null;
+    fileName?: string | null;
+  }>;
+}
+
+export interface DuplicateCheckRequestBody {
+  studySetId: string;
+  importSessionId?: string;
+  chunkIndex?: number;
+  totalChunks?: number;
+  questions: DuplicateCheckCandidateItem[];
+}
+
+export interface DuplicateCheckMatchResult {
+  tempId: string;
+  occurrenceId?: string;
+  existingQuestionId: string;
+  existingPromptPreview: string;
+  matchKind: "exact_duplicate" | "same_text_different_image" | "near_duplicate";
+  similarity: number;
+  matchedOccurrenceKey?: string;
+  reason?: string;
+}
+
+export interface DuplicateCheckResponse {
+  studySetId: string;
+  existingCount: number;
+  scannedCount?: number;
+  truncated?: boolean;
+  exactMatches: DuplicateCheckMatchResult[];
+  nearMatches: DuplicateCheckMatchResult[];
+  matches?: DuplicateCheckMatchResult[];
+}
+
+export interface ImportCommitBatchFileMeta {
+  fileName: string;
+  sourceFormat: ImportFormat;
+  fileSizeBytes: number;
+  questionCount: number;
+  warningCount: number;
+  errorCount: number;
+}
+
+export interface ImportCommitQuestionItem {
+  tempId?: string;
+  occurrenceId: string;
+  occurrenceIndex?: number;
+  isStub?: boolean;
+  promptSnippet?: string;
+  stubIssueCodes?: ImportValidationIssueCode[];
+  stubReasonDetail?: string;
+  retainedTempPaths?: string[];
+  questionType?: QuestionType;
+  prompt: string;
+  promptRich?: Record<string, unknown> | null;
+  promptImageUrl?: string | null;
+  promptMedia?: ParsedMediaAttachment[];
+  backText?: string | null;
+  backRich?: Record<string, unknown> | null;
+  backImageUrl?: string | null;
+  explanation?: string | null;
+  explanationRich?: Record<string, unknown> | null;
+  explanationMedia?: ParsedMediaAttachment[];
+  hint?: string | null;
+  hintRich?: Record<string, unknown> | null;
+  chapter?: string | null;
+  difficulty?: DifficultyLevel;
+  tags?: string[];
+  options: Array<{
+    id?: string;
+    label?: string;
+    content: string;
+    contentRich?: Record<string, unknown> | null;
+    isCorrect: boolean;
+    imageUrl?: string | null;
+    mediaId?: string | null;
+    imageAlt?: string | null;
+    media?: ParsedMediaAttachment[];
+  }>;
+  acceptedAnswers?: ParsedAcceptedAnswer[];
+  audioMediaId?: string | null;
+  audioUrl?: string | null;
+  audioTranscript?: string | null;
+  passageId?: string | null;
+  diagramId?: string | null;
+  typePayload?: Record<string, unknown> | null;
+  detectedBy?: AnswerDetectionSource[];
+  sourceFormat?: ImportFormat;
+  sourceFileName?: string;
+  source?: QuestionSourceTracking;
+  validationStatus?: ImportValidationStatus;
+  userDecision?: QuestionUserDecision;
+  excluded?: boolean;
+  duplicateFlags?: QuestionDuplicateFlags;
+  sourceMetadata?: Record<string, unknown>;
+}
+
+export interface ImportCommitRequestBody {
+  studySetId: string;
+  importSessionId?: string;
+  batchId?: string;
+  mode?: "append" | "replace";
+  duplicatePolicy?: DuplicatePolicy;
+  skipInvalidRows?: boolean;
+  defaultChapter?: string;
+  defaultTags?: string[];
+  sourceFormat?: ImportFormat;
+  fileName?: string;
+  fileSizeBytes?: number;
+  answerRule?: AnswerRule | Record<string, unknown>;
+  idempotencyKey?: string;
+  importJobId?: string;
+  isFirstChunk?: boolean;
+  isFinalChunk?: boolean;
+  chunkIndex?: number;
+  totalChunks?: number;
+  totalDetectedOverall?: number;
+  batchFilesMeta?: ImportCommitBatchFileMeta[];
+  tempMediaPathsToCleanup?: string[];
+  questions: ImportCommitQuestionItem[];
+}
+
+export interface ImportCommitResponse {
+  importSessionId: string;
+  importJobId: string | null;
+  studySetId: string;
+  chunkIndex: number;
+  totalChunks: number;
+  importedCount: number;
+  skippedCount: number;
+  replacedCount: number;
+  failedCount: number;
+  replayedCount: number;
+  totalSetQuestions: number;
+  idempotentReplay: boolean;
+  outcomes: OccurrenceCommitOutcome[];
+  chunkAccounting: ImportSessionAccounting & { submitted: number };
+  sessionAccounting: ImportSessionAccounting;
+  sessionAccountingScope?: SessionAccountingScope;
+  reconciliation: ImportDbReconciliation;
+  diagnostics: ImportDiagnosticEntry[];
+  retainedTempPaths: string[];
+  errors: Array<{
+    index: number;
+    occurrenceId?: string;
+    code: string;
+    message: string;
+  }>;
+}
+
+export interface ImportSessionStatusResponse {
+  importSessionId: string;
+  studySetId: string;
+  mode: "append" | "replace";
+  status: "active" | "completed" | "partial_failure";
+  sessionAccounting: ImportSessionAccounting;
+  reconciliation: ImportDbReconciliation;
+  outcomes: OccurrenceCommitOutcome[];
+  retainedTempPaths: string[];
+  diagnostics: ImportDiagnosticEntry[];
 }

@@ -7,8 +7,12 @@ import type {
   DuplicateScope,
   ImportFormat,
   ImportFormatGroup,
+  NearDuplicateSubReason,
+  OccurrencePersistenceResult,
   QuestionSourceTracking,
+  QuestionUserDecision,
   SmartReviewFilterKey,
+  UnimportedReasonKind,
 } from "@/types/import";
 
 export function getQuestionTypeLabel(
@@ -235,7 +239,7 @@ export function getFormatGroupLabel(
     pdf: { vi: "PDF (.pdf)", en: "PDF (.pdf)" },
     csv: { vi: "CSV (.csv)", en: "CSV (.csv)" },
     tsv: { vi: "Quizlet (.tsv)", en: "Quizlet (.tsv)" },
-    txt: { vi: "Văn bản (.txt)", en: "Text (.txt)" },
+    txt: { vi: "Văn bản (.txt, .md)", en: "Text (.txt, .md)" },
     json: { vi: "JSON (.json)", en: "JSON (.json)" },
   };
   return locale === "en" ? labels[group].en : labels[group].vi;
@@ -285,9 +289,9 @@ export function localizeBatchFileError(
           `Macro-enabled file "${fileName}" was rejected for security. Save without macros as .docx or .xlsx.`;
     case "UNSUPPORTED_EXTENSION":
       return vi
-        ? `Định dạng tệp "${fileName}" chưa được hỗ trợ. Chỉ chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`
+        ? `Định dạng tệp "${fileName}" chưa được hỗ trợ. Chỉ chấp nhận: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .md, .json.`
         : fallbackMessage ??
-          `Unsupported format for "${fileName}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`;
+          `Unsupported format for "${fileName}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .md, .json.`;
     case "EMPTY_FILE":
       return vi
         ? `Tệp "${fileName}" bị rỗng (0 bytes).`
@@ -369,6 +373,14 @@ export function getSmartReviewFilterMeta(
           ? "Trùng trong tệp, giữa các tệp, gần giống hoặc trùng bộ cũ"
           : "Exact, cross-file, near-duplicate, or existing bank matches",
       };
+    case "exact_duplicates":
+      return {
+        label: vi ? "Trùng lặp chính xác" : "Exact Duplicates",
+        shortLabel: vi ? "Trùng chính xác" : "Exact Dup",
+        description: vi
+          ? "Trùng khớp 100% nội dung và hình ảnh trong lô hoặc học phần"
+          : "100% matching text and media in batch or existing bank",
+      };
     case "missing_answer":
       return {
         label: vi ? "Thiếu đáp án đúng" : "Missing Answer",
@@ -381,6 +393,22 @@ export function getSmartReviewFilterMeta(
         shortLabel: vi ? "Lỗi định dạng" : "Format Errors",
         description: vi ? "Thiếu đề bài, ít lựa chọn hoặc sai cấu trúc" : "Structural or format errors",
       };
+    case "excluded":
+      return {
+        label: vi ? "Đã loại trừ" : "Excluded",
+        shortLabel: vi ? "Đã loại" : "Excluded",
+        description: vi
+          ? "Câu hỏi bạn đã chọn bỏ qua khỏi lần nhập này (có thể khôi phục)"
+          : "Occurrences excluded from this import (reversible)",
+      };
+    case "merged":
+      return {
+        label: vi ? "Đã gộp câu hỏi" : "Merged",
+        shortLabel: vi ? "Đã gộp" : "Merged",
+        description: vi
+          ? "Câu hỏi đã được chọn gộp vào một bản ghi đích"
+          : "Occurrences merged into a target question",
+      };
   }
 }
 
@@ -389,6 +417,7 @@ export function getDuplicateMatchLabel(
   scope: DuplicateScope | undefined,
   similarity: number | undefined,
   locale: Locale,
+  subReason?: NearDuplicateSubReason,
 ): string {
   const vi = locale !== "en";
   if (kind === "none") {
@@ -400,16 +429,26 @@ export function getDuplicateMatchLabel(
       : "Same text — Different image";
   }
   if (kind === "near_duplicate") {
+    if (subReason === "reordered_options") {
+      return vi
+        ? "Giống câu hỏi — Đảo thứ tự đáp án"
+        : "Same question — Reordered options";
+    }
+    if (subReason === "different_correct_answer") {
+      return vi
+        ? "Nội dung tương tự — Khác đáp án đúng"
+        : "Similar content — Different correct answer";
+    }
     const pct = Math.round((similarity ?? 0.82) * 100);
-    return vi ? `Gần giống ${pct}%` : `${pct}% Near duplicate`;
+    return vi ? `Nội dung tương tự ${pct}%` : `${pct}% Similar content`;
   }
   if (scope === "existing_bank") {
-    return vi ? "Trùng ngân hàng hiện có" : "Matches existing bank";
+    return vi ? "Trùng hoàn toàn bộ cũ" : "100% Match in study set";
   }
   if (scope === "cross_file") {
-    return vi ? "Trùng 100% giữa các tệp" : "100% Cross-file duplicate";
+    return vi ? "Trùng hoàn toàn giữa các tệp" : "100% Cross-file duplicate";
   }
-  return vi ? "Trùng 100% cùng tệp" : "100% Same-file duplicate";
+  return vi ? "Trùng hoàn toàn trong tệp" : "100% Exact duplicate";
 }
 
 export function formatSourceLocation(
@@ -488,4 +527,181 @@ export function formatSourceMetadataBadge(
     shortLabel: parts.join(" · "),
     fullTitle: fullParts.join(" · "),
   };
+}
+
+export function getUserDecisionLabel(
+  decision: QuestionUserDecision,
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  switch (decision.action) {
+    case "keep":
+      return vi ? "Giữ tất cả" : "Keep";
+    case "merge_into":
+      return vi ? "Gộp vào câu đích" : "Merge into target";
+    case "exclude":
+      if (decision.reason === "duplicate_skip") {
+        return vi ? "Bỏ qua trùng lặp" : "Excluded (duplicate)";
+      }
+      if (decision.reason === "invalid_skip") {
+        return vi ? "Bỏ qua lỗi" : "Excluded (invalid)";
+      }
+      return vi ? "Đã loại trừ" : "Excluded";
+  }
+}
+
+export function getPersistenceResultLabel(
+  result: OccurrencePersistenceResult,
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  switch (result) {
+    case "persisted":
+      return vi ? "Đã lưu mới" : "Persisted";
+    case "excluded":
+      return vi ? "Đã loại trừ theo lựa chọn" : "Excluded by user";
+    case "consolidated":
+      return vi ? "Đã gộp câu hỏi" : "Consolidated";
+    case "pending_correction":
+      return vi ? "Chờ sửa lỗi" : "Pending correction";
+    case "failed":
+      return vi ? "Lưu thất bại" : "Failed";
+  }
+}
+
+export function getImportErrorCodeLabel(
+  code: string | null | undefined,
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  const normalized = (code ?? "").trim().toUpperCase();
+  switch (normalized) {
+    case "EMPTY_PROMPT":
+      return vi ? "Đề bài đang trống." : "Question prompt is empty.";
+    case "PROMPT_TOO_LONG":
+      return vi
+        ? "Đề bài vượt giới hạn ký tự cho phép (tối đa 10.000 ký tự)."
+        : "Prompt exceeds maximum allowed length (10,000 characters).";
+    case "TOO_FEW_OPTIONS":
+      return vi
+        ? "Cần ít nhất 2 phương án hợp lệ."
+        : "At least 2 valid options are required.";
+    case "TOO_MANY_OPTIONS":
+      return vi
+        ? "Số lượng phương án vượt giới hạn tối đa (tối đa 10 phương án)."
+        : "Too many options (maximum 10 per question).";
+    case "TOO_MANY_MEDIA":
+      return vi
+        ? "Số hình ảnh đính kèm vượt quá giới hạn cho phép."
+        : "Too many media attachments on this question.";
+    case "NO_CORRECT_ANSWER":
+    case "INVALID_CORRECT_ANSWER":
+      return vi
+        ? "Chưa có đáp án đúng hợp lệ."
+        : "No valid correct answer marked.";
+    case "EMPTY_FLASHCARD_BACK":
+      return vi
+        ? "Thẻ ghi nhớ đang thiếu nội dung mặt sau."
+        : "Flashcard is missing back-side content.";
+    case "MERGE_TARGET_NOT_FOUND":
+    case "MERGE_TARGET_UNAVAILABLE":
+      return vi
+        ? "Không tìm thấy câu hỏi đích để gộp."
+        : "Merge target question was not found.";
+    case "EXACT_DUPLICATE_SKIPPED":
+      return vi
+        ? "Bỏ qua theo lựa chọn bỏ câu trùng hoàn toàn (trùng 100%)."
+        : "Skipped exact 100% duplicate per selected duplicate option.";
+    case "MEDIA_UPLOAD_FAILED":
+      return vi
+        ? "Lỗi tải lưu hình ảnh đính kèm của câu hỏi."
+        : "Failed to upload or save attached question media.";
+    case "DB_WRITE_ERROR":
+    case "COMMIT_FAILED":
+      return vi
+        ? "Lỗi ghi cơ sở dữ liệu khi lưu câu hỏi."
+        : "Database write error while saving this question.";
+    case "UNACCOUNTED_OCCURRENCE":
+      return vi
+        ? "Câu hỏi chưa được ghi nhận trong phản hồi máy chủ."
+        : "Question was not confirmed persisted by the server.";
+    case "VALIDATION_ERROR":
+      return vi
+        ? "Dữ liệu câu hỏi không đạt kiểm tra hợp lệ."
+        : "Question failed server validation.";
+    case "CHUNK_TIMEOUT":
+    case "NETWORK_ERROR":
+      return vi
+        ? "Mất kết nối hoặc quá thời gian xử lý gói dữ liệu."
+        : "Network error or chunk processing timed out.";
+    default:
+      return normalized
+        ? vi
+          ? `Mã lỗi: ${normalized}`
+          : `Error code: ${normalized}`
+        : vi
+          ? "Không thể lưu câu hỏi này."
+          : "Could not save this question.";
+  }
+}
+
+export function getUnimportedReasonLabel(
+  params: {
+    reasonKind?: UnimportedReasonKind | null;
+    errorCode?: string | null;
+    reasonDetail?: string | null;
+    isDuplicateSkipManual?: boolean;
+  },
+  locale: Locale,
+): string {
+  const vi = locale !== "en";
+  switch (params.reasonKind) {
+    case "manual_excluded":
+      if (params.isDuplicateSkipManual) {
+        return vi
+          ? "Người dùng chọn bỏ bản trùng này khi xem xét cặp câu trùng."
+          : "Excluded by user during duplicate comparison.";
+      }
+      return vi
+        ? "Người dùng chủ động chọn bỏ qua câu hỏi này ở bước xem trước."
+        : "Manually excluded by user in preview.";
+    case "duplicate_policy_skip":
+      return vi
+        ? "Người dùng chọn chế độ bỏ qua câu trùng lặp (trùng hoàn toàn 100%)."
+        : "Skipped exact 100% duplicate per selected duplicate option.";
+    case "missing_correct_answer":
+      return vi
+        ? "Chưa có đáp án đúng hợp lệ (đang chờ bổ sung đáp án)."
+        : "Missing a valid correct answer (waiting for correction).";
+    case "validation_error":
+      if (params.errorCode) {
+        return getImportErrorCodeLabel(params.errorCode, locale);
+      }
+      return vi
+        ? "Lỗi định dạng câu hỏi (thiếu đề bài hoặc chưa đủ phương án hợp lệ)."
+        : "Format validation error (missing prompt or insufficient valid options).";
+    case "media_upload_failed":
+      return vi
+        ? "Lỗi lưu tệp hình ảnh / âm thanh đính kèm của câu hỏi."
+        : "Failed to save attached image or media file.";
+    case "merge_target_unavailable":
+      return vi
+        ? "Không tìm thấy câu hỏi đích để gộp nội dung."
+        : "Target question for merge was unavailable.";
+    case "db_write_error":
+      if (params.errorCode && params.errorCode !== "DB_WRITE_ERROR") {
+        return getImportErrorCodeLabel(params.errorCode, locale);
+      }
+      return vi
+        ? "Lỗi lưu dữ liệu vào cơ sở dữ liệu."
+        : "Database error while saving question.";
+    default:
+      if (params.errorCode) {
+        return getImportErrorCodeLabel(params.errorCode, locale);
+      }
+      if (params.reasonDetail?.trim()) {
+        return params.reasonDetail.trim();
+      }
+      return vi ? "Chưa được lưu vào học phần." : "Not saved to study set.";
+  }
 }

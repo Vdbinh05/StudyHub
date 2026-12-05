@@ -31,7 +31,7 @@ export const NUMBERED_QUESTION_REGEX = /^(\d{1,6})\s*[.)]\s+(.+)$/;
  *  - "A. Text", "A) Text", "a. Text", "a) Text", "(A) Text"
  */
 export const OPTION_LINE_REGEX =
-  /^(?:(\*|\[\*\]|\[[xX]\])\s*)?(?:\(([A-Ha-h])\)|([A-Ha-h])\s*[.)\]:\-])\s*(.*)$/;
+  /^(?:(\*|\[\*\]|\[[xX]\])\s*)?(?:\(([A-Ja-j])\)|([A-Ja-j])\s*[.)\]:\-])\s*(.*)$/;
 
 /**
  * Matches inline answer key lines:
@@ -44,7 +44,7 @@ export const OPTION_LINE_REGEX =
  *  - "Key: A & D"
  */
 export const INLINE_ANSWER_LINE_REGEX =
-  /^(?:ANSWER|ANS|CORRECT\s*ANSWER|ĐÁP\s*ÁN(?:\s*ĐÚNG)?|DAP\s*AN(?:\s*DUNG)?|ĐA|KEY)\s*[:.\-=]\s*([A-Ha-h](?:\s*(?:,|;|&|\+|\/|\band\b|\bvà\b|\s)\s*[A-Ha-h])*)\s*\.?$/i;
+  /^(?:ANSWER|ANS|CORRECT\s*ANSWER|ĐÁP\s*ÁN(?:\s*ĐÚNG)?|DAP\s*AN(?:\s*DUNG)?|ĐA|KEY)\s*[:.\-=]\s*([A-Ja-j](?:\s*(?:,|;|&|\+|\/|\band\b|\bvà\b|\s)\s*[A-Ja-j])*)\s*\.?$/i;
 
 export interface ParsedOptionMatch {
   hasAsterisk: boolean;
@@ -105,7 +105,7 @@ export function matchInlineAnswerLine(line: string): string[] | null {
   const match = INLINE_ANSWER_LINE_REGEX.exec(trimmed);
   if (!match) return null;
   const rawLetters = match[1];
-  const letters = rawLetters.match(/[A-Ha-h]/g);
+  const letters = rawLetters.match(/[A-Ja-j]/g);
   if (!letters || letters.length === 0) return null;
   return Array.from(new Set(letters.map((l) => l.toUpperCase())));
 }
@@ -263,8 +263,12 @@ function finalizeDraftQuestion(
   const hint =
     draft.hintLines.length > 0 ? draft.hintLines.join("\n").trim() : null;
 
+  const occurrenceId = generateStableId();
+
   return {
-    tempId: generateStableId(),
+    tempId: occurrenceId,
+    occurrenceId,
+    occurrenceIndex: globalIndex,
     index: globalIndex,
     chapter: draft.chapter ?? config.defaultChapter ?? null,
     chapterIndex: draft.chapterIndex,
@@ -277,6 +281,8 @@ function finalizeDraftQuestion(
     tags: config.defaultTags ? [...config.defaultTags] : [],
     options: parsedOptions,
     detectedBy: questionDetectedBy.length > 0 ? questionDetectedBy : ["none"],
+    userDecision: { action: "keep" },
+    excluded: false,
     rawSource: draft.rawLines.join("\n"),
     issues,
     source: {
@@ -372,9 +378,14 @@ export function parseEduQuizText(
       }
     }
 
-    // 4. Check Option Line
+    // 4. Check Option Line (require H/I before unasterisked I/J so Roman numerals stay section headers)
     const optMatch = matchOptionLine(trimmed);
-    if (optMatch && current) {
+    const isAllowedOptLabel =
+      optMatch !== null &&
+      ((optMatch.label !== "I" && optMatch.label !== "J") ||
+        optMatch.hasAsterisk ||
+        Boolean(current?.options.some((o) => o.label === "H" || o.label === "I")));
+    if (optMatch && isAllowedOptLabel && current) {
       // Guard against a fresh question accidentally starting with "A." after blank line if previous already has >= 2 options and label is "A" and there was no prompt?
       // Normally "A." continues options of current question.
       current.options.push({
@@ -391,12 +402,14 @@ export function parseEduQuizText(
     // 5. Check Explicit or Numbered Question Header
     const qHeader = matchQuestionHeader(trimmed);
     if (qHeader) {
-      // If we are inside an option block and encounter "1. ..." without blank line and it's NOT explicit prefix ("Câu 1:"),
-      // decide whether it starts a new question (if current already has >= 2 options, it almost certainly starts a new question).
+      // Once options / inline answers / explanations / hints have appeared (even < 2 options),
+      // or after a blank line / explicit prefix, a numbered header starts a new question.
       const shouldStartNew =
         !current ||
         qHeader.isExplicitPrefix ||
-        current.options.length >= 2 ||
+        current.options.length >= 1 ||
+        current.inlineAnswerLetters.length > 0 ||
+        state !== "prompt" ||
         sawBlankLine;
 
       if (shouldStartNew) {

@@ -7,6 +7,7 @@ import {
   countQuestionValidImages,
   hasQuestionMediaIssues,
 } from "./media-diagnostics";
+import { getUserDecision, getValidationStatus } from "./occurrence-utils";
 import { normalizeForComparison } from "./text-utils";
 
 export interface QuestionReviewClassification {
@@ -15,6 +16,13 @@ export interface QuestionReviewClassification {
   hasExplanationImages: boolean;
   hasMediaIssues: boolean;
   isDuplicate: boolean;
+  isExactDuplicate: boolean;
+  isNearDuplicate: boolean;
+  isSameTextDifferentImage: boolean;
+  isExistingBankDuplicate: boolean;
+  isExcluded: boolean;
+  isMerged: boolean;
+  isPendingCorrection: boolean;
   isMissingAnswer: boolean;
   hasFormatError: boolean;
   isReady: boolean;
@@ -41,15 +49,30 @@ export function classifyQuestionForReview(
     imgCounts.total > 0 || Boolean(q.backImageUrl?.trim());
   const hasMediaIssues = hasQuestionMediaIssues(q);
 
-  const isDuplicate =
+  const flags = q.duplicateFlags;
+  const isExactDuplicate =
     Boolean(q.isDuplicate) ||
-    (q.duplicateMeta !== undefined && q.duplicateMeta.kind !== "none") ||
-    q.issues.some(
-      (i) =>
-        i.code === "DUPLICATE_QUESTION_IN_BATCH" ||
-        i.code === "NEAR_DUPLICATE_QUESTION" ||
-        i.code === "SAME_TEXT_DIFFERENT_IMAGE",
-    );
+    Boolean(flags?.isExactDuplicateInBatch) ||
+    Boolean(flags?.isExactDuplicateInSet) ||
+    q.duplicateMeta?.kind === "exact_duplicate" ||
+    q.issues.some((i) => i.code === "DUPLICATE_QUESTION_IN_BATCH");
+  const isNearDuplicate =
+    Boolean(flags?.isNearDuplicate) ||
+    q.duplicateMeta?.kind === "near_duplicate" ||
+    q.issues.some((i) => i.code === "NEAR_DUPLICATE_QUESTION");
+  const isSameTextDifferentImage =
+    Boolean(flags?.isSameTextDifferentImage) ||
+    q.duplicateMeta?.kind === "same_text_different_image" ||
+    q.issues.some((i) => i.code === "SAME_TEXT_DIFFERENT_IMAGE");
+  const isExistingBankDuplicate =
+    Boolean(flags?.isExactDuplicateInSet) ||
+    q.duplicateMeta?.scope === "existing_bank" ||
+    Boolean(flags?.matches.some((m) => m.scope === "existing_bank"));
+  const isDuplicate =
+    isExactDuplicate ||
+    isNearDuplicate ||
+    isSameTextDifferentImage ||
+    (q.duplicateMeta !== undefined && q.duplicateMeta.kind !== "none");
 
   const isMissingAnswer = q.issues.some(
     (i) =>
@@ -67,8 +90,12 @@ export function classifyQuestionForReview(
       i.code === "LEGACY_DOC_UNSUPPORTED",
   );
 
-  const hasBlockingError = q.issues.some((i) => i.severity === "error");
-  const isReady = !q.excluded && !hasBlockingError;
+  const decision = getUserDecision(q);
+  const validationStatus = getValidationStatus(q);
+  const isExcluded = decision.action === "exclude";
+  const isMerged = decision.action === "merge_into";
+  const isPendingCorrection = validationStatus === "error" && !isExcluded;
+  const isReady = !isExcluded && validationStatus !== "error";
 
   return {
     hasImages,
@@ -76,6 +103,13 @@ export function classifyQuestionForReview(
     hasExplanationImages,
     hasMediaIssues,
     isDuplicate,
+    isExactDuplicate,
+    isNearDuplicate,
+    isSameTextDifferentImage,
+    isExistingBankDuplicate,
+    isExcluded,
+    isMerged,
+    isPendingCorrection,
     isMissingAnswer,
     hasFormatError,
     isReady,
@@ -90,32 +124,47 @@ export function computeSmartReviewCounts(
   questions: readonly ParsedQuestion[],
 ): SmartReviewCounts {
   let selectedCount = 0;
+  let keptCount = 0;
+  let excludedCount = 0;
+  let mergedCount = 0;
+  let pendingCorrectionCount = 0;
   let hasImages = 0;
   let hasOptionImages = 0;
   let hasExplanationImages = 0;
   let mediaIssues = 0;
   let duplicates = 0;
+  let exactDuplicates = 0;
+  let nearDuplicates = 0;
+  let sameTextDifferentImage = 0;
+  let existingBankDuplicates = 0;
   let missingAnswer = 0;
   let formatErrors = 0;
   let ready = 0;
   const bySourceFile: Record<string, number> = {};
 
   for (const q of questions) {
-    if (!q.excluded) {
-      selectedCount += 1;
-    }
-
     const sourceFileName = q.source?.fileName?.trim();
     if (sourceFileName) {
       bySourceFile[sourceFileName] = (bySourceFile[sourceFileName] ?? 0) + 1;
     }
 
     const c = classifyQuestionForReview(q);
+    if (!c.isExcluded) {
+      selectedCount += 1;
+    }
+    if (c.isExcluded) excludedCount += 1;
+    else if (c.isMerged) mergedCount += 1;
+    else keptCount += 1;
+    if (c.isPendingCorrection) pendingCorrectionCount += 1;
     if (c.hasImages) hasImages += 1;
     if (c.hasOptionImages) hasOptionImages += 1;
     if (c.hasExplanationImages) hasExplanationImages += 1;
     if (c.hasMediaIssues) mediaIssues += 1;
     if (c.isDuplicate) duplicates += 1;
+    if (c.isExactDuplicate) exactDuplicates += 1;
+    if (c.isNearDuplicate) nearDuplicates += 1;
+    if (c.isSameTextDifferentImage) sameTextDifferentImage += 1;
+    if (c.isExistingBankDuplicate) existingBankDuplicates += 1;
     if (c.isMissingAnswer) missingAnswer += 1;
     if (c.hasFormatError) formatErrors += 1;
     if (c.isReady) ready += 1;
@@ -124,11 +173,19 @@ export function computeSmartReviewCounts(
   return {
     total: questions.length,
     selectedCount,
+    keptCount,
+    excludedCount,
+    mergedCount,
+    pendingCorrectionCount,
     hasImages,
     hasOptionImages,
     hasExplanationImages,
     mediaIssues,
     duplicates,
+    exactDuplicates,
+    nearDuplicates,
+    sameTextDifferentImage,
+    existingBankDuplicates,
     missingAnswer,
     formatErrors,
     ready,
@@ -153,10 +210,16 @@ function matchesFilterKey(
       return c.hasMediaIssues;
     case "duplicates":
       return c.isDuplicate;
+    case "exact_duplicates":
+      return c.isExactDuplicate;
     case "missing_answer":
       return c.isMissingAnswer;
     case "format_errors":
       return c.hasFormatError;
+    case "excluded":
+      return c.isExcluded;
+    case "merged":
+      return c.isMerged;
     case "ready":
       return c.isReady;
   }

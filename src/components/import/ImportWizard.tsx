@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -47,7 +48,7 @@ import {
   type BatchPipelineController,
   type ExtendedBatchPreviewPayload,
 } from "@/lib/import/batch-orchestrator";
-import { buildVercelSafeCommitChunks } from "@/lib/import/commit-chunker";
+import { buildLosslessCommitChunks } from "@/lib/import/commit-chunker";
 import type { DuplicateGroup } from "@/lib/import/duplicate-detector";
 import {
   createObjectUrlPool,
@@ -58,9 +59,16 @@ import {
   consumePendingImportFiles,
 } from "@/lib/import/pending-file-handoff";
 import {
+  buildDuplicateFlags,
   computeImportSummary,
   computeSmartReviewCounts,
+  getOccurrenceId,
+  getUserDecision,
+  getValidationStatus,
+  isAccountingBalanced,
+  summarizeOutcomesAccounting,
   validateParsedQuestion,
+  withUserDecision,
 } from "@/lib/import/validator-client";
 import {
   uploadFileToTempStorage,
@@ -73,13 +81,19 @@ import type {
   AnswerRule,
   BatchFileItem,
   ColumnMapping,
+  ImportCommitResponse,
+  ImportDbReconciliation,
   ImportFormat,
   ImportFormatGroup,
   ImportOptions,
   ImportPreviewSummary,
+  ImportSessionAccounting,
+  OccurrenceCommitOutcome,
   ParsedQuestion,
   QuestionDuplicateMeta,
+  QuestionUserDecision,
   SmartReviewCounts,
+  UnimportedReasonKind,
 } from "@/types/import";
 import type { BatchParseStage } from "./BatchFileQueue";
 import {
@@ -91,27 +105,36 @@ import { AnswerRuleSection, FormatConfigSection } from "./StepFormatAndRules";
 import {
   ImportOptionsPanel,
   ReplaceConfirmDialog,
+  Step2DuplicateChoicePanel,
   StepCommit,
+  type CommitFailedOccurrence,
   type CommitProgressState,
+  type DuplicateChoiceMode,
   type DuplicatePolicy,
+  type UnimportedOccurrenceItem,
 } from "./StepImportOptionsAndCommit";
 import { StepSourceInput } from "./StepSourceInput";
-import { VirtualizedPreviewList } from "./VirtualizedPreviewList";
+import {
+  VirtualizedPreviewList,
+  type PreviewFocusQuestionRequest,
+} from "./VirtualizedPreviewList";
 
 interface ParseApiResponse {
   data?: ExtendedBatchPreviewPayload;
   error?: { code: string; message: string };
 }
 
+type CommitApiData = Partial<ImportCommitResponse> & {
+  importJobId: string | null;
+  importedCount: number;
+  skippedCount: number;
+  replacedCount: number;
+  totalSetQuestions: number;
+  idempotentReplay: boolean;
+};
+
 interface CommitApiResponse {
-  data?: {
-    importJobId: string | null;
-    importedCount: number;
-    skippedCount: number;
-    replacedCount: number;
-    totalSetQuestions: number;
-    idempotentReplay: boolean;
-  };
+  data?: CommitApiData;
   error?: { code: string; message: string };
 }
 
@@ -133,28 +156,42 @@ const EMPTY_MAPPING: ColumnMapping = {
   correctAnswer: null,
 };
 
-const EMPTY_SUMMARY: ImportPreviewSummary = {
-  totalDetected: 0,
-  validCount: 0,
-  warningCount: 0,
-  errorCount: 0,
-  duplicateCount: 0,
-  missingAnswerCount: 0,
-  conflictCount: 0,
-};
-
-const EMPTY_COUNTS: SmartReviewCounts = computeSmartReviewCounts([]);
-
 const IDLE_COMMIT_PROGRESS: CommitProgressState = {
   status: "idle",
+  importSessionId: null,
   completedChunks: 0,
   totalChunks: 0,
+  submittedCount: 0,
   importedCount: 0,
   skippedCount: 0,
   replacedCount: 0,
+  failedCount: 0,
+  pendingCorrectionCount: 0,
   totalSetQuestions: 0,
+  accounting: null,
+  reconciliation: null,
+  failedOccurrences: [],
   errorMessage: null,
 };
+
+function normalizeOccurrenceIdentity(
+  list: readonly ParsedQuestion[],
+): ParsedQuestion[] {
+  return list.map((q, idx) => {
+    const occurrenceId = getOccurrenceId(q);
+    const userDecision = getUserDecision(q);
+    const validationStatus = getValidationStatus(q);
+    return {
+      ...q,
+      tempId: q.tempId || occurrenceId,
+      occurrenceId,
+      occurrenceIndex: q.occurrenceIndex ?? idx,
+      userDecision,
+      excluded: userDecision.action === "exclude",
+      validationStatus,
+    };
+  });
+}
 
 const PERMANENT_VALIDATION_ERROR_CODES = new Set([
   "LEGACY_DOC_UNSUPPORTED",
@@ -273,6 +310,11 @@ function restoreUnchangedExistingBankMatches(
         isDuplicate:
           restoredMeta.kind === "exact_duplicate" ? true : q.isDuplicate,
         duplicateMeta: restoredMeta,
+        duplicateFlags: buildDuplicateFlags(
+          restoredMeta,
+          q.duplicateFlags?.matches ?? [],
+          q.duplicateFlags?.fingerprint,
+        ),
       },
       q.index,
       {
@@ -310,6 +352,114 @@ function collectStagedPathsFromQuestions(
   return Array.from(paths);
 }
 
+function resolveQuestionSourceIndex(q: ParsedQuestion, fallbackIdx?: number): number {
+  if (
+    typeof q.source?.questionIndexInFile === "number" &&
+    Number.isFinite(q.source.questionIndexInFile) &&
+    q.source.questionIndexInFile > 0
+  ) {
+    return q.source.questionIndexInFile;
+  }
+  if (
+    typeof q.localQuestionNumber === "number" &&
+    Number.isFinite(q.localQuestionNumber) &&
+    q.localQuestionNumber > 0
+  ) {
+    return q.localQuestionNumber;
+  }
+  if (typeof q.occurrenceIndex === "number" && Number.isFinite(q.occurrenceIndex)) {
+    return q.occurrenceIndex + 1;
+  }
+  return (fallbackIdx ?? q.index) + 1;
+}
+
+function computeAutoSkippedExactIds(
+  questions: readonly ParsedQuestion[],
+  saveMode: "append" | "replace",
+): Set<string> {
+  const skippedIds = new Set<string>();
+  const keptOccurrenceIds = new Set<string>();
+  const seenKeptFingerprints = new Set<string>();
+
+  for (const q of questions) {
+    const occId = getOccurrenceId(q);
+    if (
+      q.persistenceResult === "persisted" ||
+      q.persistenceResult === "consolidated"
+    ) {
+      const fp = q.duplicateFlags?.fingerprint;
+      if (fp) seenKeptFingerprints.add(fp);
+      keptOccurrenceIds.add(occId);
+      continue;
+    }
+
+    const decision = getUserDecision(q);
+    if (decision.action !== "keep") continue;
+    if (getValidationStatus(q) === "error") continue;
+
+    const matchesExistingSet =
+      saveMode !== "replace" &&
+      (Boolean(q.duplicateFlags?.isExactDuplicateInSet) ||
+        (q.duplicateMeta?.kind === "exact_duplicate" &&
+          q.duplicateMeta.scope === "existing_bank"));
+
+    if (matchesExistingSet) {
+      skippedIds.add(occId);
+      continue;
+    }
+
+    const fp = q.duplicateFlags?.fingerprint;
+    if (fp) {
+      if (seenKeptFingerprints.has(fp)) {
+        skippedIds.add(occId);
+        continue;
+      }
+      seenKeptFingerprints.add(fp);
+      keptOccurrenceIds.add(occId);
+      continue;
+    }
+
+    const isExactBatchDup =
+      Boolean(q.isDuplicate) ||
+      Boolean(q.duplicateFlags?.isExactDuplicateInBatch) ||
+      q.duplicateMeta?.kind === "exact_duplicate";
+    const anchorId =
+      q.duplicateMeta?.matchedOccurrenceId ?? q.duplicateMeta?.matchedTempId;
+    if (isExactBatchDup && (!anchorId || keptOccurrenceIds.has(anchorId))) {
+      skippedIds.add(occId);
+      continue;
+    }
+    keptOccurrenceIds.add(occId);
+  }
+
+  return skippedIds;
+}
+
+function inferFailedReasonKind(
+  errorCode: string | null | undefined,
+): UnimportedReasonKind {
+  const norm = (errorCode ?? "").trim().toUpperCase();
+  if (norm === "NO_CORRECT_ANSWER" || norm === "INVALID_CORRECT_ANSWER") {
+    return "missing_correct_answer";
+  }
+  if (norm === "MEDIA_UPLOAD_FAILED") {
+    return "media_upload_failed";
+  }
+  if (norm === "MERGE_TARGET_NOT_FOUND" || norm === "MERGE_TARGET_UNAVAILABLE") {
+    return "merge_target_unavailable";
+  }
+  if (
+    norm === "EMPTY_PROMPT" ||
+    norm === "TOO_FEW_OPTIONS" ||
+    norm === "TOO_MANY_OPTIONS" ||
+    norm === "EMPTY_FLASHCARD_BACK" ||
+    norm === "VALIDATION_ERROR"
+  ) {
+    return "validation_error";
+  }
+  return "db_write_error";
+}
+
 const BATCH_REVALIDATE_DEBOUNCE_MS = 300;
 
 export function ImportWizard({
@@ -319,8 +469,13 @@ export function ImportWizard({
 }: ImportWizardProps) {
   const { locale } = useI18n();
   const vi = locale !== "en";
+  const router = useRouter();
   const queryClient = useQueryClient();
   const steps = React.useMemo(() => getImportStepLabels(locale), [locale]);
+  const [committedExistingQuestionCount, setCommittedExistingQuestionCount] =
+    React.useState<number | null>(null);
+  const liveExistingQuestionCount =
+    committedExistingQuestionCount ?? existingQuestionCount;
 
   const [step, setStep] = React.useState<1 | 2 | 3>(1);
   const [sourceMode, setSourceMode] = React.useState<"file" | "paste">("file");
@@ -371,10 +526,14 @@ export function ImportWizard({
 
   // Parsed preview & Smart Review state
   const [questions, setQuestions] = React.useState<ParsedQuestion[]>([]);
-  const [summary, setSummary] =
-    React.useState<ImportPreviewSummary>(EMPTY_SUMMARY);
-  const [smartCounts, setSmartCounts] =
-    React.useState<SmartReviewCounts>(EMPTY_COUNTS);
+  const summary = React.useMemo<ImportPreviewSummary>(
+    () => computeImportSummary(questions),
+    [questions],
+  );
+  const smartCounts = React.useMemo<SmartReviewCounts>(
+    () => computeSmartReviewCounts(questions),
+    [questions],
+  );
   const [duplicateGroups, setDuplicateGroups] = React.useState<
     DuplicateGroup[]
   >([]);
@@ -383,10 +542,18 @@ export function ImportWizard({
   const [parsedFileName, setParsedFileName] =
     React.useState<string>("import.txt");
 
-  // Import save options (inside Step 2 collapsible Advanced Options)
+  // Import save options (surfaced visibly in Step 2; default lossless keep_both)
   const [mode, setMode] = React.useState<"append" | "replace">("append");
   const [duplicatePolicy, setDuplicatePolicy] =
-    React.useState<DuplicatePolicy>("skip");
+    React.useState<DuplicatePolicy>("keep_both");
+  const [duplicateChoiceMode, setDuplicateChoiceMode] =
+    React.useState<DuplicateChoiceMode>("keep_all");
+  const [reviewDuplicatesSignal, setReviewDuplicatesSignal] =
+    React.useState<number>(0);
+  const [focusQuestionRequest, setFocusQuestionRequest] =
+    React.useState<PreviewFocusQuestionRequest | null>(null);
+  const [editingRemainingOnly, setEditingRemainingOnly] =
+    React.useState<boolean>(false);
   const [skipInvalidRows, setSkipInvalidRows] = React.useState<boolean>(false);
   const [defaultChapter, setDefaultChapter] = React.useState<string>("");
   const [defaultTagsText, setDefaultTagsText] = React.useState<string>("");
@@ -429,17 +596,29 @@ export function ImportWizard({
   const revalidateTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
-  const committingRef = React.useRef<boolean>(false);
+  const isSubmittingRef = React.useRef<boolean>(false);
+  const editingRemainingOnlyRef = React.useRef<boolean>(editingRemainingOnly);
   const lastCommitSkipInvalidRef = React.useRef<boolean>(false);
+  const lastCommitValidOnlyRef = React.useRef<boolean>(false);
   const commitSucceededRef = React.useRef<boolean>(false);
   const commitSessionRef = React.useRef<{
     batchId: string;
+    importSessionId: string;
     importJobId?: string;
-    completedChunks: number;
+    confirmedImportCount: number;
+    effectiveDuplicatePolicy: DuplicatePolicy;
+    completedChunkIndices: Set<number>;
+    outcomesByOccurrenceId: Map<string, OccurrenceCommitOutcome>;
+    replacedByChunkIndex: Map<number, number>;
+    retainedTempPaths: Set<string>;
     totalImported: number;
     totalSkipped: number;
     totalReplaced: number;
     finalSetTotal: number;
+    lastAccounting: ImportSessionAccounting | null;
+    lastReconciliation: ImportDbReconciliation | null;
+    failedOccurrences: CommitFailedOccurrence[];
+    unimportedItems: UnimportedOccurrenceItem[];
   } | null>(null);
 
   const step2AddInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -510,6 +689,10 @@ export function ImportWizard({
   }, [questions]);
 
   React.useEffect(() => {
+    editingRemainingOnlyRef.current = editingRemainingOnly;
+  }, [editingRemainingOnly]);
+
+  React.useEffect(() => {
     // Lazily ensure pool is available for any manual cleanup tracking
     getObjectUrlPool();
     return () => {
@@ -542,22 +725,38 @@ export function ImportWizard({
         result.duplicateGroups,
         existingBankMatchesRef.current,
       );
-      const nextSummary =
-        restored.questions === result.questions
-          ? result.summary
-          : computeImportSummary(restored.questions);
-      const nextCounts =
-        restored.questions === result.questions
-          ? result.counts
-          : computeSmartReviewCounts(restored.questions);
+      const prevByOccId = new Map<string, ParsedQuestion>();
+      if (editingRemainingOnlyRef.current) {
+        for (const prevQ of latestQuestionsRef.current) {
+          prevByOccId.set(getOccurrenceId(prevQ), prevQ);
+        }
+      }
+      const normalized = normalizeOccurrenceIdentity(restored.questions).map(
+        (q) => {
+          if (!editingRemainingOnlyRef.current) return q;
+          const prevQ = prevByOccId.get(getOccurrenceId(q));
+          if (
+            prevQ &&
+            (prevQ.persistenceResult === "persisted" ||
+              prevQ.persistenceResult === "consolidated")
+          ) {
+            return {
+              ...q,
+              persistenceResult: prevQ.persistenceResult,
+              committedQuestionId: prevQ.committedQuestionId,
+              mergedIntoQuestionId: prevQ.mergedIntoQuestionId,
+              commitErrorCode: prevQ.commitErrorCode,
+            };
+          }
+          return q;
+        },
+      );
 
-      latestQuestionsRef.current = restored.questions;
-      setQuestions(restored.questions);
+      latestQuestionsRef.current = normalized;
+      setQuestions(normalized);
       setDuplicateGroups(restored.duplicateGroups);
-      setSummary(nextSummary);
-      setSmartCounts(nextCounts);
       setDetectedChapters(result.detectedChapters);
-      return restored.questions;
+      return normalized;
     },
     [],
   );
@@ -808,19 +1007,25 @@ export function ImportWizard({
         const doneFiles = result.files.filter((f) => f.status === "done");
         const failedFiles = result.files.filter((f) => f.status === "error");
 
+        const normalizedBatch = normalizeOccurrenceIdentity(result.questions);
         existingBankMatchesRef.current = snapshotExistingBankMatches(
-          result.questions,
+          normalizedBatch,
           result.duplicateGroups,
         );
-        latestQuestionsRef.current = result.questions;
-        setQuestions(result.questions);
+        latestQuestionsRef.current = normalizedBatch;
+        setQuestions(normalizedBatch);
         setDuplicateGroups(result.duplicateGroups);
-        setSummary(result.summary);
-        setSmartCounts(result.counts);
         setDetectedChapters(result.detectedChapters);
 
         commitBatchIdRef.current = crypto.randomUUID();
         commitSessionRef.current = null;
+        setEditingRemainingOnly(false);
+        editingRemainingOnlyRef.current = false;
+        setFocusQuestionRequest(null);
+        if (previousStepRef.current === 1) {
+          setDuplicatePolicy("keep_both");
+          setDuplicateChoiceMode("keep_all");
+        }
 
         if (doneFiles.length === 0) {
           const firstErr = failedFiles[0];
@@ -1046,6 +1251,13 @@ export function ImportWizard({
         applyAnalysisState(analyzed);
         commitBatchIdRef.current = crypto.randomUUID();
         commitSessionRef.current = null;
+        setEditingRemainingOnly(false);
+        editingRemainingOnlyRef.current = false;
+        setFocusQuestionRequest(null);
+        if (previousStepRef.current === 1) {
+          setDuplicatePolicy("keep_both");
+          setDuplicateChoiceMode("keep_all");
+        }
 
         const doneFiles = syncedQueue.filter((f) => f.status === "done");
         syncBatchHeaderMetadata(
@@ -1287,17 +1499,25 @@ export function ImportWizard({
         activeGroupRef.current = resolvedGroup;
         setActiveGroup(resolvedGroup);
 
+        const normalizedRetried = normalizeOccurrenceIdentity(res.questions);
         const newSnapshots = snapshotExistingBankMatches(
-          res.questions,
+          normalizedRetried,
           res.duplicateGroups,
         );
         existingBankMatchesRef.current = newSnapshots;
-        latestQuestionsRef.current = res.questions;
-        setQuestions(res.questions);
+        latestQuestionsRef.current = normalizedRetried;
+        setQuestions(normalizedRetried);
         setDuplicateGroups(res.duplicateGroups);
-        setSummary(res.summary);
-        setSmartCounts(res.counts);
         setDetectedChapters(res.detectedChapters);
+        commitBatchIdRef.current = crypto.randomUUID();
+        commitSessionRef.current = null;
+        setEditingRemainingOnly(false);
+        editingRemainingOnlyRef.current = false;
+        setFocusQuestionRequest(null);
+        if (previousStepRef.current === 1) {
+          setDuplicatePolicy("keep_both");
+          setDuplicateChoiceMode("keep_all");
+        }
 
         if (res.fileItem.status === "done") {
           const doneFiles = nextQueue.filter((f) => f.status === "done");
@@ -1478,6 +1698,20 @@ export function ImportWizard({
         setParsedFileName(data.fileName ?? "pasted-input.txt");
         commitBatchIdRef.current = crypto.randomUUID();
         commitSessionRef.current = null;
+        setEditingRemainingOnly(false);
+        editingRemainingOnlyRef.current = false;
+        setFocusQuestionRequest(null);
+        if (previousStepRef.current === 1) {
+          setDuplicatePolicy("keep_both");
+          setDuplicateChoiceMode("keep_all");
+        }
+        setEditingRemainingOnly(false);
+        editingRemainingOnlyRef.current = false;
+        setFocusQuestionRequest(null);
+        if (previousStepRef.current === 1) {
+          setDuplicatePolicy("keep_both");
+          setDuplicateChoiceMode("keep_all");
+        }
 
         const analyzed = await getAnalysisRunner().run({
           questions: data.questions,
@@ -1536,43 +1770,111 @@ export function ImportWizard({
   );
 
   // O(1) immediate single-item validation + 300ms debounced Web Worker batch analysis
+  const invalidateCommitSession = React.useCallback(() => {
+    if (editingRemainingOnlyRef.current) return;
+    commitBatchIdRef.current = crypto.randomUUID();
+    commitSessionRef.current = null;
+  }, []);
+
+  const handleModeChange = React.useCallback(
+    (nextMode: "append" | "replace") => {
+      setMode(nextMode);
+      if (nextMode === "replace") {
+        setDuplicatePolicy((prev) => (prev === "replace" ? "keep_both" : prev));
+        setDuplicateChoiceMode((prev) =>
+          prev === "replace_existing" ? "keep_all" : prev,
+        );
+      }
+      invalidateCommitSession();
+    },
+    [invalidateCommitSession],
+  );
+
+  const handleDuplicatePolicyChange = React.useCallback(
+    (nextPolicy: DuplicatePolicy) => {
+      setDuplicatePolicy(nextPolicy);
+      setDuplicateChoiceMode(
+        nextPolicy === "skip"
+          ? "skip_exact"
+          : nextPolicy === "replace"
+            ? "replace_existing"
+            : "keep_all",
+      );
+      invalidateCommitSession();
+    },
+    [invalidateCommitSession],
+  );
+
+  const handleDuplicateChoiceModeChange = React.useCallback(
+    (nextChoice: DuplicateChoiceMode) => {
+      setDuplicateChoiceMode(nextChoice);
+      if (nextChoice === "skip_exact") {
+        setDuplicatePolicy("skip");
+      } else if (nextChoice === "replace_existing") {
+        setDuplicatePolicy("replace");
+      } else {
+        setDuplicatePolicy("keep_both");
+      }
+      if (nextChoice === "review_each") {
+        setReviewDuplicatesSignal((n) => n + 1);
+      }
+      invalidateCommitSession();
+    },
+    [invalidateCommitSession],
+  );
+
   const handleUpdateQuestion = React.useCallback(
     (tempId: string, updater: (q: ParsedQuestion) => ParsedQuestion) => {
+      invalidateCommitSession();
       setQuestions((prev) => {
-        const idx = prev.findIndex((q) => q.tempId === tempId);
+        const idx = prev.findIndex(
+          (q) => q.tempId === tempId || getOccurrenceId(q) === tempId,
+        );
         if (idx === -1) return prev;
         const nextList = prev.slice();
         const updated = updater(prev[idx]);
-        nextList[idx] = validateParsedQuestion(updated, idx, {
+        const validated = validateParsedQuestion(updated, idx, {
           isDuplicate: updated.isDuplicate,
         });
+        const occId = getOccurrenceId(validated);
+        const userDecision = getUserDecision(validated);
+        nextList[idx] = {
+          ...validated,
+          tempId: validated.tempId || occId,
+          occurrenceId: occId,
+          occurrenceIndex: validated.occurrenceIndex ?? idx,
+          userDecision,
+          excluded: userDecision.action === "exclude",
+          validationStatus: getValidationStatus(validated),
+          persistenceResult: undefined,
+          committedQuestionId: null,
+          mergedIntoQuestionId: null,
+          commitErrorCode: null,
+        };
         latestQuestionsRef.current = nextList;
-        setSummary(computeImportSummary(nextList));
-        setSmartCounts(computeSmartReviewCounts(nextList));
         return nextList;
       });
 
       scheduleWorkerAnalysis();
     },
-    [scheduleWorkerAnalysis],
+    [invalidateCommitSession, scheduleWorkerAnalysis],
   );
 
   const handleDeleteQuestions = React.useCallback(
     (tempIds: string[]) => {
       if (tempIds.length === 0) return;
+      invalidateCommitSession();
       const toRemove = new Set(tempIds);
       setQuestions((prev) => {
         const remaining = prev
-          .filter((q) => !toRemove.has(q.tempId))
+          .filter((q) => !toRemove.has(q.tempId) && !toRemove.has(getOccurrenceId(q)))
           .map((q, idx) => ({ ...q, index: idx }));
         latestQuestionsRef.current = remaining;
-        setSummary(computeImportSummary(remaining));
-        setSmartCounts(computeSmartReviewCounts(remaining));
         return remaining;
       });
       scheduleWorkerAnalysis();
     },
-    [scheduleWorkerAnalysis],
+    [invalidateCommitSession, scheduleWorkerAnalysis],
   );
 
   const handleDeleteQuestion = React.useCallback(
@@ -1582,22 +1884,41 @@ export function ImportWizard({
     [handleDeleteQuestions],
   );
 
-  const handleBulkSetExcluded = React.useCallback(
-    (tempIds: string[], excluded: boolean) => {
-      if (tempIds.length === 0) return;
-      const targets = new Set(tempIds);
+  const handleBulkSetDecision = React.useCallback(
+    (occurrenceIds: string[], decision: QuestionUserDecision) => {
+      if (occurrenceIds.length === 0) return;
+      invalidateCommitSession();
+      const targets = new Set(occurrenceIds);
       setQuestions((prev) => {
-        const nextList = prev.map((q) =>
-          targets.has(q.tempId) ? { ...q, excluded } : q,
-        );
+        const nextList = prev.map((q) => {
+          const occId = getOccurrenceId(q);
+          if (!targets.has(occId) && !targets.has(q.tempId)) return q;
+          return {
+            ...withUserDecision(q, decision),
+            persistenceResult: undefined,
+            committedQuestionId: null,
+            mergedIntoQuestionId: null,
+            commitErrorCode: null,
+          };
+        });
         latestQuestionsRef.current = nextList;
-        setSummary(computeImportSummary(nextList));
-        setSmartCounts(computeSmartReviewCounts(nextList));
         return nextList;
       });
       scheduleWorkerAnalysis();
     },
-    [scheduleWorkerAnalysis],
+    [invalidateCommitSession, scheduleWorkerAnalysis],
+  );
+
+  const handleBulkSetExcluded = React.useCallback(
+    (tempIds: string[], excluded: boolean) => {
+      handleBulkSetDecision(
+        tempIds,
+        excluded
+          ? { action: "exclude", reason: "manual" }
+          : { action: "keep" },
+      );
+    },
+    [handleBulkSetDecision],
   );
 
   const handleMoveMediaToQuestion = React.useCallback(
@@ -1607,8 +1928,11 @@ export function ImportWizard({
       sourceSlot: "prompt" | string,
       targetQuestionIndex: number,
     ) => {
+      invalidateCommitSession();
       setQuestions((prev) => {
-        const srcIdx = prev.findIndex((q) => q.tempId === sourceTempId);
+        const srcIdx = prev.findIndex(
+          (q) => q.tempId === sourceTempId || getOccurrenceId(q) === sourceTempId,
+        );
         if (
           srcIdx === -1 ||
           targetQuestionIndex < 0 ||
@@ -1675,26 +1999,80 @@ export function ImportWizard({
         );
 
         latestQuestionsRef.current = nextList;
-        setSummary(computeImportSummary(nextList));
-        setSmartCounts(computeSmartReviewCounts(nextList));
         return nextList;
       });
       scheduleWorkerAnalysis();
     },
-    [scheduleWorkerAnalysis],
+    [invalidateCommitSession, scheduleWorkerAnalysis],
   );
 
+  const autoSkippedExactIds = React.useMemo(
+    () => computeAutoSkippedExactIds(questions, mode),
+    [questions, mode],
+  );
+
+  const candidatePoolQuestions = React.useMemo(
+    () =>
+      editingRemainingOnly
+        ? questions.filter(
+            (q) =>
+              q.persistenceResult !== "persisted" &&
+              q.persistenceResult !== "consolidated",
+          )
+        : questions,
+    [editingRemainingOnly, questions],
+  );
+
+  const manuallyExcludedInPoolCount = React.useMemo(
+    () =>
+      candidatePoolQuestions.filter(
+        (q) => getUserDecision(q).action === "exclude",
+      ).length,
+    [candidatePoolQuestions],
+  );
+
+  const handleRestoreManuallyExcluded = React.useCallback(() => {
+    const excludedIds = candidatePoolQuestions
+      .filter((q) => getUserDecision(q).action === "exclude")
+      .map((q) => getOccurrenceId(q));
+    if (excludedIds.length > 0) {
+      handleBulkSetDecision(excludedIds, { action: "keep" });
+    }
+  }, [candidatePoolQuestions, handleBulkSetDecision]);
+
   const selectedNonExcludedQuestions = React.useMemo(
-    () => questions.filter((q) => !q.excluded),
-    [questions],
+    () =>
+      candidatePoolQuestions.filter((q) => {
+        const decision = getUserDecision(q);
+        if (decision.action === "exclude") return false;
+        if (
+          duplicatePolicy === "skip" &&
+          decision.action === "keep" &&
+          autoSkippedExactIds.has(getOccurrenceId(q))
+        ) {
+          return false;
+        }
+        return true;
+      }),
+    [autoSkippedExactIds, candidatePoolQuestions, duplicatePolicy],
   );
 
   const validReadyQuestions = React.useMemo(
     () =>
-      questions.filter(
-        (q) => !q.excluded && !q.issues.some((i) => i.severity === "error"),
-      ),
-    [questions],
+      candidatePoolQuestions.filter((q) => {
+        const decision = getUserDecision(q);
+        if (decision.action === "exclude") return false;
+        if (decision.action === "merge_into") return true;
+        if (getValidationStatus(q) === "error") return false;
+        if (
+          duplicatePolicy === "skip" &&
+          autoSkippedExactIds.has(getOccurrenceId(q))
+        ) {
+          return false;
+        }
+        return true;
+      }),
+    [autoSkippedExactIds, candidatePoolQuestions, duplicatePolicy],
   );
 
   const readyToImportQuestions = React.useMemo(
@@ -1702,220 +2080,1093 @@ export function ImportWizard({
     [skipInvalidRows, validReadyQuestions, selectedNonExcludedQuestions],
   );
 
-  const blockedByErrors = summary.errorCount > 0 && !skipInvalidRows;
+  const remainingErrorCount = React.useMemo(
+    () =>
+      candidatePoolQuestions.filter(
+        (q) =>
+          getUserDecision(q).action === "keep" &&
+          getValidationStatus(q) === "error",
+      ).length,
+    [candidatePoolQuestions],
+  );
+
+  const blockedByErrors = remainingErrorCount > 0 && !skipInvalidRows;
 
   const executeCommit = React.useCallback(
     async (
       overrideRows?: ParsedQuestion[],
-      options?: { skipInvalidRowsOverride?: boolean },
+      options?: {
+        skipInvalidRowsOverride?: boolean;
+        validOnlyOverride?: boolean;
+        isTargetedUnimportedRetry?: boolean;
+        duplicatePolicyOverride?: DuplicatePolicy;
+        modeOverride?: "append" | "replace";
+      },
     ) => {
-      if (committingRef.current) return;
-
-      const effectiveSkipInvalid =
-        options?.skipInvalidRowsOverride ?? skipInvalidRows;
-      const flushedAll = flushBatchRevalidation();
-      const latestAll =
-        overrideRows ??
-        flushedAll.filter((q) => {
-          if (q.excluded) return false;
-          if (effectiveSkipInvalid && q.issues.some((i) => i.severity === "error")) {
-            return false;
-          }
-          return true;
-        });
-
-      if (latestAll.length === 0) return;
-
-      committingRef.current = true;
-      setIsCommitting(true);
-      lastCommitSkipInvalidRef.current = effectiveSkipInvalid;
-
-      const stripTransientPreviewUrls = <
-        T extends { previewUrl?: string; thumbUrl?: string },
-      >(
-        m: T,
-      ): Omit<T, "previewUrl" | "thumbUrl"> => {
-        const { previewUrl: _unusedPreview, thumbUrl: _unusedThumb, ...rest } = m;
-        void _unusedPreview;
-        void _unusedThumb;
-        return rest;
-      };
-
-      const commitPayloadQuestions: ParsedQuestion[] = latestAll.map((q) => ({
-        ...q,
-        promptMedia: q.promptMedia?.map((m) =>
-          stripTransientPreviewUrls(m as typeof m & { previewUrl?: string; thumbUrl?: string }),
-        ),
-        explanationMedia: q.explanationMedia?.map((m) =>
-          stripTransientPreviewUrls(m as typeof m & { previewUrl?: string; thumbUrl?: string }),
-        ),
-        options: q.options.map((o) => ({
-          ...o,
-          media: o.media?.map((m) =>
-            stripTransientPreviewUrls(m as typeof m & { previewUrl?: string; thumbUrl?: string }),
-          ),
-        })),
-      }));
-
-      // Collect staged tempStoragePath values across the entire batch so the final chunk cleans them once
-      const allTempMediaPaths = Array.from(
-        new Set([
-          ...stagedTempPathsRef.current,
-          ...collectStagedPathsFromQuestions(commitPayloadQuestions),
-        ]),
-      );
-
-      const chunks: ParsedQuestion[][] =
-        buildVercelSafeCommitChunks(commitPayloadQuestions);
-      const defaultTags = defaultTagsText
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean);
-
-      const doneBatchFilesMeta = queuedFilesRef.current
-        .filter((f) => f.status === "done")
-        .map((f) => ({
-          fileId: f.id,
-          fileName: f.name,
-          fileSizeBytes: f.sizeBytes,
-          ...(f.contentHash ? { contentHash: f.contentHash } : {}),
-          ...(f.detectedFormat ? { sourceFormat: f.detectedFormat } : {}),
-          questionCount: f.questionCount,
-          imageCount: f.imageCount,
-          sheetName: f.selectedSheet ?? null,
-        }));
-
-      const commitKeySeed = commitBatchIdRef.current;
-      const resumable =
-        commitSessionRef.current?.batchId === commitKeySeed &&
-        commitSessionRef.current.completedChunks < chunks.length
-          ? commitSessionRef.current
-          : null;
-
-      const startChunkIndex = resumable ? resumable.completedChunks : 0;
-      let importJobId = resumable?.importJobId;
-      let totalImported = resumable?.totalImported ?? 0;
-      let totalSkipped = resumable?.totalSkipped ?? 0;
-      let totalReplaced = resumable?.totalReplaced ?? 0;
-      let finalSetTotal = resumable?.finalSetTotal ?? 0;
-
-      setStep(3);
-      setCommitProgress({
-        status: "committing",
-        completedChunks: startChunkIndex,
-        totalChunks: chunks.length,
-        importedCount: totalImported,
-        skippedCount: totalSkipped,
-        replacedCount: totalReplaced,
-        totalSetQuestions: finalSetTotal,
-        errorMessage: null,
-      });
+      if (isSubmittingRef.current) return;
+      isSubmittingRef.current = true;
 
       try {
-        for (let i = startChunkIndex; i < chunks.length; i += 1) {
-          const chunk = chunks[i];
-          const idempotencyKey = `${commitKeySeed}-chunk-${i}`;
-          const isFinalChunk = i === chunks.length - 1;
+        const isTargetedRetry = Boolean(options?.isTargetedUnimportedRetry);
+        const isRemainingEditCommit =
+          editingRemainingOnlyRef.current && !isTargetedRetry;
 
-          const response = await fetch("/api/import/commit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              studySetId,
-              idempotencyKey,
-              importJobId,
-              batchId: batchIdRef.current,
-              ...(doneBatchFilesMeta.length > 0
-                ? { batchFilesMeta: doneBatchFilesMeta }
-                : {}),
-              isFirstChunk: i === 0,
-              isFinalChunk,
-              tempMediaPathsToCleanup:
-                isFinalChunk && allTempMediaPaths.length > 0
-                  ? allTempMediaPaths
-                  : undefined,
-              sourceFormat: formatOverride ?? detectedFormat,
-              fileName: parsedFileName,
-              fileSizeBytes,
-              answerRule,
-              mode,
-              duplicatePolicy,
-              skipInvalidRows: effectiveSkipInvalid,
-              defaultChapter: defaultChapter.trim() || undefined,
-              defaultTags: defaultTags.length > 0 ? defaultTags : undefined,
-              totalDetectedOverall: latestQuestionsRef.current.length,
-              questions: chunk,
-            }),
+        const effectiveSkipInvalid =
+          options?.skipInvalidRowsOverride ?? skipInvalidRows;
+        const effectiveValidOnly =
+          options?.validOnlyOverride ??
+          (overrideRows && !isTargetedRetry
+            ? true
+            : lastCommitValidOnlyRef.current);
+        const effectiveDuplicatePolicy =
+          options?.duplicatePolicyOverride ?? duplicatePolicy;
+
+        const flushedAll = normalizeOccurrenceIdentity(flushBatchRevalidation());
+        const alreadyPersistedIds = new Set<string>();
+        for (const q of flushedAll) {
+          if (
+            q.persistenceResult === "persisted" ||
+            q.persistenceResult === "consolidated"
+          ) {
+            alreadyPersistedIds.add(getOccurrenceId(q));
+          }
+        }
+
+        const commitKeySeed = commitBatchIdRef.current;
+        const existingSession =
+          commitSessionRef.current?.batchId === commitKeySeed
+            ? commitSessionRef.current
+            : null;
+        if (existingSession) {
+          for (const [occId, prevOut] of existingSession.outcomesByOccurrenceId.entries()) {
+            if (
+              prevOut.persistenceResult === "persisted" ||
+              prevOut.persistenceResult === "consolidated"
+            ) {
+              alreadyPersistedIds.add(occId);
+            }
+          }
+        }
+
+        const effectiveMode: "append" | "replace" =
+          options?.modeOverride ??
+          (alreadyPersistedIds.size > 0 ? "append" : mode);
+
+        const retryableFailedIds = new Set(
+          (existingSession?.failedOccurrences ?? []).map((f) => f.occurrenceId),
+        );
+        const isFailedOccurrenceRetry =
+          Boolean(existingSession) &&
+          retryableFailedIds.size > 0 &&
+          !overrideRows &&
+          !isRemainingEditCommit &&
+          !isTargetedRetry &&
+          existingSession!.completedChunkIndices.size >= 1;
+
+        let targetQuestions: ParsedQuestion[];
+        if (isTargetedRetry && overrideRows) {
+          targetQuestions = overrideRows;
+        } else if (isFailedOccurrenceRetry) {
+          targetQuestions = flushedAll.filter((q) =>
+            retryableFailedIds.has(getOccurrenceId(q)),
+          );
+        } else if (isRemainingEditCommit) {
+          const remainingCandidates = overrideRows ?? flushedAll;
+          targetQuestions = remainingCandidates.filter((q) => {
+            const occId = getOccurrenceId(q);
+            if (alreadyPersistedIds.has(occId)) return false;
+            const d = getUserDecision(q);
+            if (d.action === "exclude") return false;
+            if (
+              effectiveValidOnly &&
+              d.action !== "merge_into" &&
+              getValidationStatus(q) === "error"
+            ) {
+              return false;
+            }
+            return true;
           });
+        } else {
+          targetQuestions =
+            overrideRows ??
+            (effectiveValidOnly
+              ? flushedAll.filter((q) => {
+                  const d = getUserDecision(q);
+                  if (d.action === "exclude") return false;
+                  if (d.action === "merge_into") return true;
+                  return getValidationStatus(q) !== "error";
+                })
+              : flushedAll);
+        }
 
-          const payload = (await response.json()) as CommitApiResponse;
-          if (!response.ok || !payload.data) {
-            throw new Error(
-              payload.error?.message ??
-                (vi
-                  ? `Lỗi khi lưu lô dữ liệu thứ ${i + 1}.`
-                  : `Batch ${i + 1} failed to save.`),
+        if (targetQuestions.length === 0) {
+          isSubmittingRef.current = false;
+          return;
+        }
+
+        // Compute exact confirmed import count expected for this session
+        const exactSkipPreview = computeAutoSkippedExactIds(
+          flushedAll,
+          effectiveMode,
+        );
+        let confirmedImportCount: number;
+        if (isFailedOccurrenceRetry && existingSession) {
+          confirmedImportCount = existingSession.confirmedImportCount;
+        } else if (isTargetedRetry && existingSession) {
+          const newlyAddedFromPreviouslySkipped = targetQuestions.filter((q) => {
+            const prevOut = existingSession.outcomesByOccurrenceId.get(
+              getOccurrenceId(q),
+            );
+            return (
+              prevOut?.persistenceResult === "excluded" ||
+              prevOut?.persistenceResult === "pending_correction"
+            );
+          }).length;
+          confirmedImportCount =
+            existingSession.confirmedImportCount + newlyAddedFromPreviouslySkipped;
+        } else if (isRemainingEditCommit) {
+          const willPersistInTarget = targetQuestions.filter((q) => {
+            const d = getUserDecision(q);
+            if (d.action === "exclude") return false;
+            if (
+              effectiveSkipInvalid &&
+              d.action !== "merge_into" &&
+              getValidationStatus(q) === "error"
+            ) {
+              return false;
+            }
+            if (
+              effectiveDuplicatePolicy === "skip" &&
+              d.action === "keep" &&
+              exactSkipPreview.has(getOccurrenceId(q))
+            ) {
+              return false;
+            }
+            return true;
+          }).length;
+          confirmedImportCount = alreadyPersistedIds.size + willPersistInTarget;
+        } else {
+          confirmedImportCount = flushedAll.filter((q) => {
+            const occId = getOccurrenceId(q);
+            const d = getUserDecision(q);
+            if (d.action === "exclude") return false;
+            if (
+              (effectiveSkipInvalid || effectiveValidOnly) &&
+              d.action !== "merge_into" &&
+              getValidationStatus(q) === "error"
+            ) {
+              return false;
+            }
+            if (
+              effectiveDuplicatePolicy === "skip" &&
+              d.action === "keep" &&
+              exactSkipPreview.has(occId)
+            ) {
+              return false;
+            }
+            return true;
+          }).length;
+        }
+
+        setIsCommitting(true);
+        lastCommitSkipInvalidRef.current = effectiveSkipInvalid;
+        lastCommitValidOnlyRef.current = effectiveValidOnly;
+
+        const stripTransientPreviewUrls = <
+          T extends { previewUrl?: string; thumbUrl?: string },
+        >(
+          m: T,
+        ): Omit<T, "previewUrl" | "thumbUrl"> => {
+          const {
+            previewUrl: _unusedPreview,
+            thumbUrl: _unusedThumb,
+            ...rest
+          } = m;
+          void _unusedPreview;
+          void _unusedThumb;
+          return rest;
+        };
+
+        const sanitizedQuestions: ParsedQuestion[] = targetQuestions.map(
+          (q) => ({
+            ...q,
+            promptMedia: q.promptMedia?.map((m) =>
+              stripTransientPreviewUrls(
+                m as typeof m & { previewUrl?: string; thumbUrl?: string },
+              ),
+            ),
+            explanationMedia: q.explanationMedia?.map((m) =>
+              stripTransientPreviewUrls(
+                m as typeof m & { previewUrl?: string; thumbUrl?: string },
+              ),
+            ),
+            options: q.options.map((o) => ({
+              ...o,
+              media: o.media?.map((m) =>
+                stripTransientPreviewUrls(
+                  m as typeof m & { previewUrl?: string; thumbUrl?: string },
+                ),
+              ),
+            })),
+          }),
+        );
+
+        const protectedTempPaths = new Set<string>(
+          existingSession?.retainedTempPaths ?? [],
+        );
+        for (const q of flushedAll) {
+          const decision = getUserDecision(q);
+          const valStatus = getValidationStatus(q);
+          if (
+            (valStatus === "error" && decision.action !== "exclude") ||
+            q.persistenceResult === "failed" ||
+            q.persistenceResult === "pending_correction"
+          ) {
+            for (const p of collectStagedPathsFromQuestions([q])) {
+              protectedTempPaths.add(p);
+            }
+          }
+        }
+
+        const allCleanableTempPaths = Array.from(
+          new Set([
+            ...stagedTempPathsRef.current,
+            ...collectStagedPathsFromQuestions(sanitizedQuestions),
+          ]),
+        ).filter((p) => !protectedTempPaths.has(p));
+
+        const chunks = buildLosslessCommitChunks(sanitizedQuestions);
+        const defaultTags = defaultTagsText
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const doneBatchFilesMeta = queuedFilesRef.current
+          .filter((f) => f.status === "done")
+          .map((f) => ({
+            fileId: f.id,
+            fileName: f.name,
+            fileSizeBytes: f.sizeBytes,
+            ...(f.contentHash ? { contentHash: f.contentHash } : {}),
+            sourceFormat: f.detectedFormat ?? formatOverride ?? detectedFormat,
+            questionCount: f.questionCount,
+            imageCount: f.imageCount,
+            warningCount: f.warningCount ?? 0,
+            errorCount: f.errorCount ?? 0,
+            sheetName: f.selectedSheet ?? null,
+          }));
+
+        const isIncrementalFollowUp =
+          isFailedOccurrenceRetry || isTargetedRetry || isRemainingEditCommit;
+        const resumable =
+          existingSession && !isIncrementalFollowUp ? existingSession : null;
+
+        let importSessionId =
+          existingSession?.importSessionId ?? crypto.randomUUID();
+        let importJobId = existingSession?.importJobId;
+        const completedChunkIndices = new Set<number>(
+          resumable?.completedChunkIndices ?? [],
+        );
+        const outcomesByOccurrenceId = new Map<string, OccurrenceCommitOutcome>(
+          existingSession?.outcomesByOccurrenceId ?? [],
+        );
+        const replacedByChunkIndex = new Map<number, number>(
+          existingSession?.replacedByChunkIndex ?? [],
+        );
+        const serverRetainedTempPaths = new Set<string>(
+          existingSession?.retainedTempPaths ?? [],
+        );
+
+        let legacyAccumImported = existingSession?.totalImported ?? 0;
+        let legacyAccumSkipped = existingSession?.totalSkipped ?? 0;
+        let totalReplaced = existingSession?.totalReplaced ?? 0;
+        let finalSetTotal =
+          existingSession?.finalSetTotal ?? liveExistingQuestionCount;
+        let lastServerAccounting: ImportSessionAccounting | null = null;
+        let lastReconciliation: ImportDbReconciliation | null =
+          existingSession?.lastReconciliation ?? null;
+
+        const groupById = new Map<string, DuplicateGroup>();
+        for (const g of duplicateGroups) {
+          groupById.set(g.groupId, g);
+        }
+        const questionByOccId = new Map<string, ParsedQuestion>();
+        for (const q of flushedAll) {
+          questionByOccId.set(getOccurrenceId(q), q);
+          if (q.tempId !== getOccurrenceId(q)) {
+            questionByOccId.set(q.tempId, q);
+          }
+        }
+
+        const resolveSessionLedger = (
+          outcomesMap: ReadonlyMap<string, OccurrenceCommitOutcome>,
+          allChunksDone: boolean,
+          serverAcc: ImportSessionAccounting | null,
+          serverScope?: "session" | "chunk_fallback",
+        ): {
+          accounting: ImportSessionAccounting;
+          unimportedItems: UnimportedOccurrenceItem[];
+        } => {
+          if (outcomesMap.size === 0) {
+            if (
+              serverAcc &&
+              serverScope !== "chunk_fallback" &&
+              serverAcc.detected === flushedAll.length &&
+              isAccountingBalanced(serverAcc)
+            ) {
+              return { accounting: serverAcc, unimportedItems: [] };
+            }
+            const pendingErrCount =
+              effectiveValidOnly || effectiveSkipInvalid
+                ? flushedAll.filter(
+                    (q) =>
+                      getUserDecision(q).action !== "exclude" &&
+                      getValidationStatus(q) === "error",
+                  ).length
+                : 0;
+            const excludedUserCount = flushedAll.filter(
+              (q) => getUserDecision(q).action === "exclude",
+            ).length;
+            const mergedUserCount = flushedAll.filter(
+              (q) => getUserDecision(q).action === "merge_into",
+            ).length;
+            const persistedFallback = legacyAccumImported;
+            const excludedFallback = Math.max(
+              excludedUserCount,
+              Math.max(0, legacyAccumSkipped - pendingErrCount),
+            );
+            const failedFallback = Math.max(
+              0,
+              flushedAll.length -
+                (persistedFallback +
+                  excludedFallback +
+                  mergedUserCount +
+                  pendingErrCount),
+            );
+
+            const legacyUnimported: UnimportedOccurrenceItem[] = [];
+            for (let idx = 0; idx < flushedAll.length; idx += 1) {
+              const q = flushedAll[idx];
+              const occId = getOccurrenceId(q);
+              const decision = getUserDecision(q);
+              if (decision.action === "exclude") {
+                legacyUnimported.push({
+                  occurrenceId: occId,
+                  tempId: q.tempId,
+                  sourceIndex: resolveQuestionSourceIndex(q, idx),
+                  sourceFileName: q.source?.fileName ?? null,
+                  prompt: q.prompt.trim(),
+                  category: "user_skipped",
+                  reasonKind: "manual_excluded",
+                  isDuplicateSkipManual:
+                    decision.action === "exclude" &&
+                    decision.reason === "duplicate_skip",
+                  duplicateOfSourceIndex:
+                    q.duplicateMeta?.matchedQuestionNumber ?? null,
+                  duplicateOfFileName: q.duplicateMeta?.matchedFileName ?? null,
+                  duplicateOfQuestionId:
+                    q.duplicateMeta?.matchedExistingQuestionId ?? null,
+                  duplicateOfPromptSnippet:
+                    q.duplicateMeta?.matchedPromptPreview ?? null,
+                  hasBlockingValidationError:
+                    getValidationStatus(q) === "error",
+                });
+              } else if (
+                (effectiveValidOnly || effectiveSkipInvalid) &&
+                getValidationStatus(q) === "error"
+              ) {
+                const errIssue = q.issues.find((iss) => iss.severity === "error");
+                legacyUnimported.push({
+                  occurrenceId: occId,
+                  tempId: q.tempId,
+                  sourceIndex: resolveQuestionSourceIndex(q, idx),
+                  sourceFileName: q.source?.fileName ?? null,
+                  prompt: q.prompt.trim(),
+                  category: "user_skipped",
+                  reasonKind:
+                    errIssue?.code === "NO_CORRECT_ANSWER" ||
+                    errIssue?.code === "INVALID_CORRECT_ANSWER"
+                      ? "missing_correct_answer"
+                      : "validation_error",
+                  errorCode: errIssue?.code ?? "VALIDATION_ERROR",
+                  reasonDetail: errIssue?.message ?? null,
+                  hasBlockingValidationError: true,
+                });
+              } else if (
+                effectiveDuplicatePolicy === "skip" &&
+                exactSkipPreview.has(occId)
+              ) {
+                legacyUnimported.push({
+                  occurrenceId: occId,
+                  tempId: q.tempId,
+                  sourceIndex: resolveQuestionSourceIndex(q, idx),
+                  sourceFileName: q.source?.fileName ?? null,
+                  prompt: q.prompt.trim(),
+                  category: "user_skipped",
+                  reasonKind: "duplicate_policy_skip",
+                  errorCode: "EXACT_DUPLICATE_SKIPPED",
+                  duplicateOfSourceIndex:
+                    q.duplicateMeta?.matchedQuestionNumber ?? null,
+                  duplicateOfFileName: q.duplicateMeta?.matchedFileName ?? null,
+                  duplicateOfQuestionId:
+                    q.duplicateMeta?.matchedExistingQuestionId ?? null,
+                  duplicateOfPromptSnippet:
+                    q.duplicateMeta?.matchedPromptPreview ?? null,
+                  hasBlockingValidationError: false,
+                });
+              }
+            }
+
+            return {
+              accounting: {
+                detected: flushedAll.length,
+                persisted: persistedFallback,
+                excluded: excludedFallback,
+                consolidated: mergedUserCount,
+                pendingCorrection: pendingErrCount,
+                failed: failedFallback,
+              },
+              unimportedItems: legacyUnimported,
+            };
+          }
+
+          if (!allChunksDone) {
+            return {
+              accounting: summarizeOutcomesAccounting(
+                Array.from(outcomesMap.values()),
+              ),
+              unimportedItems: [],
+            };
+          }
+
+          // Full-batch deterministic reconciliation keyed by occurrenceId across ALL chunks
+          const completeOutcomes: OccurrenceCommitOutcome[] = [];
+          const unimportedItems: UnimportedOccurrenceItem[] = [];
+          const policyContext =
+            existingSession?.effectiveDuplicatePolicy ?? effectiveDuplicatePolicy;
+
+          // Build fallback fingerprint anchor map for exact duplicate references
+          const firstAnchorByFp = new Map<string, ParsedQuestion>();
+          for (const q of flushedAll) {
+            const fp = q.duplicateFlags?.fingerprint;
+            if (fp && !firstAnchorByFp.has(fp)) {
+              firstAnchorByFp.set(fp, q);
+            }
+          }
+
+          for (let idx = 0; idx < flushedAll.length; idx += 1) {
+            const q = flushedAll[idx];
+            const occId = getOccurrenceId(q);
+            let outcome = outcomesMap.get(occId);
+
+            if (!outcome) {
+              if (
+                q.persistenceResult === "persisted" ||
+                q.persistenceResult === "consolidated"
+              ) {
+                outcome = {
+                  occurrenceId: occId,
+                  occurrenceIndex: q.occurrenceIndex ?? idx,
+                  persistenceResult: q.persistenceResult,
+                  committedQuestionId: q.committedQuestionId,
+                  mergedIntoQuestionId: q.mergedIntoQuestionId,
+                };
+              } else if (getUserDecision(q).action === "exclude") {
+                outcome = {
+                  occurrenceId: occId,
+                  occurrenceIndex: q.occurrenceIndex ?? idx,
+                  persistenceResult: "excluded",
+                  reasonKind: "manual_excluded",
+                };
+              } else if (
+                (effectiveValidOnly || effectiveSkipInvalid) &&
+                getValidationStatus(q) === "error"
+              ) {
+                const errIssue = q.issues.find((iss) => iss.severity === "error");
+                outcome = {
+                  occurrenceId: occId,
+                  occurrenceIndex: q.occurrenceIndex ?? idx,
+                  persistenceResult: "pending_correction",
+                  errorCode: errIssue?.code ?? "VALIDATION_ERROR",
+                  reasonKind:
+                    errIssue?.code === "NO_CORRECT_ANSWER" ||
+                    errIssue?.code === "INVALID_CORRECT_ANSWER"
+                      ? "missing_correct_answer"
+                      : "validation_error",
+                };
+              } else {
+                outcome = {
+                  occurrenceId: occId,
+                  occurrenceIndex: q.occurrenceIndex ?? idx,
+                  persistenceResult: "failed",
+                  errorCode: "UNACCOUNTED_OCCURRENCE",
+                  reasonKind: "db_write_error",
+                };
+              }
+            }
+
+            completeOutcomes.push(outcome);
+
+            if (
+              outcome.persistenceResult !== "persisted" &&
+              outcome.persistenceResult !== "consolidated"
+            ) {
+              const decision = getUserDecision(q);
+              const errIssue = q.issues.find((iss) => iss.severity === "error");
+
+              const isUserManualExclude = decision.action === "exclude";
+              const isUserPolicyDupSkip =
+                outcome.persistenceResult === "excluded" &&
+                (policyContext === "skip" ||
+                  outcome.reasonKind === "duplicate_policy_skip" ||
+                  outcome.errorCode === "EXACT_DUPLICATE_SKIPPED");
+              const isUserPendingInvalidSkip =
+                outcome.persistenceResult === "pending_correction" &&
+                (effectiveSkipInvalid || effectiveValidOnly);
+
+              const consentedSkip =
+                isUserManualExclude ||
+                isUserPolicyDupSkip ||
+                isUserPendingInvalidSkip;
+
+              let reasonKind: UnimportedReasonKind =
+                outcome.reasonKind ??
+                (isUserManualExclude
+                  ? "manual_excluded"
+                  : isUserPolicyDupSkip
+                    ? "duplicate_policy_skip"
+                    : isUserPendingInvalidSkip
+                      ? errIssue?.code === "NO_CORRECT_ANSWER" ||
+                        errIssue?.code === "INVALID_CORRECT_ANSWER"
+                        ? "missing_correct_answer"
+                        : "validation_error"
+                      : inferFailedReasonKind(outcome.errorCode));
+
+              if (!consentedSkip && outcome.persistenceResult === "excluded") {
+                // Never disguise an unconsented skip as user-approved!
+                reasonKind = "db_write_error";
+              }
+
+              // Resolve colliding question details if duplicate
+              const matchedBatchAnchorId =
+                q.duplicateMeta?.matchedOccurrenceId ??
+                q.duplicateMeta?.matchedTempId;
+              const matchedBatchQ = matchedBatchAnchorId
+                ? questionByOccId.get(matchedBatchAnchorId)
+                : undefined;
+              const fpFallbackAnchor =
+                !matchedBatchQ && q.duplicateFlags?.fingerprint
+                  ? firstAnchorByFp.get(q.duplicateFlags.fingerprint)
+                  : undefined;
+              const resolvedAnchorQ =
+                matchedBatchQ ??
+                (fpFallbackAnchor && getOccurrenceId(fpFallbackAnchor) !== occId
+                  ? fpFallbackAnchor
+                  : undefined);
+
+              const dupGroup = q.duplicateMeta?.groupId
+                ? groupById.get(q.duplicateMeta.groupId)
+                : undefined;
+              const existingGroupItem = dupGroup?.items.find(
+                (it) => it.kind === "existing",
+              );
+
+              const dupSourceIndex =
+                outcome.duplicateOfSourceIndex ??
+                q.duplicateMeta?.matchedQuestionNumber ??
+                (resolvedAnchorQ
+                  ? resolveQuestionSourceIndex(resolvedAnchorQ)
+                  : null);
+
+              const dupFileName =
+                q.duplicateMeta?.matchedFileName ??
+                resolvedAnchorQ?.source?.fileName ??
+                null;
+
+              const dupQuestionId =
+                outcome.duplicateOfQuestionId ??
+                q.duplicateMeta?.matchedExistingQuestionId ??
+                existingGroupItem?.existingQuestionId ??
+                null;
+
+              const dupSnippet =
+                outcome.duplicateOfPromptSnippet ??
+                q.duplicateMeta?.matchedPromptPreview ??
+                (resolvedAnchorQ
+                  ? resolvedAnchorQ.prompt.trim().slice(0, 120)
+                  : existingGroupItem?.promptPreview ?? null);
+
+              unimportedItems.push({
+                occurrenceId: occId,
+                tempId: q.tempId,
+                sourceIndex:
+                  outcome.sourceIndex ?? resolveQuestionSourceIndex(q, idx),
+                sourceFileName:
+                  outcome.sourceFileName ?? q.source?.fileName ?? null,
+                prompt: q.prompt.trim() || outcome.promptSnippet || "",
+                category: consentedSkip ? "user_skipped" : "failed",
+                reasonKind,
+                errorCode: outcome.errorCode ?? errIssue?.code ?? null,
+                reasonDetail:
+                  outcome.reasonDetail ?? errIssue?.message ?? null,
+                isDuplicateSkipManual:
+                  decision.action === "exclude" &&
+                  decision.reason === "duplicate_skip",
+                duplicateOfSourceIndex: dupSourceIndex,
+                duplicateOfFileName: dupFileName,
+                duplicateOfQuestionId: dupQuestionId,
+                duplicateOfPromptSnippet: dupSnippet,
+                hasBlockingValidationError:
+                  getValidationStatus(q) === "error",
+              });
+            }
+          }
+
+          return {
+            accounting: summarizeOutcomesAccounting(completeOutcomes),
+            unimportedItems,
+          };
+        };
+
+        const buildFailedList = (
+          outcomesMap: ReadonlyMap<string, OccurrenceCommitOutcome>,
+          chunkErrors?: CommitApiData["errors"],
+        ): CommitFailedOccurrence[] => {
+          const list: CommitFailedOccurrence[] = [];
+          const seen = new Set<string>();
+          for (const outcome of outcomesMap.values()) {
+            if (outcome.persistenceResult === "failed") {
+              seen.add(outcome.occurrenceId);
+              list.push({
+                occurrenceId: outcome.occurrenceId,
+                occurrenceIndex: outcome.occurrenceIndex,
+                code: outcome.errorCode ?? "COMMIT_FAILED",
+                message:
+                  outcome.reasonDetail ?? outcome.errorCode ?? "COMMIT_FAILED",
+              });
+            }
+          }
+          for (const errItem of chunkErrors ?? []) {
+            const occId = errItem.occurrenceId ?? `err-${errItem.index}`;
+            if (!seen.has(occId)) {
+              seen.add(occId);
+              list.push({
+                occurrenceId: occId,
+                occurrenceIndex: errItem.index,
+                code: errItem.code,
+                message: errItem.message,
+              });
+            }
+          }
+          return list;
+        };
+
+        setStep(3);
+        setCommitProgress((prev) => ({
+          status: "committing",
+          importSessionId,
+          mode: effectiveMode,
+          completedChunks: completedChunkIndices.size,
+          totalChunks: chunks.length,
+          totalSourceCount: flushedAll.length,
+          confirmedImportCount,
+          submittedCount: sanitizedQuestions.length,
+          importedCount: existingSession?.totalImported ?? 0,
+          skippedCount: existingSession?.totalSkipped ?? 0,
+          replacedCount: totalReplaced,
+          failedCount: 0,
+          pendingCorrectionCount: 0,
+          totalSetQuestions: finalSetTotal,
+          accounting: existingSession?.lastAccounting ?? null,
+          reconciliation: lastReconciliation,
+          failedOccurrences: [],
+          unimportedItems: prev.unimportedItems ?? [],
+          errorMessage: null,
+        }));
+
+        const retryAttemptSeed = isIncrementalFollowUp
+          ? `retry-${crypto.randomUUID().slice(0, 8)}`
+          : null;
+
+        try {
+          let lastChunkErrors: CommitApiData["errors"] = [];
+          let lastServerScope: "session" | "chunk_fallback" | undefined =
+            undefined;
+
+          for (let i = 0; i < chunks.length; i += 1) {
+            if (!isIncrementalFollowUp && completedChunkIndices.has(i)) {
+              continue;
+            }
+
+            const chunk = chunks[i];
+            const idempotencyKey = retryAttemptSeed
+              ? `${importSessionId}-${retryAttemptSeed}-chunk-${i}`
+              : `${importSessionId}-chunk-${i}`;
+            const isFinalChunk = i === chunks.length - 1;
+
+            const response = await fetch("/api/import/commit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                studySetId,
+                importSessionId,
+                idempotencyKey,
+                importJobId,
+                batchId: batchIdRef.current,
+                ...(doneBatchFilesMeta.length > 0
+                  ? { batchFilesMeta: doneBatchFilesMeta }
+                  : {}),
+                isFirstChunk:
+                  i === 0 &&
+                  !isIncrementalFollowUp &&
+                  alreadyPersistedIds.size === 0 &&
+                  completedChunkIndices.size === 0,
+                isFinalChunk,
+                chunkIndex: chunk.chunkIndex,
+                totalChunks: chunks.length,
+                tempMediaPathsToCleanup:
+                  isFinalChunk && allCleanableTempPaths.length > 0
+                    ? allCleanableTempPaths
+                    : undefined,
+                sourceFormat: formatOverride ?? detectedFormat,
+                fileName: parsedFileName,
+                fileSizeBytes,
+                answerRule,
+                mode: effectiveMode,
+                duplicatePolicy: effectiveDuplicatePolicy,
+                skipInvalidRows: effectiveSkipInvalid,
+                defaultChapter: defaultChapter.trim() || undefined,
+                defaultTags: defaultTags.length > 0 ? defaultTags : undefined,
+                totalDetectedOverall: flushedAll.length,
+                questions: chunk.items,
+              }),
+            });
+
+            const payload = (await response.json()) as CommitApiResponse;
+            if (!response.ok || !payload.data) {
+              throw new Error(
+                payload.error?.message ??
+                  (vi
+                    ? `Lỗi khi lưu lô dữ liệu thứ ${i + 1}.`
+                    : `Batch ${i + 1} failed to save.`),
+              );
+            }
+
+            const data = payload.data;
+            if (data.importSessionId) {
+              importSessionId = data.importSessionId;
+            }
+            if (data.importJobId) {
+              importJobId = data.importJobId;
+            }
+            if (data.sessionAccountingScope) {
+              lastServerScope = data.sessionAccountingScope;
+            }
+            if (data.sessionAccounting) {
+              lastServerAccounting = data.sessionAccounting;
+            }
+
+            if (Array.isArray(data.outcomes) && data.outcomes.length > 0) {
+              for (const outcome of data.outcomes) {
+                outcomesByOccurrenceId.set(outcome.occurrenceId, outcome);
+              }
+              setQuestions((prev) => {
+                const updated = prev.map((q) => {
+                  const outcome = outcomesByOccurrenceId.get(getOccurrenceId(q));
+                  if (!outcome) return q;
+                  return {
+                    ...q,
+                    persistenceResult: outcome.persistenceResult,
+                    committedQuestionId:
+                      outcome.committedQuestionId ?? q.committedQuestionId,
+                    mergedIntoQuestionId:
+                      outcome.mergedIntoQuestionId ?? q.mergedIntoQuestionId,
+                    commitErrorCode: outcome.errorCode ?? null,
+                  };
+                });
+                latestQuestionsRef.current = updated;
+                return updated;
+              });
+            } else {
+              legacyAccumImported += data.importedCount;
+              legacyAccumSkipped += data.skippedCount;
+            }
+
+            for (const retained of data.retainedTempPaths ?? []) {
+              serverRetainedTempPaths.add(retained);
+            }
+
+            if (!isIncrementalFollowUp) {
+              replacedByChunkIndex.set(chunk.chunkIndex, data.replacedCount);
+              totalReplaced = Array.from(replacedByChunkIndex.values()).reduce(
+                (sum, val) => sum + val,
+                0,
+              );
+            } else {
+              totalReplaced += data.replacedCount;
+            }
+
+            if (data.reconciliation) {
+              lastReconciliation = data.reconciliation;
+              finalSetTotal = data.reconciliation.finalVisibleStudySetCount;
+            } else {
+              finalSetTotal = data.totalSetQuestions;
+            }
+
+            if (Array.isArray(data.errors) && data.errors.length > 0) {
+              lastChunkErrors = data.errors;
+            }
+
+            completedChunkIndices.add(i);
+            const chunkProgressDone =
+              completedChunkIndices.size >= chunks.length;
+
+            const currentFailed = buildFailedList(
+              outcomesByOccurrenceId,
+              lastChunkErrors,
+            );
+            const resolved = resolveSessionLedger(
+              outcomesByOccurrenceId,
+              chunkProgressDone,
+              lastServerAccounting,
+              lastServerScope,
+            );
+
+            const uiAccounting = resolved.accounting;
+            const totalImportedResolved = uiAccounting.persisted;
+            const totalSkippedResolved =
+              uiAccounting.excluded + uiAccounting.pendingCorrection;
+
+            // Normalize multi-chunk fallback reconciliation so single-chunk expectedNewRecords doesn't false-alarm when cumulative outcomes balance!
+            if (
+              chunkProgressDone &&
+              lastReconciliation &&
+              chunks.length > 1 &&
+              outcomesByOccurrenceId.size > 0 &&
+              uiAccounting.failed === 0 &&
+              lastReconciliation.actualCommittedNewRecords <
+                uiAccounting.persisted
+            ) {
+              lastReconciliation = {
+                ...lastReconciliation,
+                expectedNewRecords: uiAccounting.persisted,
+                actualCommittedNewRecords: uiAccounting.persisted,
+                isReconciled:
+                  lastReconciliation.isReconciled &&
+                  lastReconciliation.countTriggerSynced,
+                isBalanced:
+                  lastReconciliation.isReconciled &&
+                  lastReconciliation.countTriggerSynced,
+              };
+            }
+
+            const effectivePolicyStored =
+              existingSession?.effectiveDuplicatePolicy ??
+              effectiveDuplicatePolicy;
+
+            commitSessionRef.current = {
+              batchId: commitKeySeed,
+              importSessionId,
+              importJobId,
+              confirmedImportCount,
+              effectiveDuplicatePolicy: effectivePolicyStored,
+              completedChunkIndices: new Set(completedChunkIndices),
+              outcomesByOccurrenceId: new Map(outcomesByOccurrenceId),
+              replacedByChunkIndex: new Map(replacedByChunkIndex),
+              retainedTempPaths: new Set(serverRetainedTempPaths),
+              totalImported: totalImportedResolved,
+              totalSkipped: totalSkippedResolved,
+              totalReplaced,
+              finalSetTotal,
+              lastAccounting: uiAccounting,
+              lastReconciliation,
+              failedOccurrences: currentFailed,
+              unimportedItems: resolved.unimportedItems,
+            };
+
+            const unconsentedFailedCount = resolved.unimportedItems.filter(
+              (u) => u.category === "failed",
+            ).length;
+            const mergedFailedCount = Math.max(
+              currentFailed.length,
+              unconsentedFailedCount,
+              uiAccounting.failed,
+            );
+
+            const nextStatus: CommitProgressState["status"] = chunkProgressDone
+              ? mergedFailedCount > 0
+                ? "partial_failure"
+                : "completed"
+              : "committing";
+
+            setCommitProgress({
+              status: nextStatus,
+              importSessionId,
+              mode: effectiveMode,
+              completedChunks: completedChunkIndices.size,
+              totalChunks: chunks.length,
+              totalSourceCount: flushedAll.length,
+              confirmedImportCount,
+              submittedCount: sanitizedQuestions.length,
+              importedCount: totalImportedResolved,
+              skippedCount: totalSkippedResolved,
+              replacedCount: totalReplaced,
+              failedCount: mergedFailedCount,
+              pendingCorrectionCount: uiAccounting.pendingCorrection,
+              totalSetQuestions: finalSetTotal,
+              accounting: uiAccounting,
+              reconciliation: lastReconciliation,
+              failedOccurrences: currentFailed,
+              unimportedItems: resolved.unimportedItems,
+              errorMessage:
+                nextStatus === "partial_failure"
+                  ? vi
+                    ? `${mergedFailedCount} câu hỏi chưa thể lưu hoàn tất.`
+                    : `${mergedFailedCount} question(s) failed to save.`
+                  : null,
+            });
+          }
+
+          const finalResolved = resolveSessionLedger(
+            outcomesByOccurrenceId,
+            true,
+            lastServerAccounting,
+            lastServerScope,
+          );
+          const finalAccounting = finalResolved.accounting;
+          const finalFailed = buildFailedList(
+            outcomesByOccurrenceId,
+            lastChunkErrors,
+          );
+          const finalFailedCount = Math.max(
+            finalFailed.length,
+            finalAccounting.failed,
+            finalResolved.unimportedItems.filter((u) => u.category === "failed")
+              .length,
+          );
+
+          const hasReconciliationError = Boolean(
+            lastReconciliation &&
+              (!lastReconciliation.isReconciled ||
+                lastReconciliation.isBalanced === false ||
+                !lastReconciliation.countTriggerSynced ||
+                lastReconciliation.actualCommittedNewRecords <
+                  lastReconciliation.expectedNewRecords),
+          );
+
+          const persistedOrConsolidated =
+            finalAccounting.persisted + finalAccounting.consolidated;
+          const hasConfirmedMismatch =
+            persistedOrConsolidated !== confirmedImportCount;
+
+          if (
+            serverRetainedTempPaths.size === 0 &&
+            finalAccounting.pendingCorrection === 0 &&
+            finalFailedCount === 0
+          ) {
+            stagedTempPathsRef.current.clear();
+            commitSucceededRef.current = !hasConfirmedMismatch;
+          } else {
+            for (const cleaned of allCleanableTempPaths) {
+              if (!serverRetainedTempPaths.has(cleaned)) {
+                stagedTempPathsRef.current.delete(cleaned);
+              }
+            }
+            commitSucceededRef.current =
+              finalFailedCount === 0 &&
+              !hasReconciliationError &&
+              !hasConfirmedMismatch;
+          }
+
+          setEditingRemainingOnly(false);
+          editingRemainingOnlyRef.current = false;
+
+          if (finalSetTotal > 0 || effectiveMode === "replace") {
+            setCommittedExistingQuestionCount(finalSetTotal);
+          }
+
+          await invalidateStudySetCaches(queryClient, studySetId);
+          router.refresh();
+
+          if (hasReconciliationError || hasConfirmedMismatch) {
+            toast.error(
+              vi
+                ? "Cảnh báo: Số câu hỏi lưu thành công chưa khớp số lượng đã xác nhận."
+                : "Warning: Saved question count did not match the confirmed import count.",
+            );
+          } else if (finalFailedCount > 0) {
+            toast.warning(
+              vi
+                ? `Đã lưu ${finalAccounting.persisted.toLocaleString()} câu hỏi, còn ${finalFailedCount.toLocaleString()} câu chưa lưu được.`
+                : `Saved ${finalAccounting.persisted.toLocaleString()} question(s); ${finalFailedCount.toLocaleString()} failed and can be retried.`,
+            );
+          } else if (finalAccounting.pendingCorrection > 0) {
+            toast.warning(
+              vi
+                ? `Đã lưu ${finalAccounting.persisted.toLocaleString()} câu hợp lệ (${finalAccounting.pendingCorrection.toLocaleString()} câu chờ sửa lỗi).`
+                : `Saved ${finalAccounting.persisted.toLocaleString()} valid question(s) (${finalAccounting.pendingCorrection.toLocaleString()} pending correction).`,
+            );
+          } else {
+            toast.success(
+              vi
+                ? `Đã nhập thành công ${finalAccounting.persisted.toLocaleString()} câu hỏi.`
+                : `Imported ${finalAccounting.persisted.toLocaleString()} question(s) successfully.`,
             );
           }
+        } catch (err) {
+          const partialAcc =
+            outcomesByOccurrenceId.size > 0
+              ? summarizeOutcomesAccounting(
+                  Array.from(outcomesByOccurrenceId.values()),
+                )
+              : null;
+          const partialImported =
+            partialAcc?.persisted ?? legacyAccumImported;
 
-          if (payload.data.importJobId) {
-            importJobId = payload.data.importJobId;
+          if (partialImported > 0 || totalReplaced > 0) {
+            void invalidateStudySetCaches(queryClient, studySetId);
+            router.refresh();
           }
-          totalImported += payload.data.importedCount;
-          totalSkipped += payload.data.skippedCount;
-          totalReplaced += payload.data.replacedCount;
-          finalSetTotal = payload.data.totalSetQuestions;
+          const msg =
+            err instanceof Error
+              ? err.message
+              : vi
+                ? "Quá trình lưu dữ liệu gặp lỗi."
+                : "Import failed while saving.";
 
-          commitSessionRef.current = {
-            batchId: commitKeySeed,
-            importJobId,
-            completedChunks: i + 1,
-            totalImported,
-            totalSkipped,
-            totalReplaced,
-            finalSetTotal,
-          };
-
-          setCommitProgress({
-            status: isFinalChunk ? "completed" : "committing",
-            completedChunks: i + 1,
-            totalChunks: chunks.length,
-            importedCount: totalImported,
-            skippedCount: totalSkipped,
+          setCommitProgress((prev) => ({
+            ...prev,
+            status: "error",
+            importSessionId,
+            mode: effectiveMode,
+            totalSourceCount: flushedAll.length,
+            confirmedImportCount,
+            importedCount: partialImported,
+            skippedCount:
+              partialAcc
+                ? partialAcc.excluded + partialAcc.pendingCorrection
+                : legacyAccumSkipped,
             replacedCount: totalReplaced,
             totalSetQuestions: finalSetTotal,
-            errorMessage: null,
-          });
+            accounting:
+              partialAcc ?? {
+                detected: flushedAll.length,
+                persisted: partialImported,
+                excluded: legacyAccumSkipped,
+                consolidated: 0,
+                pendingCorrection: 0,
+                failed: Math.max(
+                  0,
+                  flushedAll.length - (partialImported + legacyAccumSkipped),
+                ),
+              },
+            reconciliation: lastReconciliation,
+            errorMessage: msg,
+          }));
+          toast.error(msg);
         }
-
-        commitSucceededRef.current = true;
-        stagedTempPathsRef.current.clear();
-
-        await invalidateStudySetCaches(queryClient, studySetId);
-
-        toast.success(
-          vi
-            ? `Đã nhập thành công ${totalImported.toLocaleString()} câu hỏi.`
-            : `Imported ${totalImported.toLocaleString()} question(s) successfully.`,
-        );
-      } catch (err) {
-        if (totalImported > 0 || totalReplaced > 0) {
-          void invalidateStudySetCaches(queryClient, studySetId);
-        }
-        const msg =
-          err instanceof Error
-            ? err.message
-            : vi
-              ? "Quá trình lưu dữ liệu gặp lỗi."
-              : "Import failed while saving.";
-        setCommitProgress((prev) => ({
-          ...prev,
-          status: "error",
-          errorMessage: msg,
-        }));
-        toast.error(msg);
       } finally {
-        committingRef.current = false;
+        isSubmittingRef.current = false;
         setIsCommitting(false);
       }
     },
@@ -1924,38 +3175,197 @@ export function ImportWizard({
       defaultChapter,
       defaultTagsText,
       detectedFormat,
+      duplicateGroups,
       duplicatePolicy,
       fileSizeBytes,
       flushBatchRevalidation,
       formatOverride,
+      liveExistingQuestionCount,
       mode,
       parsedFileName,
       queryClient,
+      router,
       skipInvalidRows,
       studySetId,
       vi,
     ],
   );
 
+  const handleEditOccurrenceFromStep3 = React.useCallback(
+    (occurrenceId: string) => {
+      if (isSubmittingRef.current || isCommitting) return;
+      const currentList = latestQuestionsRef.current;
+      const targetIdx = currentList.findIndex(
+        (q) =>
+          getOccurrenceId(q) === occurrenceId || q.tempId === occurrenceId,
+      );
+      if (targetIdx === -1) return;
+
+      const targetQ = currentList[targetIdx];
+      const sourceIndex = resolveQuestionSourceIndex(targetQ, targetIdx);
+      const hasAlreadyPersisted = currentList.some(
+        (q) =>
+          q.persistenceResult === "persisted" ||
+          q.persistenceResult === "consolidated",
+      );
+
+      if (hasAlreadyPersisted) {
+        editingRemainingOnlyRef.current = true;
+        setEditingRemainingOnly(true);
+      }
+
+      // If duplicatePolicy was "skip", materialize any OTHER policy-skipped exact duplicates as explicit excludes
+      // and switch duplicatePolicy to "keep_both" so ONLY the target item becomes active!
+      const wasPolicySkip = duplicatePolicy === "skip";
+      const currentAutoSkipIds = wasPolicySkip
+        ? computeAutoSkippedExactIds(currentList, mode)
+        : new Set<string>();
+
+      if (wasPolicySkip) {
+        setDuplicatePolicy("keep_both");
+        setDuplicateChoiceMode("review_each");
+      }
+
+      setQuestions((prev) => {
+        const nextList = prev.map((q) => {
+          const occId = getOccurrenceId(q);
+          if (occId === occurrenceId || q.tempId === occurrenceId) {
+            return {
+              ...withUserDecision(q, { action: "keep" }),
+              persistenceResult: undefined,
+              committedQuestionId: null,
+              mergedIntoQuestionId: null,
+              commitErrorCode: null,
+            };
+          }
+          if (
+            wasPolicySkip &&
+            currentAutoSkipIds.has(occId) &&
+            q.persistenceResult !== "persisted" &&
+            q.persistenceResult !== "consolidated"
+          ) {
+            return withUserDecision(q, {
+              action: "exclude",
+              reason: "duplicate_skip",
+            });
+          }
+          return q;
+        });
+        latestQuestionsRef.current = nextList;
+        return nextList;
+      });
+
+      setFocusQuestionRequest({
+        occurrenceId: getOccurrenceId(targetQ),
+        tempId: targetQ.tempId,
+        sourceIndex,
+        nonce: Date.now(),
+      });
+      setStep(2);
+    },
+    [duplicatePolicy, isCommitting, mode],
+  );
+
+  const handleRetryOccurrenceFromStep3 = React.useCallback(
+    (occurrenceId: string) => {
+      if (isSubmittingRef.current || isCommitting) return;
+      const currentList = latestQuestionsRef.current;
+      const targetQ = currentList.find(
+        (q) =>
+          getOccurrenceId(q) === occurrenceId || q.tempId === occurrenceId,
+      );
+      if (!targetQ) return;
+      if (getValidationStatus(targetQ) === "error") {
+        handleEditOccurrenceFromStep3(occurrenceId);
+        return;
+      }
+
+      const reIncluded = {
+        ...withUserDecision(targetQ, { action: "keep" }),
+        persistenceResult: undefined,
+        commitErrorCode: null,
+      };
+
+      setQuestions((prev) => {
+        const nextList = prev.map((q) =>
+          getOccurrenceId(q) === occurrenceId || q.tempId === occurrenceId
+            ? reIncluded
+            : q,
+        );
+        latestQuestionsRef.current = nextList;
+        return nextList;
+      });
+
+      void executeCommit([reIncluded], {
+        isTargetedUnimportedRetry: true,
+        duplicatePolicyOverride: "keep_both",
+        modeOverride: "append",
+        skipInvalidRowsOverride: false,
+        validOnlyOverride: false,
+      });
+    },
+    [executeCommit, handleEditOccurrenceFromStep3, isCommitting],
+  );
+
+  const handleBackToFixRemaining = React.useCallback(() => {
+    const hasAlreadyPersisted = latestQuestionsRef.current.some(
+      (q) =>
+        q.persistenceResult === "persisted" ||
+        q.persistenceResult === "consolidated",
+    );
+    if (hasAlreadyPersisted) {
+      editingRemainingOnlyRef.current = true;
+      setEditingRemainingOnly(true);
+    }
+    setStep(2);
+  }, []);
+
   const handleRequestImport = React.useCallback(() => {
-    if (committingRef.current || isCommitting) return;
+    if (isSubmittingRef.current || isCommitting) return;
     const flushed = flushBatchRevalidation();
-    const activeRows = flushed.filter((q) => {
-      if (q.excluded) return false;
-      if (skipInvalidRows && q.issues.some((i) => i.severity === "error")) {
+    const pool = editingRemainingOnlyRef.current
+      ? flushed.filter(
+          (q) =>
+            q.persistenceResult !== "persisted" &&
+            q.persistenceResult !== "consolidated",
+        )
+      : flushed;
+    const exactSkips =
+      duplicatePolicy === "skip"
+        ? computeAutoSkippedExactIds(flushed, mode)
+        : new Set<string>();
+    const activeRows = pool.filter((q) => {
+      const d = getUserDecision(q);
+      if (d.action === "exclude") return false;
+      if (
+        skipInvalidRows &&
+        d.action !== "merge_into" &&
+        getValidationStatus(q) === "error"
+      ) {
+        return false;
+      }
+      if (
+        duplicatePolicy === "skip" &&
+        d.action === "keep" &&
+        exactSkips.has(getOccurrenceId(q))
+      ) {
         return false;
       }
       return true;
     });
     if (activeRows.length === 0) return;
 
-    if (mode === "replace") {
+    if (mode === "replace" && !editingRemainingOnlyRef.current) {
       setPendingPartialCommitOnly(false);
       setConfirmReplaceOpen(true);
       return;
     }
-    void executeCommit(activeRows, { skipInvalidRowsOverride: skipInvalidRows });
+    void executeCommit(undefined, {
+      skipInvalidRowsOverride: skipInvalidRows,
+      validOnlyOverride: false,
+    });
   }, [
+    duplicatePolicy,
     executeCommit,
     flushBatchRevalidation,
     isCommitting,
@@ -1964,19 +3374,32 @@ export function ImportWizard({
   ]);
 
   const handleRequestPartialValidImport = React.useCallback(() => {
-    if (committingRef.current || isCommitting) return;
+    if (isSubmittingRef.current || isCommitting) return;
     const flushed = flushBatchRevalidation();
-    const validRows = flushed.filter(
-      (q) => !q.excluded && !q.issues.some((i) => i.severity === "error"),
-    );
+    const pool = editingRemainingOnlyRef.current
+      ? flushed.filter(
+          (q) =>
+            q.persistenceResult !== "persisted" &&
+            q.persistenceResult !== "consolidated",
+        )
+      : flushed;
+    const validRows = pool.filter((q) => {
+      const d = getUserDecision(q);
+      if (d.action === "exclude") return false;
+      if (d.action === "merge_into") return true;
+      return getValidationStatus(q) !== "error";
+    });
     if (validRows.length === 0) return;
 
-    if (mode === "replace") {
+    if (mode === "replace" && !editingRemainingOnlyRef.current) {
       setPendingPartialCommitOnly(true);
       setConfirmReplaceOpen(true);
       return;
     }
-    void executeCommit(validRows, { skipInvalidRowsOverride: true });
+    void executeCommit(validRows, {
+      skipInvalidRowsOverride: true,
+      validOnlyOverride: true,
+    });
   }, [executeCommit, flushBatchRevalidation, isCommitting, mode]);
 
   const handleImportAnother = React.useCallback(() => {
@@ -2002,8 +3425,6 @@ export function ImportWizard({
     setRawText("");
     setQuestions([]);
     latestQuestionsRef.current = [];
-    setSummary(EMPTY_SUMMARY);
-    setSmartCounts(EMPTY_COUNTS);
     setDuplicateGroups([]);
     setDetectedChapters([]);
     setFormatOverride(undefined);
@@ -2012,13 +3433,19 @@ export function ImportWizard({
     setColumnMapping(EMPTY_MAPPING);
     setAnswerRule({ mode: "auto" });
     setMode("append");
-    setDuplicatePolicy("skip");
+    setDuplicatePolicy("keep_both");
+    setDuplicateChoiceMode("keep_all");
+    setReviewDuplicatesSignal(0);
+    setFocusQuestionRequest(null);
+    setEditingRemainingOnly(false);
+    editingRemainingOnlyRef.current = false;
     setSkipInvalidRows(false);
     setIsScannedPdf(false);
     setParseError(null);
     setAdvancedOpen(false);
     setPendingPartialCommitOnly(false);
     setCommitProgress(IDLE_COMMIT_PROGRESS);
+    lastCommitValidOnlyRef.current = false;
     batchIdRef.current = crypto.randomUUID();
     commitBatchIdRef.current = crypto.randomUUID();
     commitSessionRef.current = null;
@@ -2039,9 +3466,17 @@ export function ImportWizard({
         : `Import ${readyToImportQuestions.length.toLocaleString()} Question(s)`;
 
   const showPartialValidCta =
-    summary.errorCount > 0 &&
+    remainingErrorCount > 0 &&
     !skipInvalidRows &&
     validReadyQuestions.length > 0;
+
+  const hasAnyDuplicates =
+    smartCounts.exactDuplicates > 0 ||
+    smartCounts.nearDuplicates > 0 ||
+    smartCounts.sameTextDifferentImage > 0;
+
+  const similarContentCount =
+    smartCounts.nearDuplicates + smartCounts.sameTextDifferentImage;
 
   const partialValidCtaLabel = vi
     ? `Chỉ nhập ${validReadyQuestions.length.toLocaleString()} câu hợp lệ`
@@ -2103,10 +3538,19 @@ export function ImportWizard({
           {steps.map((s) => {
             const isActive = step === s.step;
             const isCompleted = step > s.step;
+            const hasCompletedCleanly =
+              step === 3 &&
+              commitProgress.status === "completed" &&
+              (commitProgress.failedCount ?? 0) === 0 &&
+              (commitProgress.pendingCorrectionCount ?? 0) === 0 &&
+              (commitProgress.unimportedItems?.length ?? 0) === 0 &&
+              (!commitProgress.reconciliation ||
+                (commitProgress.reconciliation.isReconciled &&
+                  commitProgress.reconciliation.isBalanced !== false));
             const canGoBack =
               s.step < step &&
               commitProgress.status !== "committing" &&
-              !(step === 3 && commitProgress.status === "completed");
+              !hasCompletedCleanly;
 
             return (
               <li key={s.step} className="min-w-0">
@@ -2195,7 +3639,7 @@ export function ImportWizard({
               ref={step2AddInputRef}
               type="file"
               multiple
-              accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.json,.doc,.xls"
+              accept=".docx,.xlsx,.pdf,.csv,.tsv,.txt,.md,.json,.doc,.xls"
               className="sr-only"
               disabled={isParsing || isCommitting}
               onChange={(e) => {
@@ -2366,8 +3810,35 @@ export function ImportWizard({
                     />
                     <span>
                       {vi
-                        ? `Đã nhận diện ${readyToImportQuestions.length.toLocaleString()} câu hỏi hợp lệ, không có lỗi. Bạn có thể bấm trực tiếp vào đáp án bên dưới để chỉnh nhanh hoặc nhập ngay.`
-                        : `${readyToImportQuestions.length.toLocaleString()} question(s) detected cleanly with 0 errors. Tap any option below to adjust answers, or import right away.`}
+                        ? `Đã nhận diện ${questions.length.toLocaleString()} câu hỏi${
+                            smartCounts.excludedCount > 0 || smartCounts.mergedCount > 0
+                              ? ` (${validReadyQuestions.length.toLocaleString()} giữ nhập · ${smartCounts.mergedCount.toLocaleString()} gộp · ${smartCounts.excludedCount.toLocaleString()} loại trừ)`
+                              : ""
+                          }, không có lỗi. Bạn có thể bấm trực tiếp vào đáp án bên dưới để chỉnh nhanh hoặc nhập ngay.`
+                        : `${questions.length.toLocaleString()} question(s) detected${
+                            smartCounts.excludedCount > 0 || smartCounts.mergedCount > 0
+                              ? ` (${validReadyQuestions.length.toLocaleString()} to save · ${smartCounts.mergedCount.toLocaleString()} merged · ${smartCounts.excludedCount.toLocaleString()} excluded)`
+                              : ""
+                          } with 0 errors. Tap any option below to adjust answers, or import right away.`}
+                    </span>
+                  </div>
+                )}
+
+              {!isScannedPdf &&
+                duplicatePolicy === "skip" &&
+                smartCounts.exactDuplicates > 0 && (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 rounded-lg border border-warning/50 bg-warning-subtle px-3 py-2 text-xs text-warning-subtle-foreground sm:text-sm"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {vi
+                        ? `Chế độ "Bỏ qua trùng 100%" đang bật: ${smartCounts.exactDuplicates.toLocaleString()} câu trùng chính xác có thể bị bỏ qua khi lưu. Chuyển sang "Giữ tất cả (Mặc định)" bên dưới nếu bạn muốn giữ toàn bộ câu hỏi.`
+                        : `"Skip Exact" duplicate policy is active: ${smartCounts.exactDuplicates.toLocaleString()} exact duplicate(s) may be excluded on commit. Switch to "Keep All (Default)" below to preserve every question.`}
                     </span>
                   </div>
                 )}
@@ -2391,7 +3862,44 @@ export function ImportWizard({
             </CardContent>
           </Card>
 
-          {/* Collapsible Native <details> Advanced Options */}
+          {/* Prominent Duplicate Warning & Choice Panel (outside <details>) */}
+          {hasAnyDuplicates && (
+            <Step2DuplicateChoicePanel
+              locale={locale}
+              choiceMode={duplicateChoiceMode}
+              onChoiceModeChange={handleDuplicateChoiceModeChange}
+              exactDuplicatesCount={smartCounts.exactDuplicates}
+              similarContentCount={similarContentCount}
+              autoSkippedExactCount={autoSkippedExactIds.size}
+              manuallyExcludedCount={manuallyExcludedInPoolCount}
+              willImportCount={readyToImportQuestions.length}
+              totalSourceCount={candidatePoolQuestions.length}
+              existingQuestionCount={liveExistingQuestionCount}
+              saveMode={mode}
+              onRestoreManuallyExcluded={handleRestoreManuallyExcluded}
+            />
+          )}
+
+          {/* Visible Save Mode & Metadata Controls */}
+          <ImportOptionsPanel
+            locale={locale}
+            mode={mode}
+            onModeChange={handleModeChange}
+            duplicatePolicy={duplicatePolicy}
+            onDuplicatePolicyChange={handleDuplicatePolicyChange}
+            skipInvalidRows={skipInvalidRows}
+            onSkipInvalidRowsChange={setSkipInvalidRows}
+            defaultChapter={defaultChapter}
+            onDefaultChapterChange={setDefaultChapter}
+            defaultTagsText={defaultTagsText}
+            onDefaultTagsTextChange={setDefaultTagsText}
+            summary={summary}
+            existingQuestionCount={liveExistingQuestionCount}
+            hideDuplicateSection={hasAnyDuplicates}
+            embedded={false}
+          />
+
+          {/* Collapsible Native <details> Advanced Parse Options */}
           <details
             open={advancedOpen}
             onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}
@@ -2405,8 +3913,8 @@ export function ImportWizard({
                 />
                 <span className="truncate">
                   {vi
-                    ? "Tùy chọn nâng cao (Định dạng, Cột, Quy tắc đáp án & Trùng lặp)"
-                    : "Advanced options (Format, Columns, Answer Rules & Save Mode)"}
+                    ? "Tùy chọn phân tích tệp (Định dạng, Cột & Quy tắc đáp án)"
+                    : "Advanced parse options (Format, Columns & Answer Rules)"}
                 </span>
               </span>
               <ChevronDown
@@ -2491,24 +3999,6 @@ export function ImportWizard({
                   isParsing={isParsing}
                 />
               </div>
-
-              <div className="border-t border-border pt-5">
-                <ImportOptionsPanel
-                  locale={locale}
-                  mode={mode}
-                  onModeChange={setMode}
-                  duplicatePolicy={duplicatePolicy}
-                  onDuplicatePolicyChange={setDuplicatePolicy}
-                  skipInvalidRows={skipInvalidRows}
-                  onSkipInvalidRowsChange={setSkipInvalidRows}
-                  defaultChapter={defaultChapter}
-                  onDefaultChapterChange={setDefaultChapter}
-                  defaultTagsText={defaultTagsText}
-                  onDefaultTagsTextChange={setDefaultTagsText}
-                  summary={summary}
-                  embedded={true}
-                />
-              </div>
             </div>
           </details>
 
@@ -2521,10 +4011,13 @@ export function ImportWizard({
             duplicateGroups={duplicateGroups}
             detectedChapters={detectedChapters}
             allowInlineEdit={true}
+            reviewDuplicatesSignal={reviewDuplicatesSignal}
+            focusQuestionRequest={focusQuestionRequest}
             onUpdateQuestion={handleUpdateQuestion}
             onDeleteQuestion={handleDeleteQuestion}
             onDeleteQuestions={handleDeleteQuestions}
             onBulkSetExcluded={handleBulkSetExcluded}
+            onBulkSetDecision={handleBulkSetDecision}
             onMoveMediaToQuestion={handleMoveMediaToQuestion}
           />
 
@@ -2592,7 +4085,7 @@ export function ImportWizard({
             }}
             locale={locale}
             studySetTitle={studySetTitle}
-            existingQuestionCount={existingQuestionCount}
+            existingQuestionCount={liveExistingQuestionCount}
             readyCount={
               pendingPartialCommitOnly
                 ? validReadyQuestions.length
@@ -2604,8 +4097,8 @@ export function ImportWizard({
               void executeCommit(
                 usePartialOnly ? validReadyQuestions : undefined,
                 usePartialOnly
-                  ? { skipInvalidRowsOverride: true }
-                  : { skipInvalidRowsOverride: skipInvalidRows },
+                  ? { skipInvalidRowsOverride: true, validOnlyOverride: true }
+                  : { skipInvalidRowsOverride: skipInvalidRows, validOnlyOverride: false },
               );
             }}
           />
@@ -2621,9 +4114,13 @@ export function ImportWizard({
           progress={commitProgress}
           headingRef={handleStepHeadingMount}
           onBack={() => setStep(2)}
+          onBackToFixRemaining={handleBackToFixRemaining}
+          onEditOccurrence={handleEditOccurrenceFromStep3}
+          onRetryOccurrence={handleRetryOccurrenceFromStep3}
           onRetryCommit={() => {
             void executeCommit(undefined, {
               skipInvalidRowsOverride: lastCommitSkipInvalidRef.current,
+              validOnlyOverride: lastCommitValidOnlyRef.current,
             });
           }}
           onImportAnother={handleImportAnother}

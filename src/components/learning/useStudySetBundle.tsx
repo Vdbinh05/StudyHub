@@ -251,6 +251,7 @@ export function useStudySetBundle(
       ]);
       const isFreshCached =
         Boolean(cachedSetState?.dataUpdatedAt) &&
+        !cachedSetState?.isInvalidated &&
         Date.now() - (cachedSetState?.dataUpdatedAt ?? 0) < 60_000;
       const cachedStudySet = isFreshCached
         ? extractCachedStudySet(cachedSetState?.data)

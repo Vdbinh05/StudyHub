@@ -23,7 +23,7 @@ import { fetchExistingQuestionFingerprints } from "../_existing-fingerprints";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MAX_DUP_CHECK_JSON_BYTES = 6 * 1024 * 1024; // 6 MB cap for lightweight candidate summaries
+const MAX_DUP_CHECK_JSON_BYTES = 2_500_000; // Strict <= 2.5 MB Vercel-safe cap
 
 const CandidateMediaSchema = z.object({
   id: z.string().max(128).optional(),
@@ -38,7 +38,7 @@ const CandidateMediaSchema = z.object({
 const CandidateOptionSchema = z.object({
   id: z.string().max(128).optional(),
   label: z.string().max(16).optional(),
-  content: z.string().max(8000).default(""),
+  content: z.string().max(10_000).default(""),
   isCorrect: z.boolean().default(false),
   imageUrl: z.string().max(2048).nullable().optional(),
   mediaHashes: z.array(z.string().max(256)).max(10).optional(),
@@ -47,6 +47,7 @@ const CandidateOptionSchema = z.object({
 
 const CandidateQuestionSchema = z.object({
   tempId: z.string().min(1).max(128),
+  occurrenceId: z.string().min(1).max(128).optional(),
   index: z.number().int().min(0).optional(),
   questionType: z
     .enum([
@@ -71,8 +72,13 @@ const CandidateQuestionSchema = z.object({
   promptMedia: z.array(CandidateMediaSchema).max(20).optional(),
   backText: z.string().max(16_000).nullable().optional(),
   backImageUrl: z.string().max(2048).nullable().optional(),
-  explanationMediaHashes: z.array(z.string().max(256)).max(12).optional(),
-  explanationMedia: z.array(CandidateMediaSchema).max(12).optional(),
+  explanationMediaHashes: z.array(z.string().max(256)).max(20).optional(),
+  explanationMedia: z.array(CandidateMediaSchema).max(20).optional(),
+  audioMediaId: z.string().uuid().nullable().optional(),
+  audioUrl: z.string().max(2048).nullable().optional(),
+  passageId: z.string().uuid().nullable().optional(),
+  diagramId: z.string().uuid().nullable().optional(),
+  typePayload: z.record(z.string(), z.unknown()).nullable().optional(),
   options: z.array(CandidateOptionSchema).max(16).default([]),
   acceptedAnswers: z
     .array(z.object({ answerText: z.string().max(4000) }))
@@ -91,7 +97,7 @@ const CandidateQuestionSchema = z.object({
 
 const CheckDuplicatesBodySchema = z.object({
   studySetId: z.string().uuid(),
-  candidates: z.array(CandidateQuestionSchema).max(25_000),
+  candidates: z.array(CandidateQuestionSchema).max(2500),
 });
 
 function toAttachments(
@@ -101,6 +107,9 @@ function toAttachments(
   const result: ParsedMediaAttachment[] = [];
   for (let i = 0; i < (items?.length ?? 0); i += 1) {
     const m = items![i];
+    if (!m.contentHash && !m.tempStoragePath && !m.previewUrl) {
+      continue;
+    }
     result.push({
       id: m.id ?? `cand-m-${i}`,
       rId: m.rId ?? `cand-r-${i}`,
@@ -174,6 +183,7 @@ export async function POST(request: Request) {
     const candidateQuestions: ParsedQuestion[] = body.candidates.map(
       (c, idx) => ({
         tempId: c.tempId,
+        occurrenceId: c.occurrenceId ?? c.tempId,
         index: c.index ?? idx,
         questionType: c.questionType,
         prompt: c.prompt,
@@ -185,6 +195,11 @@ export async function POST(request: Request) {
           c.explanationMedia,
           c.explanationMediaHashes,
         ),
+        audioMediaId: c.audioMediaId ?? null,
+        audioUrl: c.audioUrl ?? null,
+        passageId: c.passageId ?? null,
+        diagramId: c.diagramId ?? null,
+        typePayload: c.typePayload ?? null,
         difficulty: "medium",
         tags: [],
         options: c.options.map((opt, optIdx) => ({

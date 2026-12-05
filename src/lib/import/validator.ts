@@ -9,18 +9,43 @@ import {
   type FingerprintQuestionLike,
 } from "./duplicate-detector";
 import { detectSuspectedMissingImage } from "./media-diagnostics";
+import {
+  buildDuplicateFlags,
+  getOccurrenceId,
+  getUserDecision,
+  getValidationStatus,
+} from "./occurrence-utils";
 import { classifyQuestionForReview } from "./review-classifier";
 import { generateStableId, normalizeForComparison } from "./text-utils";
 
 const VALIDATOR_MANAGED_CODES = new Set<ImportValidationIssueCode>([
   "EMPTY_PROMPT",
+  "PROMPT_TOO_LONG",
   "TOO_FEW_OPTIONS",
+  "TOO_MANY_OPTIONS",
   "NO_CORRECT_ANSWER",
   "DUPLICATE_OPTIONS",
   "EMPTY_FLASHCARD_BACK",
   "DUPLICATE_QUESTION_IN_BATCH",
   "SUSPECTED_MISSING_IMAGE",
+  "BROKEN_OPTION_IMAGE",
+  "EMPTY_ACCEPTED_ANSWER",
+  "EMPTY_TAG_SLUG",
+  "TAG_TOO_LONG",
+  "TOO_MANY_MEDIA",
 ]);
+
+function slugifyTagCandidate(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
 
 /**
  * Deterministically validate a single ParsedQuestion.
@@ -49,7 +74,10 @@ export function validateParsedQuestion(
   const trimmedPrompt = question.prompt.trim();
   const hasValidPromptImage =
     Boolean(question.promptMedia?.some((m) => m.status !== "broken")) ||
-    Boolean(question.promptImageUrl?.trim());
+    Boolean(question.promptImageUrl?.trim()) ||
+    Boolean(question.audioMediaId) ||
+    Boolean(question.audioUrl?.trim()) ||
+    Boolean(question.diagramId);
 
   if (!trimmedPrompt && !hasValidPromptImage) {
     newIssues.push({
@@ -58,6 +86,30 @@ export function validateParsedQuestion(
       severity: "error",
       questionIndex: index,
       message: `Question #${index + 1} has an empty prompt.`,
+    });
+  } else if (question.prompt.length > 10_000) {
+    newIssues.push({
+      id: generateStableId(),
+      code: "PROMPT_TOO_LONG",
+      severity: "error",
+      questionIndex: index,
+      message: `Question #${index + 1} prompt exceeds 10,000 characters.`,
+    });
+  }
+
+  const validPromptMediaCount = (question.promptMedia ?? []).filter(
+    (m) => m.status !== "broken",
+  ).length;
+  const validExplMediaCount = (question.explanationMedia ?? []).filter(
+    (m) => m.status !== "broken",
+  ).length;
+  if (validPromptMediaCount + validExplMediaCount > 20) {
+    newIssues.push({
+      id: generateStableId(),
+      code: "TOO_MANY_MEDIA",
+      severity: "error",
+      questionIndex: index,
+      message: `Question #${index + 1} exceeds 20 media attachments.`,
     });
   }
 
@@ -68,11 +120,44 @@ export function validateParsedQuestion(
     question.questionType === "image_choice";
 
   if (isChoice) {
+    if (question.options.length > 10) {
+      newIssues.push({
+        id: generateStableId(),
+        code: "TOO_MANY_OPTIONS",
+        severity: "error",
+        questionIndex: index,
+        message: `Question #${index + 1} has more than 10 options (${question.options.length} found).`,
+      });
+    }
+
+    question.options.forEach((opt, optIdx) => {
+      const hasValidOptMedia =
+        Boolean(opt.imageUrl?.trim()) ||
+        Boolean(opt.mediaId) ||
+        Boolean(opt.media?.some((m) => m.status !== "broken"));
+      const hasOnlyBrokenMedia =
+        !opt.content.trim() &&
+        !opt.imageUrl?.trim() &&
+        !opt.mediaId &&
+        Boolean(opt.media?.some((m) => m.status === "broken"));
+      if (hasOnlyBrokenMedia && !hasValidOptMedia) {
+        newIssues.push({
+          id: generateStableId(),
+          code: "BROKEN_OPTION_IMAGE",
+          severity: "error",
+          questionIndex: index,
+          optionIndex: optIdx,
+          message: `Option ${opt.label} references only broken image media with no text.`,
+        });
+      }
+    });
+
     const nonEmptyOptions = question.options.filter(
       (opt) =>
         opt.content.trim().length > 0 ||
         Boolean(opt.imageUrl?.trim()) ||
-        (opt.media !== undefined && opt.media.length > 0),
+        Boolean(opt.mediaId) ||
+        Boolean(opt.media?.some((m) => m.status !== "broken")),
     );
     if (nonEmptyOptions.length < 2) {
       newIssues.push({
@@ -124,6 +209,18 @@ export function validateParsedQuestion(
       });
     }
   } else if (question.questionType === "short_answer") {
+    const hasBlankAccepted =
+      question.acceptedAnswers?.some((a) => a.answerText.trim().length === 0) ??
+      false;
+    if (hasBlankAccepted) {
+      newIssues.push({
+        id: generateStableId(),
+        code: "EMPTY_ACCEPTED_ANSWER",
+        severity: "warning",
+        questionIndex: index,
+        message: `Question #${index + 1} contains blank accepted answer entries.`,
+      });
+    }
     const hasAccepted =
       (question.acceptedAnswers?.some((a) => a.answerText.trim().length > 0) ??
         false) ||
@@ -135,6 +232,28 @@ export function validateParsedQuestion(
         severity: "error",
         questionIndex: index,
         message: `Short-answer question #${index + 1} has no accepted answer.`,
+      });
+    }
+  }
+
+  for (const tag of question.tags ?? []) {
+    const trimmedTag = tag.trim();
+    if (!trimmedTag) continue;
+    if (trimmedTag.length > 50) {
+      newIssues.push({
+        id: generateStableId(),
+        code: "TAG_TOO_LONG",
+        severity: "warning",
+        questionIndex: index,
+        message: `Tag exceeds 50 characters (${trimmedTag.length}) and will be truncated on commit.`,
+      });
+    } else if (!slugifyTagCandidate(trimmedTag)) {
+      newIssues.push({
+        id: generateStableId(),
+        code: "EMPTY_TAG_SLUG",
+        severity: "warning",
+        questionIndex: index,
+        message: `Tag "${trimmedTag}" has no alphanumeric slug characters; deterministic fallback slug will be used.`,
       });
     }
   }
@@ -178,19 +297,31 @@ export function validateParsedQuestion(
     });
   }
 
-  // Ensure questionIndex is aligned on all preserved issues
   const alignedPreserved = preservedIssues.map((issue) => ({
     ...issue,
     questionIndex: index,
   }));
 
+  const finalIssues = [...alignedPreserved, ...newIssues];
+  const occurrenceId = getOccurrenceId(question);
+  const decision = getUserDecision(question);
+  const validationStatus = getValidationStatus({ issues: finalIssues });
+  const duplicateFlags = question.duplicateFlags ?? buildDuplicateFlags(question.duplicateMeta);
+
   return {
     ...question,
+    tempId: question.tempId || occurrenceId,
+    occurrenceId,
+    occurrenceIndex: question.occurrenceIndex ?? index,
     index,
     isDuplicate,
+    validationStatus,
+    userDecision: decision,
+    excluded: decision.action === "exclude",
+    duplicateFlags,
     suspectedMissingImage,
     suspectedMissingImageReason,
-    issues: [...alignedPreserved, ...newIssues],
+    issues: finalIssues,
   };
 }
 
@@ -260,19 +391,31 @@ export function validateImportBatch(
     }
 
     const normPrompt = normalizeForComparison(q.prompt);
+    const occurrenceId = getOccurrenceId(q);
     const fingerprint = computeQuestionDuplicateFingerprint({
+      tempId: q.tempId,
+      occurrenceId,
+      questionType: q.questionType,
       prompt: q.prompt,
       promptImageUrl: q.promptImageUrl,
       promptMedia: q.promptMedia,
       backText: q.backText,
       backImageUrl: q.backImageUrl,
+      explanation: q.explanation,
       explanationMedia: q.explanationMedia,
+      hint: q.hint,
+      audioUrl: q.audioUrl,
+      audioMediaId: q.audioMediaId,
+      passageId: q.passageId,
+      diagramId: q.diagramId,
+      typePayload: q.typePayload,
       options: q.options,
       acceptedAnswers: q.acceptedAnswers,
     });
 
     let isDuplicate = false;
     let duplicateReason: string | undefined;
+    let nextDuplicateMeta = q.duplicateMeta;
 
     if (fingerprint) {
       if (
@@ -281,16 +424,48 @@ export function validateImportBatch(
       ) {
         isDuplicate = true;
         duplicateReason = `Question #${i + 1} already exists in this study set.`;
+        if (!nextDuplicateMeta) {
+          nextDuplicateMeta = {
+            kind: "exact_duplicate",
+            scope: "existing_bank",
+            similarity: 1,
+            reason: duplicateReason,
+          };
+        }
       } else if (seenInBatch.has(fingerprint)) {
+        const anchorIdx = seenInBatch.get(fingerprint)!;
+        const anchorOccurrenceId = getOccurrenceId(questions[anchorIdx]);
         isDuplicate = true;
-        duplicateReason = `Question #${i + 1} duplicates question #${seenInBatch.get(fingerprint)! + 1} in this import batch.`;
+        duplicateReason = `Question #${i + 1} duplicates question #${anchorIdx + 1} in this import batch.`;
+        if (!nextDuplicateMeta) {
+          nextDuplicateMeta = {
+            kind: "exact_duplicate",
+            scope: "same_file",
+            similarity: 1,
+            matchedTempId: anchorOccurrenceId,
+            matchedOccurrenceId: anchorOccurrenceId,
+            matchedQuestionNumber: anchorIdx + 1,
+            reason: duplicateReason,
+          };
+        }
       } else {
         seenInBatch.set(fingerprint, i);
       }
     }
 
+    const enrichedQuestion: ParsedQuestion = {
+      ...q,
+      tempId: q.tempId || occurrenceId,
+      occurrenceId,
+      occurrenceIndex: q.occurrenceIndex ?? i,
+      duplicateMeta: nextDuplicateMeta,
+      duplicateFlags:
+        q.duplicateFlags ??
+        buildDuplicateFlags(nextDuplicateMeta, [], fingerprint || undefined),
+    };
+
     validatedQuestions.push(
-      validateParsedQuestion(q, i, { isDuplicate, duplicateReason }),
+      validateParsedQuestion(enrichedQuestion, i, { isDuplicate, duplicateReason }),
     );
   }
 
@@ -318,6 +493,7 @@ export function computeImportSummary(
   let warningCount = 0;
   let errorCount = 0;
   let duplicateCount = 0;
+  let exactDuplicateCount = 0;
   let missingAnswerCount = 0;
   let conflictCount = 0;
   let hasImagesCount = 0;
@@ -327,9 +503,22 @@ export function computeImportSummary(
   let nearDuplicateCount = 0;
   let sameTextDiffImageCount = 0;
   let formatErrorCount = 0;
+  let keptCount = 0;
+  let excludedCount = 0;
+  let mergedCount = 0;
+  let pendingCorrectionCount = 0;
 
   for (const q of questions) {
-    if (q.excluded) continue;
+    const decision = getUserDecision(q);
+    if (decision.action === "exclude") {
+      excludedCount += 1;
+      continue;
+    }
+    if (decision.action === "merge_into") {
+      mergedCount += 1;
+    } else {
+      keptCount += 1;
+    }
 
     const hasError = q.issues.some((i) => i.severity === "error");
     const hasWarning = q.issues.some((i) => i.severity === "warning");
@@ -343,11 +532,15 @@ export function computeImportSummary(
 
     if (hasError) {
       errorCount += 1;
+      if (decision.action !== "merge_into") {
+        pendingCorrectionCount += 1;
+      }
     } else {
       validCount += 1;
     }
     if (hasWarning) warningCount += 1;
     if (q.isDuplicate) duplicateCount += 1;
+    if (reviewClass.isExactDuplicate) exactDuplicateCount += 1;
     if (reviewClass.isMissingAnswer) missingAnswerCount += 1;
     if (hasConflict) conflictCount += 1;
 
@@ -377,6 +570,7 @@ export function computeImportSummary(
     warningCount,
     errorCount,
     duplicateCount,
+    exactDuplicateCount,
     missingAnswerCount,
     conflictCount,
     hasImagesCount,
@@ -386,5 +580,9 @@ export function computeImportSummary(
     nearDuplicateCount,
     sameTextDiffImageCount,
     formatErrorCount,
+    keptCount,
+    excludedCount,
+    mergedCount,
+    pendingCorrectionCount,
   };
 }

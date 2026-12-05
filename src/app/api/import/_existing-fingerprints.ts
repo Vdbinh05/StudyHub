@@ -21,6 +21,8 @@ interface RawOptionRow {
   is_correct: boolean;
   image_url?: string | null;
   media_id?: string | null;
+  position?: number | null;
+  sort_order?: number | null;
 }
 
 function extractSourceMetadataHints(meta: Json | null | undefined): {
@@ -28,12 +30,14 @@ function extractSourceMetadataHints(meta: Json | null | undefined): {
   questionNumber?: number;
   promptHashes: string[];
   explanationHashes: string[];
+  optionHashes: string[];
   flatMediaHashes: string[];
 } {
   if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
     return {
       promptHashes: [],
       explanationHashes: [],
+      optionHashes: [],
       flatMediaHashes: [],
     };
   }
@@ -50,6 +54,7 @@ function extractSourceMetadataHints(meta: Json | null | undefined): {
 
   const promptHashes: string[] = [];
   const explanationHashes: string[] = [];
+  const optionHashes: string[] = [];
   const flatMediaHashes: string[] = [];
 
   const rawMediaHashes = obj.media_hashes;
@@ -75,6 +80,13 @@ function extractSourceMetadataHints(meta: Json | null | undefined): {
         }
       }
     }
+    if (Array.isArray(mhObj.options)) {
+      for (const h of mhObj.options) {
+        if (typeof h === "string" && h.trim()) {
+          optionHashes.push(h.trim().toLowerCase());
+        }
+      }
+    }
   }
 
   return {
@@ -82,6 +94,7 @@ function extractSourceMetadataHints(meta: Json | null | undefined): {
     questionNumber,
     promptHashes,
     explanationHashes,
+    optionHashes,
     flatMediaHashes,
   };
 }
@@ -114,7 +127,7 @@ export async function fetchExistingQuestionFingerprints(
     const { data: qRows, error: qErr } = await supabase
       .from("questions")
       .select(
-        "id, prompt, prompt_image_url, back_text, back_image_url, source_metadata, position",
+        "id, question_type, prompt, prompt_image_url, back_text, back_image_url, audio_media_id, audio_url, passage_id, diagram_id, type_payload, source_metadata, position",
       )
       .eq("study_set_id", studySetId)
       .order("id", { ascending: true })
@@ -140,12 +153,21 @@ export async function fetchExistingQuestionFingerprints(
       const qIdChunks = chunkArray(qIds, IN_QUERY_CHUNK_SIZE);
       const chunkResults = await Promise.all(
         qIdChunks.map(async (idChunk) => {
+          const optBaseQuery = supabase
+            .from("question_options")
+            .select(
+              "id, question_id, content, is_correct, image_url, media_id, position",
+            )
+            .eq("study_set_id", studySetId)
+            .in("question_id", idChunk);
+          const optOrderedQuery =
+            typeof (optBaseQuery as unknown as { order?: unknown }).order ===
+            "function"
+              ? optBaseQuery.order("position", { ascending: true })
+              : optBaseQuery;
+
           const [optRes, accRes] = await Promise.all([
-            supabase
-              .from("question_options")
-              .select("id, question_id, content, is_correct, image_url, media_id")
-              .eq("study_set_id", studySetId)
-              .in("question_id", idChunk),
+            optOrderedQuery,
             supabase
               .from("question_accepted_answers")
               .select("question_id, answer_text")
@@ -295,7 +317,21 @@ export async function fetchExistingQuestionFingerprints(
             ? relationExplanationHashes
             : metaHints.explanationHashes;
 
-        const rawOpts = optionsByQ.get(row.id) ?? [];
+        const rawOpts = (optionsByQ.get(row.id) ?? []).slice().sort((a, b) => {
+          const posA =
+            typeof a.position === "number"
+              ? a.position
+              : typeof a.sort_order === "number"
+                ? a.sort_order
+                : 0;
+          const posB =
+            typeof b.position === "number"
+              ? b.position
+              : typeof b.sort_order === "number"
+                ? b.sort_order
+                : 0;
+          return posA - posB;
+        });
         const summaryOptions = rawOpts.map((opt) => {
           const relHashes = opt.id
             ? optionMediaHashesByOptId.get(opt.id) ?? []
@@ -320,18 +356,35 @@ export async function fetchExistingQuestionFingerprints(
           };
         });
 
+        const mergedFlatMediaHashes = Array.from(
+          new Set([
+            ...metaHints.flatMediaHashes,
+            ...metaHints.optionHashes,
+          ]),
+        );
+
         const summary: ExistingQuestionSummary = {
           id: row.id,
+          ...(row.question_type ? { questionType: row.question_type } : {}),
           prompt: row.prompt,
           promptImageUrl: row.prompt_image_url ?? null,
           backText: row.back_text ?? null,
           backImageUrl: row.back_image_url ?? null,
+          ...(row.audio_media_id ? { audioMediaId: row.audio_media_id } : {}),
+          ...(row.audio_url ? { audioUrl: row.audio_url } : {}),
+          ...(row.passage_id ? { passageId: row.passage_id } : {}),
+          ...(row.diagram_id ? { diagramId: row.diagram_id } : {}),
+          ...(row.type_payload &&
+          typeof row.type_payload === "object" &&
+          !Array.isArray(row.type_payload)
+            ? { typePayload: row.type_payload as Record<string, unknown> }
+            : {}),
           ...(promptMediaHashes.length > 0 ? { promptMediaHashes } : {}),
           ...(explanationMediaHashes.length > 0
             ? { explanationMediaHashes }
             : {}),
-          ...(metaHints.flatMediaHashes.length > 0
-            ? { mediaHashes: metaHints.flatMediaHashes }
+          ...(mergedFlatMediaHashes.length > 0
+            ? { mediaHashes: mergedFlatMediaHashes }
             : {}),
           options: summaryOptions,
           acceptedAnswers: acceptedByQ.get(row.id) ?? [],

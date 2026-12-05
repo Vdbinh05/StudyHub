@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
+import type { Database, Json } from "@/types/database";
 import type {
   ConfidenceLevel,
   CoverageCycle,
@@ -791,6 +791,47 @@ export async function rpcGetUserMistakesPage(
     data:
       data && typeof data === "object"
         ? (data as { items: Array<Record<string, unknown>>; total: number })
+        : null,
+    error,
+  };
+}
+
+export async function rpcCommitImportOccurrences(
+  supabase: SupabaseClient<Database>,
+  params: {
+    p_study_set_id: string;
+    p_import_session_id: string;
+    p_mode?: "append" | "replace";
+    p_total_detected?: number;
+    p_chunk_index?: number;
+    p_import_job_id?: string | null;
+    p_occurrences: Json;
+  },
+): Promise<{ data: Record<string, unknown> | null; error: RpcError }> {
+  const rpc = getDynamicRpc(supabase);
+  const { data, error } = await rpc("commit_import_occurrences", params);
+  return {
+    data:
+      data && typeof data === "object"
+        ? (data as Record<string, unknown>)
+        : null,
+    error,
+  };
+}
+
+export async function rpcGetImportSessionStatus(
+  supabase: SupabaseClient<Database>,
+  params: {
+    p_study_set_id: string;
+    p_import_session_id: string;
+  },
+): Promise<{ data: Record<string, unknown> | null; error: RpcError }> {
+  const rpc = getDynamicRpc(supabase);
+  const { data, error } = await rpc("get_import_session_status", params);
+  return {
+    data:
+      data && typeof data === "object"
+        ? (data as Record<string, unknown>)
         : null,
     error,
   };

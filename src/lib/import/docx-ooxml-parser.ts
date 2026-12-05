@@ -910,7 +910,7 @@ function analyzeOptionFormatting(
 
   // Find character offset where the option label prefix ends (e.g. "A. " or "*B) ")
   const fullText = runs.map((r) => r.text).join("");
-  const labelPrefixMatch = /^\s*(?:\*\s*)?(?:\([A-Ha-h]\)|[A-Ha-h]\s*[.)\]:\-])\s*/.exec(
+  const labelPrefixMatch = /^\s*(?:\*\s*)?(?:\([A-Ja-j]\)|[A-Ja-j]\s*[.)\]:\-])\s*/.exec(
     fullText,
   );
   const bodyStartOffset = labelPrefixMatch ? labelPrefixMatch[0].length : 0;
@@ -1338,8 +1338,12 @@ function finalizeDocxQuestion(
       ? "docx_multimedia"
       : "docx_ooxml";
 
+  const occurrenceId = generateStableId();
+
   return {
-    tempId: generateStableId(),
+    tempId: occurrenceId,
+    occurrenceId,
+    occurrenceIndex: globalIndex,
     index: globalIndex,
     chapter: draft.chapter ?? config.defaultChapter ?? null,
     chapterIndex: draft.chapterIndex,
@@ -1362,6 +1366,8 @@ function finalizeDocxQuestion(
     tags: config.defaultTags ? [...config.defaultTags] : [],
     options,
     detectedBy: detectedBy.length > 0 ? detectedBy : ["none"],
+    userDecision: { action: "keep" },
+    excluded: false,
     rawSource: draft.rawLines.join("\n"),
     issues,
     source: {
@@ -1400,7 +1406,7 @@ function isAnswerKeyTable(rows: string[][]): boolean {
         totalPairs += 1;
         if (
           /^(?:(?:Câu|Cau|Q)\s*)?\d{1,6}\.?$/i.test(left) &&
-          /^[A-Ha-h](?:\s*[,;&/]\s*[A-Ha-h])*$/.test(right)
+          /^[A-Ja-j](?:\s*[,;&/]\s*[A-Ja-j])*$/.test(right)
         ) {
           pairHits += 1;
         }
@@ -1408,6 +1414,36 @@ function isAnswerKeyTable(rows: string[][]): boolean {
     }
   }
   return totalPairs > 0 && pairHits / totalPairs >= 0.7;
+}
+
+function flattenBodyXmlNodes(nodes: XmlNode[]): XmlNode[] {
+  const out: XmlNode[] = [];
+  for (const node of nodes) {
+    const tag = getTagName(node);
+    if (!tag) continue;
+    if (tag === "w:sdt") {
+      const sdtChildren = getChildren(node, "w:sdt");
+      const contentNode = findFirstChild(sdtChildren, "w:sdtContent");
+      if (contentNode) {
+        out.push(...flattenBodyXmlNodes(getChildren(contentNode, "w:sdtContent")));
+      }
+      continue;
+    }
+    out.push(node);
+  }
+  return out;
+}
+
+function isPureAnswerKeyTextLine(trimmed: string): boolean {
+  if (!trimmed) return true;
+  if (END_ANSWER_KEY_HEADER_REGEX.test(trimmed)) return true;
+  const cleaned = trimmed
+    .replace(
+      /(?:(?:Câu|Cau|CÂU|Question|Q)\s*)?\d{1,6}\s*(?:[:.)\-–—]\s*|\s+)[A-Ja-j](?:\s*(?:,|;|&|\+|\/)\s*[A-Ja-j])*(?=\s|$|\||;)/gi,
+      " ",
+    )
+    .replace(/\b\d{1,6}[A-Ja-j]\b/g, " ");
+  return cleaned.replace(/[\s|;,.\-–—]+/g, "").length === 0;
 }
 
 /**
@@ -1607,14 +1643,16 @@ export async function parseDocxBuffer(
     };
   }
 
-  const bodyChildren = getChildren(bodyNode, "w:body");
+  const bodyChildren = flattenBodyXmlNodes(getChildren(bodyNode, "w:body"));
   const numCounters = new Map<string, number>();
 
   const questions: ParsedQuestion[] = [];
   const endKeyLines: string[] = [];
   let inEndKeySection = false;
   let currentChapter: string | null = config.defaultChapter ?? null;
+  let lastKeyInjectedChapter: string | null = null;
   let chapterIndex = 0;
+  let currentBodyIdx = 0;
   let current: DraftDocxQuestion | null = null;
   let state: "idle" | "prompt" | "options" | "explanation" | "hint" = "idle";
   let sawBlankParagraph = false;
@@ -1781,19 +1819,65 @@ export async function parseDocxBuffer(
       return;
     }
 
-    // End-of-document answer key section detection
+    // End-of-document (or mid-document per-chapter) answer key section detection
     if (
       END_ANSWER_KEY_HEADER_REGEX.test(trimmed) &&
       (questions.length > 0 || current !== null)
     ) {
       flushCurrent();
       inEndKeySection = true;
+      if (currentChapter && currentChapter !== lastKeyInjectedChapter) {
+        endKeyLines.push(currentChapter);
+        lastKeyInjectedChapter = currentChapter;
+      }
       return;
     }
 
     if (inEndKeySection) {
-      endKeyLines.push(trimmed);
-      return;
+      const resumesWithChapter = Boolean(matchChapterHeader(trimmed));
+      const resumesWithOption = Boolean(matchOptionLine(trimmed));
+      const qhResume = matchQuestionHeader(trimmed);
+      const looksLikeNewQuestionStem =
+        Boolean(qhResume) && !isPureAnswerKeyTextLine(trimmed);
+
+      let hasUpcomingQuestions = false;
+      if (resumesWithOption) {
+        hasUpcomingQuestions = true;
+      } else if (resumesWithChapter || looksLikeNewQuestionStem) {
+        for (
+          let lookIdx = currentBodyIdx + 1;
+          lookIdx < Math.min(bodyChildren.length, currentBodyIdx + 18);
+          lookIdx += 1
+        ) {
+          const upcomingNode = bodyChildren[lookIdx];
+          if (getTagName(upcomingNode) !== "w:p") break;
+          const upcomingText = parseParagraphNode(
+            upcomingNode,
+            docDefaults,
+            styles,
+            numbering,
+            new Map<string, number>(),
+            rIdToMedia,
+            brokenMediaByRId,
+          ).text.trim();
+          if (!upcomingText) continue;
+          if (END_ANSWER_KEY_HEADER_REGEX.test(upcomingText)) break;
+          if (matchOptionLine(upcomingText) || matchInlineAnswerLine(upcomingText)) {
+            hasUpcomingQuestions = true;
+            break;
+          }
+          if (matchQuestionHeader(upcomingText) && !isPureAnswerKeyTextLine(upcomingText)) {
+            hasUpcomingQuestions = true;
+            break;
+          }
+        }
+      }
+
+      if (!hasUpcomingQuestions) {
+        endKeyLines.push(trimmed);
+        return;
+      }
+      inEndKeySection = false;
     }
 
     // Chapter heading detection
@@ -1862,7 +1946,12 @@ export async function parseDocxBuffer(
 
     // Option line (supports both text options and image-only options like `A.` + <w:drawing>)
     const optMatch = matchOptionLine(trimmed);
-    if (optMatch && current) {
+    const isAllowedOptLabel =
+      optMatch !== null &&
+      ((optMatch.label !== "I" && optMatch.label !== "J") ||
+        optMatch.hasAsterisk ||
+        Boolean(current?.options.some((o) => o.label === "H" || o.label === "I")));
+    if (optMatch && isAllowedOptLabel && current) {
       current.options.push({
         label: optMatch.label,
         contentLines: optMatch.content ? [optMatch.content] : [],
@@ -1885,7 +1974,9 @@ export async function parseDocxBuffer(
       const shouldStartNew =
         !current ||
         qHeader.isExplicitPrefix ||
-        current.options.length >= 2 ||
+        current.options.length >= 1 ||
+        current.inlineAnswerLetters.length > 0 ||
+        state !== "prompt" ||
         sawBlankParagraph;
 
       if (shouldStartNew) {
@@ -2011,7 +2102,9 @@ export async function parseDocxBuffer(
   };
 
   // Walk w:body children in exact document order
-  for (const child of bodyChildren) {
+  for (let bIdx = 0; bIdx < bodyChildren.length; bIdx += 1) {
+    currentBodyIdx = bIdx;
+    const child = bodyChildren[bIdx];
     const tag = getTagName(child);
     if (!tag) continue;
 
@@ -2034,7 +2127,8 @@ export async function parseDocxBuffer(
         const rowParas: DocxParagraph[][] = [];
         const rowTexts: string[] = [];
         for (const tcNode of findAllChildren(getChildren(trNode, "w:tr"), "w:tc")) {
-          const cellParas = findAllChildren(getChildren(tcNode, "w:tc"), "w:p").map(
+          const cellNodes = flattenBodyXmlNodes(getChildren(tcNode, "w:tc"));
+          const cellParas = findAllChildren(cellNodes, "w:p").map(
             (p) =>
               parseParagraphNode(
                 p,
@@ -2069,6 +2163,10 @@ export async function parseDocxBuffer(
       if (inEndKeySection || (questions.length > 0 && isAnswerKeyTable(tableTextRows))) {
         flushCurrent();
         inEndKeySection = true;
+        if (currentChapter && currentChapter !== lastKeyInjectedChapter) {
+          endKeyLines.push(currentChapter);
+          lastKeyInjectedChapter = currentChapter;
+        }
         for (const row of tableTextRows) {
           if (row.length >= 2 && row.length % 2 === 0) {
             const pairStrs: string[] = [];
@@ -2092,27 +2190,43 @@ export async function parseDocxBuffer(
         flushCurrent();
         const tableHeaders = tableTextRows[0];
         const mapping = suggestColumnMapping(tableHeaders);
-        const nonEmptyDataPairs = tableRowsParas
-          .slice(1)
-          .map((cells, i) => ({
-            cells,
-            texts: tableTextRows[i + 1] ?? [],
-          }))
-          .filter((entry) => entry.texts.some((t) => t.trim().length > 0));
-
-        const mapped = mapTabularRowsToQuestions({
-          headers: tableHeaders,
-          rows: nonEmptyDataPairs.map((entry) => entry.texts),
-          mapping,
-          defaultChapter: currentChapter ?? config.defaultChapter,
-          defaultTags: config.defaultTags,
-        });
-
         const colIdxOf = (headerName: string | null | undefined): number =>
           headerName ? tableHeaders.indexOf(headerName) : -1;
         const promptColIdx = colIdxOf(mapping.prompt);
         const explanationColIdx = colIdxOf(mapping.explanation);
         const correctColIdx = colIdxOf(mapping.correctAnswer);
+
+        const IMAGE_ONLY_ROW_SENTINEL = "__DOCX_IMAGE_ONLY_ROW__";
+        const nonEmptyDataPairs = tableRowsParas
+          .slice(1)
+          .map((cells, i) => {
+            const rawTexts = tableTextRows[i + 1] ?? [];
+            const rowHasText = rawTexts.some((t) => t.trim().length > 0);
+            const rowHasMedia = cells.some((c) =>
+              c.some((p) => p.mediaRefs.length > 0 || p.brokenRefs.length > 0),
+            );
+            const mapperTexts = [...rawTexts];
+            if (!rowHasText && rowHasMedia && promptColIdx >= 0) {
+              while (mapperTexts.length <= promptColIdx) mapperTexts.push("");
+              mapperTexts[promptColIdx] = IMAGE_ONLY_ROW_SENTINEL;
+            }
+            return {
+              cells,
+              texts: rawTexts,
+              mapperTexts,
+              keep: rowHasText || rowHasMedia,
+            };
+          })
+          .filter((entry) => entry.keep);
+
+        const mapped = mapTabularRowsToQuestions({
+          headers: tableHeaders,
+          rows: nonEmptyDataPairs.map((entry) => entry.mapperTexts),
+          mapping,
+          defaultChapter: currentChapter ?? config.defaultChapter,
+          defaultTags: config.defaultTags,
+        });
+
         const optColIndices = [
           { label: "A", idx: colIdxOf(mapping.optionA) },
           { label: "B", idx: colIdxOf(mapping.optionB) },
@@ -2120,11 +2234,19 @@ export async function parseDocxBuffer(
           { label: "D", idx: colIdxOf(mapping.optionD) },
           { label: "E", idx: colIdxOf(mapping.optionE) },
           { label: "F", idx: colIdxOf(mapping.optionF) },
+          { label: "G", idx: colIdxOf(mapping.optionG) },
+          { label: "H", idx: colIdxOf(mapping.optionH) },
+          { label: "I", idx: colIdxOf(mapping.optionI) },
+          { label: "J", idx: colIdxOf(mapping.optionJ) },
         ];
         const stripLegacyTbl =
           Boolean(config.stripUnuploadedMedia) && !Boolean(config.preservePreviewDataUrls);
 
         mapped.questions.forEach((q, rowOffset) => {
+          if (q.prompt === IMAGE_ONLY_ROW_SENTINEL) {
+            q.prompt = "";
+            q.issues = q.issues.filter((iss) => iss.code !== "EMPTY_PROMPT");
+          }
           const rowCells = nonEmptyDataPairs[rowOffset]?.cells;
           const rowTexts = nonEmptyDataPairs[rowOffset]?.texts ?? [];
           if (rowCells) {
@@ -2300,8 +2422,14 @@ export async function parseDocxBuffer(
             });
           }
 
+          const occId = q.occurrenceId || q.tempId;
+          q.tempId = occId;
+          q.occurrenceId = occId;
+          q.occurrenceIndex = questions.length;
           q.index = questions.length;
           q.chapterIndex = chapterIndex;
+          q.userDecision = q.userDecision ?? { action: "keep" };
+          q.excluded = q.userDecision.action === "exclude";
           q.source = {
             fileName: resolvedSourceFileName,
             questionIndexInFile: questions.length + 1,

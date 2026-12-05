@@ -95,7 +95,7 @@ async function createSetAndImport(
 
   await expect(
     page
-      .getByText(/nhập câu hỏi thành công|import completed successfully/i)
+      .getByRole("heading", { name: /^(Hoàn tất nhập câu hỏi|Import Complete)$/ })
       .first(),
   ).toBeVisible({ timeout: 30_000 });
 

@@ -19,6 +19,7 @@ export const ALLOWED_IMPORT_EXTENSIONS = new Set([
   ".csv",
   ".tsv",
   ".txt",
+  ".md",
   ".json",
 ]);
 
@@ -100,7 +101,7 @@ export function validateFileExtension(fileName: string): string {
   if (!ext || FORBIDDEN_MACRO_EXTENSIONS.has(ext) || !ALLOWED_IMPORT_EXTENSIONS.has(ext)) {
     throw new ImportSecurityError(
       "UNSUPPORTED_EXTENSION",
-      `Unsupported file extension "${ext || "(none)"}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`,
+      `Unsupported file extension "${ext || "(none)"}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .md, .json.`,
       400,
     );
   }

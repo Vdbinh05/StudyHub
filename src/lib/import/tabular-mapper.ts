@@ -255,6 +255,10 @@ export function suggestColumnMapping(headers: readonly string[]): ColumnMapping 
   const optionD = pickOption(3);
   const optionE = pickOption(4);
   const optionF = pickOption(5);
+  const optionG = pickOption(6);
+  const optionH = pickOption(7);
+  const optionI = pickOption(8);
+  const optionJ = pickOption(9);
 
   // 4. Correct Answer
   const correctExact = new Set([
@@ -270,7 +274,7 @@ export function suggestColumnMapping(headers: readonly string[]): ColumnMapping 
   ]);
   const correctAnswer = pickBest((folded, base) => {
     if (isExplanationSubcolumn(folded)) return 0;
-    if (/\b(?:dap an|answer)\s*[a-f1-6]\b/.test(base)) return 0;
+    if (/\b(?:dap an|answer)\s*(?:[a-j]|10|[1-9])\b/.test(base)) return 0;
     if (correctExact.has(base)) return 100;
     if (
       hasWordBoundaryPhrase(base, "correct answer") ||
@@ -319,7 +323,7 @@ export function suggestColumnMapping(headers: readonly string[]): ColumnMapping 
   const explanation = pickBest((folded, base) => {
     // Reject per-option explanation subcolumns (e.g. "Phương án lựa chọn 1 — Giải thích")
     if (/\b(?:phuong an|option|choice|lua chon)\b/.test(folded)) return 0;
-    if (/\bdap an\s*[a-f1-6]\b/.test(folded)) return 0;
+    if (/\bdap an\s*(?:[a-j]|10|[1-9])\b/.test(folded)) return 0;
     if (explanationExact.has(folded) || explanationExact.has(base)) return 100;
     if (/[—–\-:|]\s*(?:giai thich|explanation|loi giai)\b/.test(folded)) return 95;
     if (
@@ -402,6 +406,10 @@ export function suggestColumnMapping(headers: readonly string[]): ColumnMapping 
     optionD,
     optionE,
     optionF,
+    optionG,
+    optionH,
+    optionI,
+    optionJ,
     correctAnswer,
     backText,
     explanation,
@@ -545,7 +553,7 @@ export function resolveTabularCorrectIndices(
       continue;
     }
 
-    const optLetterMatch = /^(?:option\s+)?([A-Ha-h])\.?$/i.exec(token);
+    const optLetterMatch = /^(?:option\s+)?([A-Ja-j])\.?$/i.exec(token);
     if (optLetterMatch) {
       const letter = optLetterMatch[1].toUpperCase();
       const byLabel = options.findIndex((o) => o.label === letter);
@@ -613,7 +621,7 @@ function stripRedundantOptionPrefixes(
   }
 
   const parsed = rawOptions.map((opt) => {
-    const m = /^([A-Ha-h])\s*[.)]\s+(.+)$/s.exec(opt.content);
+    const m = /^([A-Ja-j])\s*[.)]\s+(.+)$/s.exec(opt.content);
     if (m && m[1].toUpperCase() === opt.label && m[2].trim().length > 0) {
       return { ...opt, stripped: m[2].trim(), matched: true };
     }
@@ -695,6 +703,10 @@ export function mapTabularRowsToQuestions(
     mapping.optionD,
     mapping.optionE,
     mapping.optionF,
+    mapping.optionG,
+    mapping.optionH,
+    mapping.optionI,
+    mapping.optionJ,
   ];
 
   // Determine deterministically whether this sheet prefixes question prompts with "1. ", "2. ", etc.
@@ -810,9 +822,12 @@ export function mapTabularRowsToQuestions(
     };
 
     if (questionType === "flashcard") {
+      const occId = generateStableId();
       const finalBack = backText ?? rawCorrect ?? "";
       questions.push({
-        tempId: generateStableId(),
+        tempId: occId,
+        occurrenceId: occId,
+        occurrenceIndex: qIdx,
         index: qIdx,
         chapter,
         questionType: "flashcard",
@@ -828,6 +843,8 @@ export function mapTabularRowsToQuestions(
           ? [{ answerText: finalBack, matchMode: "case_insensitive" }]
           : [],
         detectedBy: finalBack ? ["column_mapping"] : ["none"],
+        userDecision: { action: "keep" },
+        excluded: false,
         issues: qIssues,
         source: questionSource,
       });
@@ -835,6 +852,7 @@ export function mapTabularRowsToQuestions(
     }
 
     if (questionType === "short_answer" && rawOptions.length === 0) {
+      const occId = generateStableId();
       const answerItems = rawCorrect
         ? rawCorrect
             .split(/[;|]/)
@@ -842,7 +860,9 @@ export function mapTabularRowsToQuestions(
             .filter(Boolean)
         : [];
       questions.push({
-        tempId: generateStableId(),
+        tempId: occId,
+        occurrenceId: occId,
+        occurrenceIndex: qIdx,
         index: qIdx,
         chapter,
         questionType: "short_answer",
@@ -859,6 +879,8 @@ export function mapTabularRowsToQuestions(
           matchMode: "case_insensitive",
         })),
         detectedBy: answerItems.length > 0 ? ["column_mapping"] : ["none"],
+        userDecision: { action: "keep" },
+        excluded: false,
         issues: qIssues,
         source: questionSource,
       });
@@ -908,8 +930,12 @@ export function mapTabularRowsToQuestions(
       questionType = "true_false";
     }
 
+    const occId = generateStableId();
+
     questions.push({
-      tempId: generateStableId(),
+      tempId: occId,
+      occurrenceId: occId,
+      occurrenceIndex: qIdx,
       index: qIdx,
       chapter,
       questionType,
@@ -921,6 +947,8 @@ export function mapTabularRowsToQuestions(
       tags,
       options,
       detectedBy: indices.length > 0 ? ["column_mapping"] : ["none"],
+      userDecision: { action: "keep" },
+      excluded: false,
       issues: qIssues,
       source: questionSource,
     });

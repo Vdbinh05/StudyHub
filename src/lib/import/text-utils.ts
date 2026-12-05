@@ -1,4 +1,15 @@
-export const OPTION_LABELS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
+export const OPTION_LABELS = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+] as const;
 
 /**
  * Strip UTF-8 BOM / zero-width BOM (\uFEFF) characters anywhere in text.
@@ -39,10 +50,16 @@ export function generateStableId(): string {
   ) {
     return globalThis.crypto.randomUUID();
   }
-  // Fallback for environments without crypto.randomUUID
   const bytes = new Uint8Array(16);
-  for (let i = 0; i < 16; i += 1) {
-    bytes[i] = Math.floor(Math.random() * 256);
+  if (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.getRandomValues === "function"
+  ) {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
   }
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -193,7 +210,7 @@ export async function mapWithConcurrency<T, R>(
 }
 
 const LEADING_OPTION_PREFIX_RE =
-  /^\s*(?:\([A-Ha-h]\)|\[[A-Ha-h]\]|[A-Ha-h][.):])\s+/;
+  /^\s*(?:\([A-Ja-j]\)|\[[A-Ja-j]\]|[A-Ja-j][.):])\s+/;
 
 /**
  * Strips duplicated leading option markers (`A. `, `(A) `, `B) `, `[C] `) from

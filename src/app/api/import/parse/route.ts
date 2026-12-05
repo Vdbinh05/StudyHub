@@ -428,14 +428,24 @@ export async function POST(request: Request) {
       }
 
       if (stagedPathByRId.size > 0) {
-        const attachStagedMeta = <T extends { rId: string; dataUrl?: string }>(m: T) => {
+        const attachStagedMeta = <
+          T extends { rId: string; dataUrl?: string; contentHash?: string },
+        >(
+          m: T,
+        ) => {
           const staged = stagedPathByRId.get(m.rId);
-          if (!staged) return m;
+          const resolvedHash = m.contentHash ?? sha256ByRId.get(m.rId);
+          if (!staged) {
+            return resolvedHash && !m.contentHash
+              ? { ...m, contentHash: resolvedHash }
+              : m;
+          }
           const { dataUrl: _removed, ...rest } = m;
           void _removed;
           const previewUrl = previewUrlByPath.get(staged);
           return {
             ...rest,
+            ...(resolvedHash ? { contentHash: resolvedHash } : {}),
             tempStoragePath: staged,
             ...(previewUrl ? { previewUrl } : {}),
           };

@@ -15,6 +15,7 @@ import {
   Edit3,
   EyeOff,
   FileText,
+  GitMerge,
   Image as ImageIcon,
   ImageOff,
   Plus,
@@ -37,6 +38,12 @@ import { Textarea } from "@/components/ui/textarea";
 import type { DuplicateGroup } from "@/lib/import/duplicate-detector";
 import { countQuestionValidImages } from "@/lib/import/media-diagnostics";
 import {
+  getOccurrenceId,
+  getUserDecision,
+  getValidationStatus,
+  withUserDecision,
+} from "@/lib/import/occurrence-utils";
+import {
   computeSmartReviewCounts,
   filterReviewQuestions,
 } from "@/lib/import/review-classifier";
@@ -48,6 +55,7 @@ import type {
   ParsedMediaAttachment,
   ParsedOption,
   ParsedQuestion,
+  QuestionUserDecision,
   SmartReviewCounts,
   SmartReviewFilterKey,
 } from "@/types/import";
@@ -56,10 +64,19 @@ import {
   formatSourceLocation,
   getDetectionSourceBadge,
   getDuplicateMatchLabel,
+  getImportErrorCodeLabel,
+  getPersistenceResultLabel,
   getQuestionTypeLabel,
 } from "./import-copy";
 import { ImportImageEditor } from "./ImportImageEditor";
 import { SmartReviewDashboard } from "./SmartReviewDashboard";
+
+export interface PreviewFocusQuestionRequest {
+  occurrenceId: string;
+  tempId: string;
+  sourceIndex: number;
+  nonce: number;
+}
 
 export interface VirtualizedPreviewListProps {
   locale: Locale;
@@ -69,6 +86,8 @@ export interface VirtualizedPreviewListProps {
   duplicateGroups?: DuplicateGroup[];
   detectedChapters: string[];
   allowInlineEdit: boolean;
+  reviewDuplicatesSignal?: number;
+  focusQuestionRequest?: PreviewFocusQuestionRequest | null;
   onUpdateQuestion: (
     tempId: string,
     updater: (q: ParsedQuestion) => ParsedQuestion,
@@ -76,6 +95,10 @@ export interface VirtualizedPreviewListProps {
   onDeleteQuestion?: (tempId: string) => void;
   onDeleteQuestions?: (tempIds: string[]) => void;
   onBulkSetExcluded?: (tempIds: string[], excluded: boolean) => void;
+  onBulkSetDecision?: (
+    occurrenceIds: string[],
+    decision: QuestionUserDecision,
+  ) => void;
   onMoveMediaToQuestion?: (
     sourceTempId: string,
     mediaId: string,
@@ -135,10 +158,13 @@ export function VirtualizedPreviewList({
   duplicateGroups = [],
   detectedChapters,
   allowInlineEdit,
+  reviewDuplicatesSignal = 0,
+  focusQuestionRequest = null,
   onUpdateQuestion,
   onDeleteQuestion,
   onDeleteQuestions,
   onBulkSetExcluded,
+  onBulkSetDecision,
   onMoveMediaToQuestion,
 }: VirtualizedPreviewListProps) {
   void _summary;
@@ -151,6 +177,7 @@ export function VirtualizedPreviewList({
   const [searchQuery, setSearchQuery] = React.useState("");
   const deferredSearchQuery = React.useDeferredValue(searchQuery);
   const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [autoExpandDuplicates, setAutoExpandDuplicates] = React.useState(false);
   const [selectedIdsRaw, setSelectedIdsRaw] = React.useState<Set<string>>(
     () => new Set(),
   );
@@ -159,6 +186,42 @@ export function VirtualizedPreviewList({
     index: number;
   } | null>(null);
   const scrollParentRef = React.useRef<HTMLDivElement | null>(null);
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const lastReviewSignalRef = React.useRef<number>(0);
+  const lastFocusNonceRef = React.useRef<number>(0);
+
+  React.useEffect(() => {
+    if (
+      reviewDuplicatesSignal > 0 &&
+      reviewDuplicatesSignal !== lastReviewSignalRef.current
+    ) {
+      lastReviewSignalRef.current = reviewDuplicatesSignal;
+      setActiveFilters(new Set(["duplicates"]));
+      setSearchQuery("");
+      setAutoExpandDuplicates(true);
+      containerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [reviewDuplicatesSignal]);
+
+  React.useEffect(() => {
+    if (
+      focusQuestionRequest &&
+      focusQuestionRequest.nonce !== lastFocusNonceRef.current
+    ) {
+      lastFocusNonceRef.current = focusQuestionRequest.nonce;
+      setActiveFilters(new Set());
+      setSourceFile("all");
+      setSearchQuery(`#${focusQuestionRequest.sourceIndex}`);
+      setEditingId(focusQuestionRequest.tempId);
+      containerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [focusQuestionRequest]);
 
   const counts = React.useMemo(
     () => externalCounts ?? computeSmartReviewCounts(questions),
@@ -174,7 +237,11 @@ export function VirtualizedPreviewList({
   const questionById = React.useMemo(() => {
     const map = new Map<string, ParsedQuestion>();
     for (const q of questions) {
-      map.set(q.tempId, q);
+      const occId = getOccurrenceId(q);
+      map.set(occId, q);
+      if (q.tempId !== occId) {
+        map.set(q.tempId, q);
+      }
     }
     return map;
   }, [questions]);
@@ -212,10 +279,16 @@ export function VirtualizedPreviewList({
   const rowVirtualizer = useVirtualizer({
     count: filteredQuestions.length,
     getScrollElement: () => scrollParentRef.current,
+    getItemKey: (index) => {
+      const item = filteredQuestions[index];
+      return item ? getOccurrenceId(item) : index;
+    },
     estimateSize: (index) => {
       const item = filteredQuestions[index];
       if (!item) return 220;
-      if (item.tempId === editingId) return 520;
+      if (getOccurrenceId(item) === editingId || item.tempId === editingId) {
+        return 520;
+      }
       return item.options.length > 0 ? 240 + item.options.length * 36 : 190;
     },
     overscan: 6,
@@ -248,7 +321,7 @@ export function VirtualizedPreviewList({
     setSelectedIdsRaw((prev) => {
       const next = new Set(prev);
       for (const q of filteredQuestions) {
-        next.add(q.tempId);
+        next.add(getOccurrenceId(q));
       }
       return next;
     });
@@ -258,7 +331,10 @@ export function VirtualizedPreviewList({
     setSelectedIdsRaw((prev) => {
       const next = new Set(prev);
       for (const q of filteredQuestions) {
-        next.delete(q.tempId);
+        next.delete(getOccurrenceId(q));
+        if (q.tempId !== getOccurrenceId(q)) {
+          next.delete(q.tempId);
+        }
       }
       return next;
     });
@@ -267,12 +343,51 @@ export function VirtualizedPreviewList({
   const handleSelectValidOnly = React.useCallback(() => {
     const next = new Set<string>();
     for (const q of questions) {
-      if (!q.excluded && !q.issues.some((i) => i.severity === "error")) {
-        next.add(q.tempId);
+      if (
+        getUserDecision(q).action !== "exclude" &&
+        getValidationStatus(q) !== "error"
+      ) {
+        next.add(getOccurrenceId(q));
       }
     }
     setSelectedIdsRaw(next);
   }, [questions]);
+
+  const applyBulkDecision = React.useCallback(
+    (ids: string[], decision: QuestionUserDecision) => {
+      if (ids.length === 0) return;
+      if (onBulkSetDecision) {
+        onBulkSetDecision(ids, decision);
+        return;
+      }
+      if (decision.action === "exclude" && onBulkSetExcluded) {
+        onBulkSetExcluded(ids, true);
+        return;
+      }
+      if (decision.action === "keep" && onBulkSetExcluded) {
+        onBulkSetExcluded(ids, false);
+        return;
+      }
+      for (const id of ids) {
+        onUpdateQuestion(id, (prev) => withUserDecision(prev, decision));
+      }
+    },
+    [onBulkSetDecision, onBulkSetExcluded, onUpdateQuestion],
+  );
+
+  const handleIncludeSelected = React.useCallback(() => {
+    const ids = Array.from(selectedTempIds);
+    if (ids.length === 0) return;
+    applyBulkDecision(ids, { action: "keep" });
+    setSelectedIdsRaw(new Set());
+  }, [applyBulkDecision, selectedTempIds]);
+
+  const handleExcludeSelected = React.useCallback(() => {
+    const ids = Array.from(selectedTempIds);
+    if (ids.length === 0) return;
+    applyBulkDecision(ids, { action: "exclude", reason: "manual" });
+    setSelectedIdsRaw(new Set());
+  }, [applyBulkDecision, selectedTempIds]);
 
   const handleDeleteSelected = React.useCallback(() => {
     const ids = Array.from(selectedTempIds);
@@ -305,10 +420,16 @@ export function VirtualizedPreviewList({
 
   const handleToggleRowExcluded = React.useCallback(
     (tempId: string, nextExcluded?: boolean) => {
-      onUpdateQuestion(tempId, (prev) => ({
-        ...prev,
-        excluded: nextExcluded ?? !prev.excluded,
-      }));
+      onUpdateQuestion(tempId, (prev) => {
+        const shouldExclude =
+          nextExcluded ?? getUserDecision(prev).action !== "exclude";
+        return withUserDecision(
+          prev,
+          shouldExclude
+            ? { action: "exclude", reason: "manual" }
+            : { action: "keep" },
+        );
+      });
     },
     [onUpdateQuestion],
   );
@@ -384,19 +505,15 @@ export function VirtualizedPreviewList({
         .filter((it) => it.kind === "batch" && it.tempId && it.tempId !== keepTempId)
         .map((it) => it.tempId!);
 
-      if (onBulkSetExcluded) {
-        if (otherBatchIds.length > 0) {
-          onBulkSetExcluded(otherBatchIds, true);
-        }
-        onBulkSetExcluded([keepTempId], false);
-      } else {
-        for (const id of otherBatchIds) {
-          onUpdateQuestion(id, (prev) => ({ ...prev, excluded: true }));
-        }
-        onUpdateQuestion(keepTempId, (prev) => ({ ...prev, excluded: false }));
+      if (otherBatchIds.length > 0) {
+        applyBulkDecision(otherBatchIds, {
+          action: "exclude",
+          reason: "duplicate_skip",
+        });
       }
+      applyBulkDecision([keepTempId], { action: "keep" });
     },
-    [onBulkSetExcluded, onUpdateQuestion],
+    [applyBulkDecision],
   );
 
   const handleKeepAll = React.useCallback(
@@ -406,15 +523,30 @@ export function VirtualizedPreviewList({
         .map((it) => it.tempId!);
       if (batchIds.length === 0) return;
 
-      if (onBulkSetExcluded) {
-        onBulkSetExcluded(batchIds, false);
-      } else {
-        for (const id of batchIds) {
-          onUpdateQuestion(id, (prev) => ({ ...prev, excluded: false }));
-        }
-      }
+      applyBulkDecision(batchIds, { action: "keep" });
     },
-    [onBulkSetExcluded, onUpdateQuestion],
+    [applyBulkDecision],
+  );
+
+  const handleMergeInto = React.useCallback(
+    (
+      sourceOccurrenceId: string,
+      target: { targetOccurrenceId?: string; targetQuestionId?: string },
+    ) => {
+      applyBulkDecision([sourceOccurrenceId], {
+        action: "merge_into",
+        targetOccurrenceId: target.targetOccurrenceId,
+        targetQuestionId: target.targetQuestionId,
+      });
+    },
+    [applyBulkDecision],
+  );
+
+  const handleUndoDecision = React.useCallback(
+    (occurrenceId: string) => {
+      applyBulkDecision([occurrenceId], { action: "keep" });
+    },
+    [applyBulkDecision],
   );
 
   const handleOpenLightbox = React.useCallback(
@@ -426,7 +558,10 @@ export function VirtualizedPreviewList({
   );
 
   return (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[17rem_minmax(0,1fr)]">
+    <div
+      ref={containerRef}
+      className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[17rem_minmax(0,1fr)]"
+    >
       <SmartReviewDashboard
         locale={locale}
         counts={counts}
@@ -442,6 +577,8 @@ export function VirtualizedPreviewList({
         onSelectAllFiltered={handleSelectAllFiltered}
         onDeselectFiltered={handleDeselectFiltered}
         onSelectValidOnly={handleSelectValidOnly}
+        onIncludeSelected={handleIncludeSelected}
+        onExcludeSelected={handleExcludeSelected}
         onDeleteSelected={handleDeleteSelected}
         allowEdit={allowInlineEdit}
       />
@@ -506,13 +643,14 @@ export function VirtualizedPreviewList({
             {rowVirtualizer.getVirtualItems().map((virtualRow) => {
               const q = filteredQuestions[virtualRow.index];
               if (!q) return null;
+              const occurrenceId = getOccurrenceId(q);
               const duplicateGroup = q.duplicateMeta?.groupId
                 ? groupById.get(q.duplicateMeta.groupId)
                 : undefined;
 
               return (
                 <div
-                  key={q.tempId}
+                  key={occurrenceId}
                   data-index={virtualRow.index}
                   ref={rowVirtualizer.measureElement}
                   style={{
@@ -529,9 +667,16 @@ export function VirtualizedPreviewList({
                     question={q}
                     totalQuestions={questions.length}
                     allowInlineEdit={allowInlineEdit}
-                    isEditing={allowInlineEdit && editingId === q.tempId}
-                    isSelected={selectedTempIds.has(q.tempId)}
+                    isEditing={
+                      allowInlineEdit &&
+                      (editingId === occurrenceId || editingId === q.tempId)
+                    }
+                    isSelected={
+                      selectedTempIds.has(occurrenceId) ||
+                      selectedTempIds.has(q.tempId)
+                    }
                     duplicateGroup={duplicateGroup}
+                    autoExpandDuplicates={autoExpandDuplicates}
                     questionsByTempId={questionById}
                     onToggleSelect={handleToggleRowSelect}
                     onToggleEdit={handleToggleRowEdit}
@@ -543,6 +688,8 @@ export function VirtualizedPreviewList({
                     onMoveMediaToQuestion={onMoveMediaToQuestion}
                     onKeepOnlyThis={handleKeepOnlyThis}
                     onKeepAll={handleKeepAll}
+                    onMergeInto={handleMergeInto}
+                    onUndoDecision={handleUndoDecision}
                     onOpenLightbox={handleOpenLightbox}
                   />
                 </div>
@@ -577,6 +724,7 @@ interface ReviewQuestionRowProps {
   isEditing: boolean;
   isSelected: boolean;
   duplicateGroup?: DuplicateGroup;
+  autoExpandDuplicates?: boolean;
   questionsByTempId: ReadonlyMap<string, ParsedQuestion>;
   onToggleSelect: (tempId: string, checked: boolean) => void;
   onToggleEdit: (tempId: string) => void;
@@ -596,6 +744,11 @@ interface ReviewQuestionRowProps {
   ) => void;
   onKeepOnlyThis: (group: DuplicateGroup, keepTempId: string) => void;
   onKeepAll: (group: DuplicateGroup) => void;
+  onMergeInto: (
+    sourceOccurrenceId: string,
+    target: { targetOccurrenceId?: string; targetQuestionId?: string },
+  ) => void;
+  onUndoDecision: (occurrenceId: string) => void;
   onOpenLightbox: (images: LightboxImageItem[], index: number) => void;
 }
 
@@ -607,6 +760,7 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
   isEditing,
   isSelected,
   duplicateGroup,
+  autoExpandDuplicates = false,
   questionsByTempId,
   onToggleSelect,
   onToggleEdit,
@@ -618,9 +772,15 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
   onMoveMediaToQuestion,
   onKeepOnlyThis,
   onKeepAll,
+  onMergeInto,
+  onUndoDecision,
   onOpenLightbox,
 }: ReviewQuestionRowProps) {
   const vi = locale !== "en";
+  const occurrenceId = getOccurrenceId(q);
+  const decision = getUserDecision(q);
+  const isExcluded = decision.action === "exclude";
+  const isMerged = decision.action === "merge_into";
   const hasError = q.issues.some((i) => i.severity === "error");
   const hasWarning = q.issues.some((i) => i.severity === "warning");
   const sourceLabel = formatSourceLocation(q.source, locale);
@@ -636,6 +796,7 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
           q.duplicateMeta?.scope,
           q.duplicateMeta?.similarity,
           locale,
+          q.duplicateMeta?.subReason,
         )
       : q.isDuplicate
         ? vi
@@ -664,7 +825,7 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
     <div
       className={cn(
         "min-w-0 overflow-hidden rounded-xl border bg-card p-3 transition-colors sm:p-4",
-        q.excluded && "opacity-60",
+        (isExcluded || isMerged) && "opacity-65",
         hasError
           ? "border-destructive/50"
           : hasWarning
@@ -683,7 +844,7 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
                   vi ? `Chọn câu #${q.index + 1}` : `Select question #${q.index + 1}`
                 }
                 onCheckedChange={(checked) =>
-                  onToggleSelect(q.tempId, Boolean(checked))
+                  onToggleSelect(occurrenceId, Boolean(checked))
                 }
               />
             </div>
@@ -714,9 +875,9 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
             {getQuestionTypeLabel(q.questionType, locale)}
           </Badge>
 
-          {q.detectedBy.map((src) => (
+          {q.detectedBy.map((src, srcIdx) => (
             <Badge
-              key={src}
+              key={`${src}-${srcIdx}`}
               variant={src === "none" ? "destructive" : "outline"}
               className="text-xs"
             >
@@ -763,10 +924,36 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
             </Badge>
           )}
 
-          {q.excluded && (
+          {isExcluded && (
             <Badge variant="secondary" className="gap-1 text-xs">
               <EyeOff className="size-3" aria-hidden="true" />
               <span>{vi ? "Đã loại trừ" : "Excluded"}</span>
+            </Badge>
+          )}
+
+          {isMerged && (
+            <Badge variant="secondary" className="gap-1 text-xs">
+              <GitMerge className="size-3 text-primary" aria-hidden="true" />
+              <span>{vi ? "Đã gộp câu" : "Merged"}</span>
+            </Badge>
+          )}
+
+          {q.persistenceResult && (
+            <Badge
+              variant={
+                q.persistenceResult === "persisted"
+                  ? "success"
+                  : q.persistenceResult === "failed"
+                    ? "destructive"
+                    : q.persistenceResult === "pending_correction"
+                      ? "warning"
+                      : "secondary"
+              }
+              className="text-xs"
+            >
+              {q.persistenceResult === "failed" && q.commitErrorCode
+                ? getImportErrorCodeLabel(q.commitErrorCode, locale)
+                : getPersistenceResultLabel(q.persistenceResult, locale)}
             </Badge>
           )}
         </div>
@@ -783,25 +970,38 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
               <Edit3 className="mr-1.5 size-3.5" aria-hidden="true" />
               {isEditing ? (vi ? "Xong" : "Done") : vi ? "Sửa" : "Edit"}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onToggleExcluded(q.tempId)}
-              className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
-            >
-              {q.excluded ? (
-                <>
-                  <RotateCcw className="mr-1 size-3.5" aria-hidden="true" />
-                  {vi ? "Khôi phục" : "Restore"}
-                </>
-              ) : (
-                <>
-                  <EyeOff className="mr-1 size-3.5" aria-hidden="true" />
-                  {vi ? "Bỏ qua" : "Skip"}
-                </>
-              )}
-            </Button>
+            {isMerged ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onUndoDecision(occurrenceId)}
+                className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+              >
+                <RotateCcw className="mr-1 size-3.5" aria-hidden="true" />
+                {vi ? "Hoàn tác gộp" : "Undo merge"}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onToggleExcluded(q.tempId)}
+                className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+              >
+                {isExcluded ? (
+                  <>
+                    <RotateCcw className="mr-1 size-3.5" aria-hidden="true" />
+                    {vi ? "Khôi phục" : "Restore"}
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="mr-1 size-3.5" aria-hidden="true" />
+                    {vi ? "Bỏ qua" : "Skip"}
+                  </>
+                )}
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -1135,9 +1335,12 @@ const ReviewQuestionRow = React.memo(function ReviewQuestionRow({
           group={duplicateGroup}
           questionsByTempId={questionsByTempId}
           allowEdit={allowInlineEdit}
+          defaultExpanded={autoExpandDuplicates}
           onKeepOnlyThis={onKeepOnlyThis}
           onKeepAll={onKeepAll}
           onToggleExcluded={onToggleExcluded}
+          onMergeInto={onMergeInto}
+          onUndoDecision={onUndoDecision}
         />
       )}
     </div>
@@ -1396,6 +1599,26 @@ function InlineQuestionEditor({
     tempIdRef.current = question.tempId;
   }, [onUpdateQuestion, question.tempId]);
 
+  React.useEffect(() => {
+    if (pendingDraftRef.current) return;
+    setDraft({
+      prompt: question.prompt,
+      chapter: question.chapter ?? "",
+      explanation: question.explanation ?? "",
+      backText: question.backText ?? "",
+      optionContents: Object.fromEntries(
+        question.options.map((o) => [o.id, o.content]),
+      ),
+    });
+  }, [
+    question.tempId,
+    question.prompt,
+    question.chapter,
+    question.explanation,
+    question.backText,
+    question.options,
+  ]);
+
   const commitDraft = React.useCallback((next: InlineDraft) => {
     pendingDraftRef.current = null;
     if (timerRef.current) {
@@ -1556,9 +1779,23 @@ function InlineQuestionEditor({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`edit-prompt-${question.tempId}`} className="text-xs">
-            {vi ? "Nội dung câu hỏi / Mặt trước" : "Question Prompt / Front"}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={`edit-prompt-${question.tempId}`} className="text-xs">
+              {vi ? "Nội dung câu hỏi / Mặt trước" : "Question Prompt / Front"}
+            </Label>
+            {draft.prompt.length > 9000 && (
+              <span
+                className={cn(
+                  "text-[11px] tabular-nums",
+                  draft.prompt.length > 10_000
+                    ? "font-semibold text-destructive"
+                    : "text-warning-subtle-foreground",
+                )}
+              >
+                {draft.prompt.length.toLocaleString()} / 10,000
+              </span>
+            )}
+          </div>
           <Textarea
             id={`edit-prompt-${question.tempId}`}
             rows={2}

@@ -286,7 +286,7 @@ describe("Wave 2 Import & Export Regression Suite", () => {
     expect(parseQuestionTypeValue("FLASHCARD")).toBe("flashcard");
   });
 
-  it("uses prompt + sorted options + correct answers for duplicate fingerprinting (SH-017)", async () => {
+  it("uses prompt + exact option sequence + correct answers for exact duplicate fingerprinting while classifying reordered options as near_duplicate (SH-017)", async () => {
     const txt = `Câu 1: Choose the valid statement:
 *A. Red is a primary color
 B. Triangle has 4 sides
@@ -303,15 +303,31 @@ Câu 3: Choose the valid statement:
 C. Ice is hotter than steam
 *A. Red is a primary color
 D. Water has formula CO2
-B. Triangle has 4 sides`;
+B. Triangle has 4 sides
+
+Câu 4: Choose the valid statement:
+*A. Red is a primary color
+B. Triangle has 4 sides
+C. Ice is hotter than steam
+D. Water has formula CO2`;
 
     const res = await parseImportInput({ rawText: txt, fileName: "dedup_check.txt" });
-    expect(res.questions).toHaveLength(3);
+    expect(res.questions).toHaveLength(4);
     // Q2 shares the prompt with Q1, but has completely different options & answer -> NOT duplicate
     expect(res.questions[1].isDuplicate).toBe(false);
-    // Q3 has the exact same prompt, same options (re-ordered), and same correct answer as Q1 -> genuine duplicate
-    expect(res.questions[2].isDuplicate).toBe(true);
+    // Q3 has the same prompt & options in a shuffled order -> NOT exact_duplicate (classified as near_duplicate reordered_options so it is never auto-skipped)
+    expect(res.questions[2].isDuplicate).toBe(false);
+    // Q4 has the exact same prompt, exact same option order, and same correct answer as Q1 -> genuine exact_duplicate
+    expect(res.questions[3].isDuplicate).toBe(true);
     expect(res.summary.duplicateCount).toBe(1);
+
+    const { detectBatchDuplicates } = await import("@/lib/import/duplicate-detector");
+    const batchDup = detectBatchDuplicates(res.questions);
+    expect(batchDup.questions[2]?.duplicateMeta).toMatchObject({
+      kind: "near_duplicate",
+      subReason: "reordered_options",
+    });
+    expect(batchDup.questions[3]?.duplicateMeta?.kind).toBe("exact_duplicate");
 
     // Fingerprint differs if only the correct answer differs
     const fpA = computeQuestionDuplicateFingerprint({

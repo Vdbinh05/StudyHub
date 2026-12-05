@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Copy,
   EyeOff,
+  GitMerge,
   Image as ImageIcon,
   ImageOff,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DuplicateGroup, DuplicateGroupItem } from "@/lib/import/duplicate-detector";
+import { getOccurrenceId, getUserDecision } from "@/lib/import/occurrence-utils";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types/domain";
 import type { ParsedQuestion, QuestionDuplicateMeta } from "@/types/import";
@@ -26,9 +28,15 @@ export interface DuplicateGroupDrawerProps {
   group?: DuplicateGroup;
   questionsByTempId?: ReadonlyMap<string, ParsedQuestion>;
   allowEdit: boolean;
+  defaultExpanded?: boolean;
   onKeepOnlyThis?: (group: DuplicateGroup, keepTempId: string) => void;
   onKeepAll?: (group: DuplicateGroup) => void;
   onToggleExcluded?: (tempId: string, nextExcluded: boolean) => void;
+  onMergeInto?: (
+    sourceOccurrenceId: string,
+    target: { targetOccurrenceId?: string; targetQuestionId?: string },
+  ) => void;
+  onUndoDecision?: (occurrenceId: string) => void;
 }
 
 function formatGroupItemSource(
@@ -89,12 +97,18 @@ export function DuplicateGroupDrawer({
   group,
   questionsByTempId,
   allowEdit,
+  defaultExpanded = false,
   onKeepOnlyThis,
   onKeepAll,
   onToggleExcluded,
+  onMergeInto,
+  onUndoDecision,
 }: DuplicateGroupDrawerProps) {
   const vi = locale !== "en";
-  const [expanded, setExpanded] = React.useState(false);
+  const [manualExpanded, setManualExpanded] = React.useState<boolean | null>(
+    null,
+  );
+  const expanded = manualExpanded ?? defaultExpanded;
 
   if (!duplicateMeta?.groupId && !group) {
     return null;
@@ -106,13 +120,26 @@ export function DuplicateGroupDrawer({
     group?.scope ?? duplicateMeta?.scope,
     group?.similarity ?? duplicateMeta?.similarity,
     locale,
+    duplicateMeta?.subReason,
   );
 
   const allMediaSigs = (group?.items ?? []).map((it) => it.mediaSignature);
-  const hasAnyExcludedBatch = (group?.items ?? []).some((it) => {
+  const hasAnyNonKeepBatch = (group?.items ?? []).some((it) => {
     if (it.kind !== "batch" || !it.tempId) return false;
-    return questionsByTempId?.get(it.tempId)?.excluded ?? it.isExcluded ?? false;
+    const liveQ = questionsByTempId?.get(it.tempId);
+    if (liveQ) {
+      return getUserDecision(liveQ).action !== "keep";
+    }
+    return it.isExcluded ?? false;
   });
+
+  const existingTarget = group?.items.find(
+    (it) => it.kind === "existing" && Boolean(it.existingQuestionId),
+  );
+  const batchItems = (group?.items ?? []).filter(
+    (it) => it.kind === "batch" && Boolean(it.tempId),
+  );
+  const primaryBatchTarget = batchItems[0];
 
   return (
     <div className="mt-2.5 min-w-0 rounded-lg border border-warning/40 bg-warning-subtle/30">
@@ -135,7 +162,7 @@ export function DuplicateGroupDrawer({
           variant="ghost"
           size="sm"
           aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
+          onClick={() => setManualExpanded(!expanded)}
           className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
         >
           <span>
@@ -161,7 +188,7 @@ export function DuplicateGroupDrawer({
             <p className="text-xs text-muted-foreground">
               {group?.reason ?? duplicateMeta?.reason ?? matchBadgeText}
             </p>
-            {allowEdit && group && onKeepAll && hasAnyExcludedBatch && (
+            {allowEdit && group && onKeepAll && hasAnyNonKeepBatch && (
               <Button
                 type="button"
                 variant="outline"
@@ -179,12 +206,20 @@ export function DuplicateGroupDrawer({
             <ul className="space-y-2">
               {group.items.map((item, idx) => {
                 const isCurrent = item.kind === "batch" && item.tempId === currentTempId;
-                const liveExcluded =
+                const liveQuestion =
                   item.kind === "batch" && item.tempId
-                    ? (questionsByTempId?.get(item.tempId)?.excluded ??
-                      item.isExcluded ??
-                      false)
-                    : false;
+                    ? questionsByTempId?.get(item.tempId)
+                    : undefined;
+                const liveDecision = liveQuestion
+                  ? getUserDecision(liveQuestion)
+                  : item.isExcluded
+                    ? ({ action: "exclude", reason: "manual" } as const)
+                    : ({ action: "keep" } as const);
+                const liveExcluded = liveDecision.action === "exclude";
+                const liveMerged = liveDecision.action === "merge_into";
+                const itemOccurrenceId = liveQuestion
+                  ? getOccurrenceId(liveQuestion)
+                  : item.tempId;
                 const mediaInfo = resolveItemMediaLabel(item, allMediaSigs, locale);
                 const itemMatchLabel =
                   item.kind === "existing"
@@ -200,15 +235,33 @@ export function DuplicateGroupDrawer({
                           group.scope,
                           item.similarity,
                           locale,
+                          liveQuestion?.duplicateMeta?.subReason,
                         );
+
+                const mergeTargetCandidate =
+                  existingTarget?.existingQuestionId
+                    ? {
+                        targetQuestionId: existingTarget.existingQuestionId,
+                        label: vi ? "Gộp vào câu cũ" : "Merge into existing",
+                      }
+                    : primaryBatchTarget?.tempId &&
+                        item.tempId &&
+                        primaryBatchTarget.tempId !== item.tempId
+                      ? {
+                          targetOccurrenceId: primaryBatchTarget.tempId,
+                          label: vi
+                            ? `Gộp vào #${primaryBatchTarget.questionNumber ?? 1}`
+                            : `Merge into #${primaryBatchTarget.questionNumber ?? 1}`,
+                        }
+                      : null;
 
                 return (
                   <li
-                    key={`${item.kind}-${item.tempId ?? item.existingQuestionId ?? idx}`}
+                    key={`${item.kind}-${itemOccurrenceId ?? item.existingQuestionId ?? idx}`}
                     className={cn(
                       "min-w-0 rounded-lg border bg-card p-2.5 text-xs",
                       isCurrent && "border-primary/50 ring-1 ring-primary/30",
-                      liveExcluded && "opacity-65",
+                      (liveExcluded || liveMerged) && "opacity-70",
                     )}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -246,7 +299,13 @@ export function DuplicateGroupDrawer({
                           {liveExcluded && (
                             <Badge variant="secondary" className="gap-1 text-[11px]">
                               <EyeOff className="size-3" aria-hidden="true" />
-                              <span>{vi ? "Đã bỏ qua" : "Excluded"}</span>
+                              <span>{vi ? "Đã loại trừ" : "Excluded"}</span>
+                            </Badge>
+                          )}
+                          {liveMerged && (
+                            <Badge variant="secondary" className="gap-1 text-[11px]">
+                              <GitMerge className="size-3 text-primary" aria-hidden="true" />
+                              <span>{vi ? "Đã gộp" : "Merged"}</span>
                             </Badge>
                           )}
                         </div>
@@ -255,12 +314,12 @@ export function DuplicateGroupDrawer({
                         </p>
                       </div>
 
-                      {allowEdit && item.kind === "batch" && item.tempId && (
+                      {allowEdit && item.kind === "batch" && itemOccurrenceId && (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {onKeepOnlyThis && group.items.filter((x) => x.kind === "batch").length > 1 && (
                             <Button
                               type="button"
-                              variant={isCurrent ? "secondary" : "outline"}
+                              variant={isCurrent && liveDecision.action === "keep" ? "secondary" : "outline"}
                               size="sm"
                               onClick={() => onKeepOnlyThis(group, item.tempId!)}
                               className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
@@ -273,7 +332,40 @@ export function DuplicateGroupDrawer({
                               </span>
                             </Button>
                           )}
-                          {onToggleExcluded && (
+                          {onMergeInto && mergeTargetCandidate && !liveMerged && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                onMergeInto(itemOccurrenceId, {
+                                  targetQuestionId: mergeTargetCandidate.targetQuestionId,
+                                  targetOccurrenceId: mergeTargetCandidate.targetOccurrenceId,
+                                })
+                              }
+                              className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+                            >
+                              <GitMerge className="mr-1 size-3.5" aria-hidden="true" />
+                              <span>{mergeTargetCandidate.label}</span>
+                            </Button>
+                          )}
+                          {liveMerged && (onUndoDecision || onToggleExcluded) && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                onUndoDecision
+                                  ? onUndoDecision(itemOccurrenceId)
+                                  : onToggleExcluded?.(item.tempId!, false)
+                              }
+                              className="min-h-[44px] px-2.5 text-xs sm:min-h-8"
+                            >
+                              <RotateCcw className="mr-1 size-3.5" aria-hidden="true" />
+                              <span>{vi ? "Hoàn tác gộp" : "Undo merge"}</span>
+                            </Button>
+                          )}
+                          {onToggleExcluded && !liveMerged && (
                             <Button
                               type="button"
                               variant="ghost"
@@ -288,7 +380,7 @@ export function DuplicateGroupDrawer({
                                   ? "Giữ lại"
                                   : "Include"
                                 : vi
-                                  ? "Bỏ qua"
+                                  ? "Loại trừ"
                                   : "Exclude"}
                             </Button>
                           )}

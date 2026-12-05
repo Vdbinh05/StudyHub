@@ -18,6 +18,7 @@ export const ALLOWED_IMPORT_EXTENSIONS = [
   ".csv",
   ".tsv",
   ".txt",
+  ".md",
   ".json",
 ] as const;
 
@@ -198,7 +199,7 @@ export async function validateImportFile(
     return {
       valid: false,
       code: "UNSUPPORTED_EXTENSION",
-      message: `Unsupported file extension "${ext || "(none)"}". Allowed formats: .docx, .xlsx, .csv, .tsv, .txt, .json.`,
+      message: `Unsupported file extension "${ext || "(none)"}". Allowed formats: .docx, .xlsx, .csv, .tsv, .txt, .md, .json.`,
       status: 415,
     };
   }

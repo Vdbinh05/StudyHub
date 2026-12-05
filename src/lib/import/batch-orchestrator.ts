@@ -25,6 +25,12 @@ import type {
 } from "./duplicate-detector";
 import { countQuestionValidImages } from "./media-diagnostics";
 import {
+  buildDuplicateFlags,
+  getOccurrenceId,
+  getUserDecision,
+  getValidationStatus,
+} from "./occurrence-utils";
+import {
   generateStableId,
   getFileExtension,
   mapWithConcurrency,
@@ -80,6 +86,7 @@ export interface BatchPipelineController {
 
 export interface BatchParsePipelineInput {
   batchId?: string;
+  importSessionId?: string;
   files: readonly BatchFileItem[];
   studySetId?: string;
   options?: ImportOptions;
@@ -100,6 +107,7 @@ export interface BatchParsePipelineInput {
 
 export interface BatchParsePipelineResult {
   batchId: string;
+  importSessionId: string;
   cancelled: boolean;
   files: BatchFileItem[];
   previewsByFileId: Record<string, ExtendedBatchPreviewPayload>;
@@ -110,6 +118,8 @@ export interface BatchParsePipelineResult {
   summary: ImportPreviewSummary;
   detectedChapters: string[];
   existingBankCount: number;
+  dupCheckFailed?: boolean;
+  dupCheckError?: string;
   stagedTempMediaPaths: string[];
   durationMs: number;
 }
@@ -142,6 +152,8 @@ export interface RetryBatchFileResult {
   summary: ImportPreviewSummary;
   detectedChapters: string[];
   existingBankCount: number;
+  dupCheckFailed?: boolean;
+  dupCheckError?: string;
   stagedTempMediaPaths: string[];
 }
 
@@ -298,7 +310,7 @@ export async function validateQueuedFiles(
           null,
           "error",
           "UNSUPPORTED_EXTENSION",
-          `Unsupported file format "${ext || "(none)"}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .json.`,
+          `Unsupported file format "${ext || "(none)"}". Allowed: .docx, .xlsx, .pdf, .csv, .tsv, .txt, .md, .json.`,
         ),
       );
       continue;
@@ -801,13 +813,29 @@ async function parseSingleBatchFile(params: {
   }
 }
 
+function hashDupAttachmentDataUrl(input: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i += 1) {
+    const code = input.charCodeAt(i);
+    h1 ^= code;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= code + ((i + 1) & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (
+    "data:" +
+    (h1 >>> 0).toString(16).padStart(8, "0") +
+    (h2 >>> 0).toString(16).padStart(8, "0")
+  );
+}
+
 function extractAttachmentKeysForDupCheck(
   attachments: readonly {
     contentHash?: string;
     tempStoragePath?: string;
     previewUrl?: string;
-    fileName?: string;
-    rId?: string;
+    dataUrl?: string;
     status?: "valid" | "broken";
   }[] | undefined,
 ): string[] {
@@ -818,12 +846,14 @@ function extractAttachmentKeysForDupCheck(
       m.contentHash?.trim() ||
       m.tempStoragePath?.trim() ||
       m.previewUrl?.trim() ||
-      m.fileName?.trim() ||
-      m.rId?.trim();
+      (m.dataUrl?.trim() ? hashDupAttachmentDataUrl(m.dataUrl.trim()) : "");
     if (token) out.push(token);
   }
   return out;
 }
+
+const MAX_DUP_CHECK_CHUNK_CANDIDATES = 500;
+const MAX_DUP_CHECK_CHUNK_BYTES = 1_800_000;
 
 async function checkBatchExistingBankDuplicates(
   studySetId: string,
@@ -833,9 +863,12 @@ async function checkBatchExistingBankDuplicates(
   existingBankCount: number;
   matchedExistingSummaries: ExistingQuestionSummary[];
   existingMatchesByTempId: Record<string, QuestionDuplicateMeta>;
+  dupCheckFailed: boolean;
+  dupCheckError?: string;
 }> {
   const candidates = questions.map((q) => ({
-    tempId: q.tempId,
+    tempId: getOccurrenceId(q),
+    occurrenceId: getOccurrenceId(q),
     index: q.index,
     questionType: q.questionType,
     prompt: q.prompt,
@@ -844,6 +877,11 @@ async function checkBatchExistingBankDuplicates(
     backText: q.backText ?? null,
     backImageUrl: q.backImageUrl ?? null,
     explanationMediaHashes: extractAttachmentKeysForDupCheck(q.explanationMedia),
+    audioMediaId: q.audioMediaId ?? null,
+    audioUrl: q.audioUrl ?? null,
+    passageId: q.passageId ?? null,
+    diagramId: q.diagramId ?? null,
+    typePayload: q.typePayload ?? null,
     options: q.options.map((opt) => ({
       id: opt.id,
       label: opt.label,
@@ -866,53 +904,128 @@ async function checkBatchExistingBankDuplicates(
       : undefined,
   }));
 
-  try {
-    const res = await fetchImpl("/api/import/check-duplicates", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studySetId, candidates }),
-    });
-    if (!res.ok) {
-      return {
-        existingBankCount: 0,
-        matchedExistingSummaries: [],
-        existingMatchesByTempId: {},
-      };
+  // Pack candidates into strict <= 1.8 MB / <= 500-item slices (Vercel-safe)
+  const candidateChunks: (typeof candidates)[] = [];
+  let curChunk: typeof candidates = [];
+  let curBytes = 256;
+  for (const cand of candidates) {
+    const itemBytes = Math.max(256, JSON.stringify(cand).length + 4);
+    if (
+      curChunk.length > 0 &&
+      (curChunk.length >= MAX_DUP_CHECK_CHUNK_CANDIDATES ||
+        curBytes + itemBytes > MAX_DUP_CHECK_CHUNK_BYTES)
+    ) {
+      candidateChunks.push(curChunk);
+      curChunk = [];
+      curBytes = 256;
     }
-    const json = (await res.json()) as CheckDuplicatesEnvelope;
-    return {
-      existingBankCount: json.data?.existingBankCount ?? 0,
-      matchedExistingSummaries: json.data?.matchedExistingSummaries ?? [],
-      existingMatchesByTempId: json.data?.existingMatchesByTempId ?? {},
-    };
-  } catch {
-    return {
-      existingBankCount: 0,
-      matchedExistingSummaries: [],
-      existingMatchesByTempId: {},
-    };
+    curChunk.push(cand);
+    curBytes += itemBytes;
   }
+  if (curChunk.length > 0) {
+    candidateChunks.push(curChunk);
+  }
+
+  let existingBankCount = 0;
+  const matchedById = new Map<string, ExistingQuestionSummary>();
+  const existingMatchesByTempId: Record<string, QuestionDuplicateMeta> = {};
+  let dupCheckFailed = false;
+  let dupCheckError: string | undefined;
+
+  for (const chunk of candidateChunks) {
+    try {
+      const res = await fetchImpl("/api/import/check-duplicates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studySetId, candidates: chunk }),
+      });
+      if (!res.ok) {
+        dupCheckFailed = true;
+        dupCheckError = `DUP_CHECK_HTTP_${res.status}`;
+        continue;
+      }
+      const json = (await res.json()) as CheckDuplicatesEnvelope;
+      existingBankCount = Math.max(
+        existingBankCount,
+        json.data?.existingBankCount ?? 0,
+      );
+      for (const summary of json.data?.matchedExistingSummaries ?? []) {
+        if (!matchedById.has(summary.id)) {
+          matchedById.set(summary.id, summary);
+        }
+      }
+      if (json.data?.existingMatchesByTempId) {
+        for (const [key, meta] of Object.entries(
+          json.data.existingMatchesByTempId,
+        )) {
+          existingMatchesByTempId[key] = {
+            ...meta,
+            matchedOccurrenceId:
+              meta.matchedOccurrenceId ?? meta.matchedTempId,
+          };
+        }
+      }
+    } catch {
+      dupCheckFailed = true;
+      dupCheckError = dupCheckError ?? "DUP_CHECK_NETWORK_ERROR";
+    }
+  }
+
+  return {
+    existingBankCount,
+    matchedExistingSummaries: Array.from(matchedById.values()),
+    existingMatchesByTempId,
+    dupCheckFailed,
+    dupCheckError,
+  };
 }
 
 function mergeFallbackExistingMatches(
   questions: readonly ParsedQuestion[],
   existingMatchesByTempId: Record<string, QuestionDuplicateMeta>,
 ): ParsedQuestion[] {
-  if (Object.keys(existingMatchesByTempId).length === 0) {
-    return [...questions];
-  }
-  return questions.map((q) => {
-    if (q.duplicateMeta && q.duplicateMeta.kind !== "none") {
-      return q;
-    }
-    const match = existingMatchesByTempId[q.tempId];
-    if (!match || match.kind === "none") {
-      return q;
-    }
-    return {
+  return questions.map((q, idx) => {
+    const occId = getOccurrenceId(q);
+    const decision = getUserDecision(q);
+    const baseNormalized: ParsedQuestion = {
       ...q,
-      isDuplicate: match.kind === "exact_duplicate" ? true : q.isDuplicate,
+      tempId: q.tempId || occId,
+      occurrenceId: occId,
+      occurrenceIndex: idx,
+      userDecision: decision,
+      excluded: decision.action === "exclude",
+      validationStatus: q.validationStatus ?? getValidationStatus(q),
+    };
+
+    if (
+      Object.keys(existingMatchesByTempId).length === 0 ||
+      (baseNormalized.duplicateMeta &&
+        baseNormalized.duplicateMeta.kind !== "none")
+    ) {
+      return {
+        ...baseNormalized,
+        duplicateFlags:
+          baseNormalized.duplicateFlags ??
+          buildDuplicateFlags(baseNormalized.duplicateMeta),
+      };
+    }
+
+    const match =
+      existingMatchesByTempId[occId] ?? existingMatchesByTempId[q.tempId];
+    if (!match || match.kind === "none") {
+      return {
+        ...baseNormalized,
+        duplicateFlags:
+          baseNormalized.duplicateFlags ?? buildDuplicateFlags(undefined),
+      };
+    }
+
+    return {
+      ...baseNormalized,
+      isDuplicate:
+        match.kind === "exact_duplicate" ? true : baseNormalized.isDuplicate,
       duplicateMeta: match,
+      duplicateFlags: buildDuplicateFlags(match),
     };
   });
 }
@@ -929,6 +1042,8 @@ async function analyzeMergedBatchQuestions(params: {
   summary: ImportPreviewSummary;
   detectedChapters: string[];
   existingBankCount: number;
+  dupCheckFailed: boolean;
+  dupCheckError?: string;
 }> {
   const { questions, studySetId, analysisRunner, fetchImpl } = params;
   if (questions.length === 0) {
@@ -939,12 +1054,15 @@ async function analyzeMergedBatchQuestions(params: {
       summary: computeImportSummary([]),
       detectedChapters: [],
       existingBankCount: 0,
+      dupCheckFailed: false,
     };
   }
 
   let existingBankCount = 0;
   let matchedExistingSummaries: ExistingQuestionSummary[] = [];
   let existingMatchesByTempId: Record<string, QuestionDuplicateMeta> = {};
+  let dupCheckFailed = false;
+  let dupCheckError: string | undefined;
 
   if (studySetId) {
     const dupCheck = await checkBatchExistingBankDuplicates(
@@ -955,12 +1073,21 @@ async function analyzeMergedBatchQuestions(params: {
     existingBankCount = dupCheck.existingBankCount;
     matchedExistingSummaries = dupCheck.matchedExistingSummaries;
     existingMatchesByTempId = dupCheck.existingMatchesByTempId;
+    dupCheckFailed = dupCheck.dupCheckFailed;
+    dupCheckError = dupCheck.dupCheckError;
   }
 
-  const reindexed: ParsedQuestion[] = questions.map((q, idx) => ({
-    ...q,
-    index: idx,
-  }));
+  const reindexed: ParsedQuestion[] = questions.map((q, idx) => {
+    const occId = getOccurrenceId(q);
+    return {
+      ...q,
+      tempId: q.tempId || occId,
+      occurrenceId: occId,
+      occurrenceIndex: idx,
+      index: idx,
+      userDecision: getUserDecision(q),
+    };
+  });
 
   const ownsRunner = !analysisRunner;
   const runner = analysisRunner ?? createBatchAnalysisRunner();
@@ -976,16 +1103,12 @@ async function analyzeMergedBatchQuestions(params: {
     return {
       questions: finalQuestions,
       duplicateGroups: analysis.duplicateGroups,
-      counts:
-        Object.keys(existingMatchesByTempId).length > 0
-          ? computeSmartReviewCounts(finalQuestions)
-          : analysis.counts,
-      summary:
-        Object.keys(existingMatchesByTempId).length > 0
-          ? computeImportSummary(finalQuestions)
-          : analysis.summary,
+      counts: computeSmartReviewCounts(finalQuestions),
+      summary: computeImportSummary(finalQuestions),
       detectedChapters: analysis.detectedChapters,
       existingBankCount,
+      dupCheckFailed,
+      dupCheckError,
     };
   } finally {
     if (ownsRunner) {
@@ -1006,6 +1129,8 @@ export async function runBatchParsePipeline(
   const startedAt =
     typeof performance !== "undefined" ? performance.now() : Date.now();
   const batchId = input.batchId ?? input.controller?.batchId ?? generateStableId();
+  const importSessionId =
+    input.importSessionId ?? input.options?.importSessionId ?? generateStableId();
   const concurrency = Math.max(
     1,
     input.concurrency ?? DEFAULT_BATCH_PARSE_CONCURRENCY,
@@ -1062,6 +1187,7 @@ export async function runBatchParsePipeline(
       startedAt;
     return {
       batchId,
+      importSessionId,
       cancelled: true,
       files: updatedFiles,
       previewsByFileId,
@@ -1072,6 +1198,7 @@ export async function runBatchParsePipeline(
       summary: computeImportSummary([]),
       detectedChapters: [],
       existingBankCount: 0,
+      dupCheckFailed: false,
       stagedTempMediaPaths: Array.from(stagedTempSet),
       durationMs: Math.max(0, Math.round(elapsed)),
     };
@@ -1101,6 +1228,7 @@ export async function runBatchParsePipeline(
 
   return {
     batchId,
+    importSessionId,
     cancelled: false,
     files: updatedFiles,
     previewsByFileId,
@@ -1111,6 +1239,8 @@ export async function runBatchParsePipeline(
     summary: analyzed.summary,
     detectedChapters: analyzed.detectedChapters,
     existingBankCount: analyzed.existingBankCount,
+    dupCheckFailed: analyzed.dupCheckFailed,
+    dupCheckError: analyzed.dupCheckError,
     stagedTempMediaPaths: Array.from(stagedTempSet),
     durationMs: Math.max(0, Math.round(elapsed)),
   };
@@ -1170,6 +1300,8 @@ export async function retryFile(
     summary: analyzed.summary,
     detectedChapters: analyzed.detectedChapters,
     existingBankCount: analyzed.existingBankCount,
+    dupCheckFailed: analyzed.dupCheckFailed,
+    dupCheckError: analyzed.dupCheckError,
     stagedTempMediaPaths: parsed.stagedPaths,
   };
 }

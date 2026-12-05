@@ -90,6 +90,18 @@ export async function invalidateStudySetCaches(
     queryClient.invalidateQueries({ queryKey: ["accessible-sets-all"] }),
     queryClient.invalidateQueries({ queryKey: ["import-hub-sets"] }),
     queryClient.invalidateQueries({ queryKey: ["folder-sets"] }),
+    queryClient.invalidateQueries({ queryKey: ["shared-sets"] }),
+    queryClient.invalidateQueries({
+      queryKey: ["study-sets-transfer-targets"],
+    }),
+    queryClient.invalidateQueries({ queryKey: ["exam-eligible"] }),
+    queryClient.invalidateQueries({ queryKey: ["exam-preview"] }),
+    queryClient.invalidateQueries({ queryKey: ["question-detail", studySetId] }),
+    queryClient.invalidateQueries({ queryKey: ["set-checkpoints", studySetId] }),
+    queryClient.invalidateQueries({ queryKey: ["due-questions-v3"] }),
+    queryClient.invalidateQueries({ queryKey: ["review-due"] }),
+    queryClient.invalidateQueries({ queryKey: ["starred-questions"] }),
+    queryClient.invalidateQueries({ queryKey: ["statistics"] }),
     queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
   ]);
 }

@@ -8,6 +8,7 @@ const EXTENSION_TO_FORMAT_GROUP: Record<string, ImportFormatGroup> = {
   ".csv": "csv",
   ".tsv": "tsv",
   ".txt": "txt",
+  ".md": "txt",
   ".json": "json",
 };
 
@@ -30,12 +31,12 @@ export function isLegacyOfficeExtension(fileName: string): ".doc" | ".xls" | nul
   return null;
 }
 
-const ASTERISK_OPTION_LINE_REGEX = /^\s*\*\s*(?:\(?[A-Ha-h]\)|[A-Ha-h]\s*[.)\]:\-])/m;
+const ASTERISK_OPTION_LINE_REGEX = /^\s*\*\s*(?:\(?[A-Ja-j]\)|[A-Ja-j]\s*[.)\]:\-])/m;
 const INLINE_ANSWER_LINE_REGEX =
-  /^\s*(?:ANSWER|ANS|CORRECT\s*ANSWER|ĐÁP\s*ÁN(?:\s*ĐÚNG)?|DAP\s*AN(?:\s*DUNG)?|ĐA|KEY)\s*[:.\-=]\s*[A-Ha-h]/im;
+  /^\s*(?:ANSWER|ANS|CORRECT\s*ANSWER|ĐÁP\s*ÁN(?:\s*ĐÚNG)?|DAP\s*AN(?:\s*DUNG)?|ĐA|KEY)\s*[:.\-=]\s*[A-Ja-j]/im;
 const END_KEY_HEADER_REGEX =
   /^\s*(?:BẢNG\s*ĐÁP\s*ÁN|BANG\s*DAP\s*AN|ĐÁP\s*ÁN|DAP\s*AN|ANSWER\s*KEY|KEY)\s*[:\-]?\s*$/im;
-const OPTION_LINE_REGEX = /^\s*\*?\s*[A-Ha-h]\s*[.)\]:\-]\s+\S/m;
+const OPTION_LINE_REGEX = /^\s*\*?\s*[A-Ja-j]\s*[.)\]:\-]\s+\S/m;
 const QUESTION_PREFIX_REGEX =
   /^\s*(?:(?:Câu|Cau|Question|Q)\s*\d+\s*[:.)\-]|\d+\s*[.)])\s+\S/im;
 
@@ -94,7 +95,7 @@ export function detectImportFormat(input: FormatDetectionInput): ImportFormat {
 
   const rawText = input.textContent ? normalizeText(input.textContent).trim() : "";
   if (!rawText) {
-    return ext === ".txt" ? "txt_generic" : "eduquiz_txt";
+    return ext === ".txt" || ext === ".md" ? "txt_generic" : "eduquiz_txt";
   }
 
   // 1. Check JSON text (pasted JSON)

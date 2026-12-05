@@ -2214,6 +2214,172 @@ export interface Database {
           },
         ];
       };
+      import_sessions: {
+        Row: {
+          id: string;
+          study_set_id: string;
+          import_session_id: string;
+          user_id: string;
+          import_job_id: string | null;
+          mode: "append" | "replace";
+          initial_study_set_count: number;
+          deleted_existing_records: number;
+          replace_applied_at: string | null;
+          total_detected: number;
+          updated_existing_records: number;
+          diagnostics: Json;
+          status: "active" | "completed" | "partial_failure";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          study_set_id: string;
+          import_session_id: string;
+          user_id: string;
+          import_job_id?: string | null;
+          mode?: "append" | "replace";
+          initial_study_set_count?: number;
+          deleted_existing_records?: number;
+          replace_applied_at?: string | null;
+          total_detected?: number;
+          updated_existing_records?: number;
+          diagnostics?: Json;
+          status?: "active" | "completed" | "partial_failure";
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          import_job_id?: string | null;
+          mode?: "append" | "replace";
+          initial_study_set_count?: number;
+          deleted_existing_records?: number;
+          replace_applied_at?: string | null;
+          total_detected?: number;
+          updated_existing_records?: number;
+          diagnostics?: Json;
+          status?: "active" | "completed" | "partial_failure";
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_sessions_study_set_id_fkey";
+            columns: ["study_set_id"];
+            isOneToOne: false;
+            referencedRelation: "study_sets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_sessions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_sessions_import_job_id_fkey";
+            columns: ["import_job_id"];
+            isOneToOne: false;
+            referencedRelation: "import_jobs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      import_session_occurrences: {
+        Row: {
+          id: string;
+          import_session_row_id: string;
+          study_set_id: string;
+          import_session_id: string;
+          occurrence_id: string;
+          occurrence_index: number;
+          chunk_index: number;
+          user_decision: Json;
+          validation_status: "valid" | "warning" | "error";
+          persistence_result:
+            | "persisted"
+            | "excluded"
+            | "consolidated"
+            | "pending_correction"
+            | "failed";
+          committed_question_id: string | null;
+          merged_into_question_id: string | null;
+          error_code: string | null;
+          retained_temp_paths: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          import_session_row_id: string;
+          study_set_id: string;
+          import_session_id: string;
+          occurrence_id: string;
+          occurrence_index?: number;
+          chunk_index?: number;
+          user_decision?: Json;
+          validation_status?: "valid" | "warning" | "error";
+          persistence_result:
+            | "persisted"
+            | "excluded"
+            | "consolidated"
+            | "pending_correction"
+            | "failed";
+          committed_question_id?: string | null;
+          merged_into_question_id?: string | null;
+          error_code?: string | null;
+          retained_temp_paths?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          occurrence_index?: number;
+          chunk_index?: number;
+          user_decision?: Json;
+          validation_status?: "valid" | "warning" | "error";
+          persistence_result?:
+            | "persisted"
+            | "excluded"
+            | "consolidated"
+            | "pending_correction"
+            | "failed";
+          committed_question_id?: string | null;
+          merged_into_question_id?: string | null;
+          error_code?: string | null;
+          retained_temp_paths?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_session_occurrences_import_session_row_id_fkey";
+            columns: ["import_session_row_id"];
+            isOneToOne: false;
+            referencedRelation: "import_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_session_occurrences_study_set_id_fkey";
+            columns: ["study_set_id"];
+            isOneToOne: false;
+            referencedRelation: "study_sets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_session_occurrences_committed_question_id_fkey";
+            columns: ["committed_question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_session_occurrences_merged_into_question_id_fkey";
+            columns: ["merged_into_question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -2420,6 +2586,25 @@ export interface Database {
       };
       sync_offline_learning_events: {
         Args: { p_events: Json };
+        Returns: Json;
+      };
+      commit_import_occurrences: {
+        Args: {
+          p_study_set_id: string;
+          p_import_session_id: string;
+          p_mode?: string;
+          p_total_detected?: number;
+          p_chunk_index?: number;
+          p_import_job_id?: string | null;
+          p_occurrences?: Json;
+        };
+        Returns: Json;
+      };
+      get_import_session_status: {
+        Args: {
+          p_study_set_id: string;
+          p_import_session_id: string;
+        };
         Returns: Json;
       };
     };

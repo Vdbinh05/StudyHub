@@ -38,7 +38,7 @@ const ALLOWED_EXT_BY_PURPOSE: Record<
   keyof typeof PURPOSE_MAX_BYTES,
   ReadonlySet<string>
 > = {
-  import: new Set(["docx", "xlsx", "pdf", "csv", "tsv", "txt", "json"]),
+  import: new Set(["docx", "xlsx", "pdf", "csv", "tsv", "txt", "md", "json"]),
   image: new Set(["png", "jpg", "jpeg", "webp", "gif"]),
   audio: new Set(["mp3", "wav", "m4a", "mp4", "aac", "webm", "ogg"]),
   restore: new Set(["json"]),

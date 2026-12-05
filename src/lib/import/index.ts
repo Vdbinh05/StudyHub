@@ -360,6 +360,7 @@ export async function parseImportInput(
 
   return {
     format: finalFormat,
+    importSessionId: input.options?.importSessionId ?? generateStableId(),
     fileName: safeFileName,
     fileSizeBytes,
     sheetNames,
